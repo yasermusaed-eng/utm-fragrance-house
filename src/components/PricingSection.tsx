@@ -1,6 +1,7 @@
 import React from 'react';
 import { SIZE_OPTIONS } from '../data/fragrances';
 import { Check, Sparkles } from 'lucide-react';
+import { formatRM } from '../config/fragranceConfig';
 
 interface PricingSectionProps {
   onOpenOrder: (preselectedSize?: '30ml' | '50ml' | '100ml') => void;
@@ -36,7 +37,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                 className={`relative rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 ${
                   isHero
                     ? 'bg-gradient-to-b from-[#2e0914] via-[#1a040b] to-[#120306] border-2 border-[#D4AF37] shadow-2xl shadow-[#D4AF37]/20 scale-100 md:-translate-y-2'
-                    : 'glass-panel border border-[#D4AF37]/25'
+                    : 'glass-panel glass-panel-hover border border-[#D4AF37]/25'
                 }`}
               >
                 {/* Popular Pill */}
@@ -48,11 +49,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-cinzel text-2xl font-bold text-white">{tier.size}</span>
+                    <span className="font-cinzel text-2xl font-bold text-white lining-nums">{tier.size}</span>
                     <span className="text-xs text-[#C5B3A3] font-semibold">{tier.label}</span>
                   </div>
 
-                  <div className="flex items-baseline gap-1 my-5">
+                  <div className="flex items-baseline gap-1 my-5 lining-nums">
                     <span className="text-sm font-semibold text-[#D4AF37]">RM</span>
                     <span className="font-cinzel text-4xl sm:text-5xl font-extrabold text-white">
                       {tier.price}
@@ -68,7 +69,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                   <div className="space-y-3 pt-4 border-t border-white/10 mb-8 text-xs text-[#E0D0C2]">
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37]" />
-                      <span>
+                      <span className="lining-nums">
                         {tier.size === '30ml' && '~360 ultra-fine sprays (2 months daily)'}
                         {tier.size === '50ml' && '~600 ultra-fine sprays (4 months daily)'}
                         {tier.size === '100ml' && '~1,200 ultra-fine sprays (8+ months daily)'}
@@ -76,7 +77,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37]" />
-                      <span>20% pure EDP concentration</span>
+                      <span>20%–30% customizable oil concentration</span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37]" />
@@ -94,23 +95,17 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                   onClick={() => onOpenOrder(tier.size)}
                   className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
                     isHero
-                      ? 'bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#A4771F] text-[#140306] hover:brightness-110 shadow-lg shadow-[#D4AF37]/25'
-                      : 'bg-[#22070e] text-[#F6E3B4] border border-[#D4AF37]/40 hover:bg-[#340b15]'
+                      ? 'btn-gold-primary'
+                      : 'bg-[#22070e] text-[#F6E3B4] border border-[#D4AF37]/40 hover:bg-[#340b15] active:scale-98'
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Choose {tier.size}</span>
+                  <span>Choose {tier.size} ({formatRM(tier.price)})</span>
                 </button>
-
               </div>
             );
           })}
 
-        </div>
-
-        {/* Reassurance note */}
-        <div className="text-center text-xs text-[#A59283] mt-8">
-          * Cash on delivery / DuitNow QR instant transfer accepted at physical campus collection stations.
         </div>
 
       </div>

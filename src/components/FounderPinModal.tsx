@@ -17,6 +17,16 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({ isOpen, onClos
   const CORRECT_PIN = '8323';
 
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
     if (isOpen) {
       setPin('');
       setError(false);
@@ -71,7 +81,7 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({ isOpen, onClos
       }`}
     >
       <div
-        className={`relative w-full max-w-sm bg-[#140306] border border-[#D4AF37]/50 rounded-3xl shadow-2xl p-6 sm:p-7 text-center transition-all duration-300 cubic-bezier(0.16, 1, 0.3, 1) transform ${
+        className={`relative w-full max-w-sm glass-modal rounded-3xl shadow-2xl p-6 sm:p-7 text-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform ${
           animateIn ? 'scale-100 translate-y-0 opacity-100' : 'scale-90 translate-y-8 opacity-0'
         } ${error ? 'animate-shake' : ''}`}
       >

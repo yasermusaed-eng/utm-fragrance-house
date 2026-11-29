@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, MessageCircle, Menu, X } from 'lucide-react';
+import { Sparkles, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   onOpenOrder: () => void;
@@ -22,7 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#120306]/90 backdrop-blur-md border-b border-[#D4AF37]/20 py-3 shadow-2xl shadow-black/80'
+          ? 'bg-[#16040a]/88 backdrop-blur-lg border-b border-[#D4AF37]/25 py-3 shadow-2xl shadow-black/80'
           : 'bg-transparent py-5'
       }`}
     >
@@ -90,7 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
         <div className="hidden sm:flex items-center gap-3">
           <button
             onClick={onOpenOrder}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase text-[#140306] bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#A4771F] hover:brightness-110 shadow-lg shadow-[#D4AF37]/25 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase btn-gold-primary cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Pre-Order Drop 01</span>
@@ -98,66 +98,64 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
         </div>
 
         {/* Mobile menu toggle */}
-        <div className="flex md:hidden items-center gap-2">
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#F6E3B4] hover:text-white cursor-pointer"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-2 rounded-lg bg-[#20060c] border border-white/10 text-[#F6E3B4] hover:text-white"
+          aria-label="Toggle menu"
+        >
+          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile menu dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#160408]/98 border-b border-[#D4AF37]/30 px-6 py-6 space-y-4 backdrop-blur-xl">
+        <div className="md:hidden glass-modal border-t border-[#D4AF37]/25 px-4 pt-3 pb-6 space-y-3 mt-3 animate-in fade-in duration-200">
           <a
             href="#scents"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-[#E5D7CA] hover:text-[#F6E3B4] text-base py-1 font-medium"
+            className="block py-2 text-sm text-[#E0D0C2] hover:text-[#F6E3B4]"
           >
-            The Collection (6 Scents)
+            The Collection
           </a>
           <a
             href="#pricing"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-[#E5D7CA] hover:text-[#F6E3B4] text-base py-1 font-medium"
+            className="block py-2 text-sm text-[#E0D0C2] hover:text-[#F6E3B4]"
           >
-            Sizes & Pricing (from RM 39)
+            Sizes & Pricing
           </a>
           <a
             href="#craft"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-[#E5D7CA] hover:text-[#F6E3B4] text-base py-1 font-medium"
+            className="block py-2 text-sm text-[#E0D0C2] hover:text-[#F6E3B4]"
           >
-            20% EDP Formulation
+            20% EDP Craft
           </a>
           <a
             href="#pickup"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-[#E5D7CA] hover:text-[#F6E3B4] text-base py-1 font-medium"
+            className="block py-2 text-sm text-[#E0D0C2] hover:text-[#F6E3B4]"
           >
-            Campus Pickup Stations
+            Campus Hubs
           </a>
           <a
             href="#faq"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-[#E5D7CA] hover:text-[#F6E3B4] text-base py-1 font-medium"
+            className="block py-2 text-sm text-[#E0D0C2] hover:text-[#F6E3B4]"
           >
-            Frequently Asked Questions
+            FAQ
           </a>
 
-          <div className="pt-2 border-t border-white/10">
+          <div className="pt-3 border-t border-white/10">
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenOrder();
               }}
-              className="w-full py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider text-[#140306] bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#A4771F] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-gold-primary flex items-center justify-center gap-2"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>Pre-Order on WhatsApp</span>
+              <Sparkles className="w-4 h-4" />
+              <span>Pre-Order Drop 01</span>
             </button>
           </div>
         </div>

@@ -4,7 +4,39 @@
   :root {
     --font-luxury: 'Playfair Display', Georgia, serif;
     --font-cinzel: 'Playfair Display', Georgia, serif;
-    --font-sans: 'Montserrat', sans-serif;
+    --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Design Tokens - Colors */
+    --color-maroon-base: #0e0205;
+    --color-maroon-deep: #160408;
+    --color-maroon-surface: #1e050c;
+    --color-maroon-card: #250710;
+    --color-maroon-border: rgba(212, 175, 55, 0.22);
+    
+    --color-gold-highlight: #FFF1D0;
+    --color-gold-light: #F6E3B4;
+    --color-gold-primary: #D4AF37;
+    --color-gold-dark: #A4771F;
+    --color-gold-deep: #996E14;
+
+    /* Type Scale & Radii */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+  }
+
+  /* Professional Lining Figures Globally - enforces uniform height for prices, numbers and 0 */
+  html, body, button, input, select, textarea, .lining-nums {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+  }
+
+  body {
+    background-color: var(--color-maroon-base);
+    color: #f5ede4;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
   }
 }
 
@@ -18,6 +50,18 @@
   font-family: var(--font-sans);
 }
 
+/* Ambient Radial Background Glows */
+.ambient-bg-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: 
+    radial-gradient(circle at 20% 15%, rgba(68, 14, 25, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 80% 65%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(45, 9, 17, 0.5) 0%, transparent 50%);
+}
+
 /* Luxury Glow & Gradients */
 .gold-gradient-text {
   background: linear-gradient(135deg, #FFF1D0 0%, #D4AF37 50%, #996E14 100%);
@@ -29,11 +73,32 @@
   border-image: linear-gradient(135deg, rgba(246, 227, 180, 0.6), rgba(212, 175, 55, 0.2), rgba(164, 119, 31, 0.5)) 1;
 }
 
+/* Refined Dark Translucent Glass Surface */
 .glass-panel {
-  background: rgba(28, 7, 14, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(26, 6, 12, 0.78);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(212, 175, 55, 0.22);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 241, 208, 0.08);
+}
+
+/* Glass Modal Surface */
+.glass-modal {
+  background: rgba(22, 5, 11, 0.92);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 175, 55, 0.1);
+}
+
+/* Fallback for environments without backdrop-filter support */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-panel {
+    background: #18050c;
+  }
+  .glass-modal {
+    background: #150308;
+  }
 }
 
 .glass-panel-hover {
@@ -42,8 +107,44 @@
 
 .glass-panel-hover:hover {
   border-color: rgba(246, 227, 180, 0.55);
-  box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.25), 0 0 20px rgba(72, 14, 24, 0.6);
+  box-shadow: 0 12px 35px -8px rgba(212, 175, 55, 0.25), 0 0 25px rgba(72, 14, 24, 0.5);
   transform: translateY(-2px);
+}
+
+/* Primary Luxury Gold Button with Hover & Press States */
+.btn-gold-primary {
+  background: linear-gradient(135deg, #F6E3B4 0%, #D4AF37 50%, #A4771F 100%);
+  color: #140306;
+  font-weight: 700;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+}
+
+.btn-gold-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 22px rgba(212, 175, 55, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-gold-primary:active {
+  filter: brightness(0.96);
+  transform: translateY(1px);
+}
+
+/* Accessible focus outline */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #F6E3B4;
+  outline-offset: 2px;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom subtle scrollbar */

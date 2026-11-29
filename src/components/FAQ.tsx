@@ -18,6 +18,11 @@ const FAQS: FAQItem[] = [
       'Absolutely! We believe in 100% sensory confidence. Our founders carry official tester strips and sample vials at all physical pickup stations (Arked Meranti and PSZ Library). You can spray, evaluate on your own skin chemistry, and confirm your purchase on the spot.'
   },
   {
+    question: 'How does the 3-Scent Discovery Sample Set add-on work?',
+    answer:
+      'When placing your order, you can opt into a Discovery Set for RM 15. You select exactly 3 different perfumes from our debut lineup, each freshly compounded into a 2 ml pocket spray atomizer at 20% Standard EDP concentration—ideal for travel, lecture bags, or discovering your signature note.'
+  },
+  {
     question: 'How does physical campus fulfillment work?',
     answer:
       'Zero shipping fees! Simply select your preferred campus hub when placing your order (Arked Meranti or PSZ Library Foyer). When your batch serial is compounded, we coordinate with you via WhatsApp to hand your bottle over during designated station hours.'

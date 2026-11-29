@@ -147,7 +147,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
         <button
           type="button"
           onClick={() => onSelectForOrder(fragrance.id)}
-          className="w-full min-h-[46px] py-3 rounded-xl font-bold text-xs tracking-wider uppercase text-[#140306] bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#A4771F] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/15 cursor-pointer"
+          className="w-full min-h-[46px] py-3 rounded-xl font-bold text-xs tracking-wider uppercase btn-gold-primary flex items-center justify-center gap-2 cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Pre-Order {fragrance.name}</span>

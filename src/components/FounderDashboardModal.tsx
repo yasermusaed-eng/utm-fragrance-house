@@ -52,6 +52,16 @@ export const FounderDashboardModal: React.FC<FounderDashboardModalProps> = ({ is
   const [rendered, setRendered] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const refreshData = () => {
     const loadedOrders = getStoredOrders();
     const loadedSummary = getOperationsSummary();
@@ -227,7 +237,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
       }`}
     >
       <div
-        className={`relative w-full max-w-5xl bg-[#140306] border border-[#D4AF37]/50 rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col transition-all duration-300 cubic-bezier(0.16, 1, 0.3, 1) transform ${
+        className={`relative w-full max-w-5xl glass-modal rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform ${
           animateIn ? 'scale-100 translate-y-0 opacity-100' : 'scale-95 translate-y-6 opacity-0'
         }`}
       >

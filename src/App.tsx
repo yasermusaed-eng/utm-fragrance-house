@@ -54,14 +54,19 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#0e0205] text-[#f5ede4] font-sans relative selection:bg-[#d4af37]/30 selection:text-[#f6e3b4]">
+      {/* Change 4: Ambient soft radial gradients for depth */}
+      <div className="ambient-bg-glow" aria-hidden="true" />
+
       {/* Sticky Navigation */}
-      <Navbar
-        onOpenOrder={() => handleOpenOrder()}
-        onCrestClick={handleCrestClick}
-      />
+      <div className="relative z-20">
+        <Navbar
+          onOpenOrder={() => handleOpenOrder()}
+          onCrestClick={handleCrestClick}
+        />
+      </div>
 
       {/* Main Content */}
-      <main>
+      <main className="relative z-10">
         <Hero onOpenOrder={() => handleOpenOrder()} />
         <DropCountdown />
         <FragranceList onSelectForOrder={handleSelectFragrance} />
@@ -72,7 +77,9 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
 
       {/* Interactive WhatsApp Order Creator Modal */}
       <WhatsAppOrderModal

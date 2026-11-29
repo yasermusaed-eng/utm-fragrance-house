@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles, ShieldCheck, MapPin, ArrowDown, Droplets } from 'lucide-react';
+import { MIN_OIL, formatRM } from '../config/fragranceConfig';
 
 interface HeroProps {
   onOpenOrder: () => void;
@@ -33,7 +34,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder }) => {
         {/* Value Proposition Description */}
         <p className="text-sm sm:text-base md:text-lg text-[#E0D0C2] max-w-2xl mx-auto font-light leading-relaxed mb-10">
           We imported pure grade-A European fragrance oils and compound every single bottle at{' '}
-          <strong className="text-[#F6E3B4] font-semibold">20% Eau de Parfum (EDP) concentration</strong>. 
+          <strong className="text-[#F6E3B4] font-semibold">{MIN_OIL}% Eau de Parfum (EDP) concentration</strong>. 
           No water-down shortcuts. Uncompromising 6–8+ hours projection designed for Malaysia's tropical climate.
         </p>
 
@@ -41,7 +42,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder }) => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
           <button
             onClick={onOpenOrder}
-            className="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-sm tracking-wider uppercase text-[#140306] bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#A4771F] hover:brightness-110 shadow-xl shadow-[#D4AF37]/20 active:scale-98 transition-all flex items-center justify-center gap-3 cursor-pointer"
+            className="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-sm tracking-wider uppercase btn-gold-primary flex items-center justify-center gap-3 cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>Create WhatsApp Order</span>
@@ -56,38 +57,42 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder }) => {
           </a>
         </div>
 
-        {/* Trust Badges & Engineered Stats Grid */}
+        {/* Trust Badges & Engineered Stats Grid with Motion & Glass Hover */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
           
-          <div className="glass-panel p-4 sm:p-5 rounded-2xl">
-            <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] mb-3">
-              <Droplets className="w-4 h-4" />
+          {/* Card 1: Driven dynamically from MIN_OIL */}
+          <div className="glass-panel glass-panel-hover p-4 sm:p-5 rounded-2xl group transition-all duration-300">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AF37]/25 to-[#D4AF37]/5 border border-[#D4AF37]/30 flex items-center justify-center text-[#F6E3B4] group-hover:scale-105 group-hover:shadow-[0_0_12px_rgba(212,175,55,0.4)] transition-all mb-3">
+              <Droplets className="w-4 h-4 text-[#D4AF37]" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel">20% EDP</div>
+            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel lining-nums">{MIN_OIL}% EDP</div>
             <div className="text-xs text-[#C5B3A3] mt-1">Authentic oil concentration with gold atomizers</div>
           </div>
 
-          <div className="glass-panel p-4 sm:p-5 rounded-2xl">
-            <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] mb-3">
-              <ShieldCheck className="w-4 h-4" />
+          {/* Card 2 */}
+          <div className="glass-panel glass-panel-hover p-4 sm:p-5 rounded-2xl group transition-all duration-300">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AF37]/25 to-[#D4AF37]/5 border border-[#D4AF37]/30 flex items-center justify-center text-[#F6E3B4] group-hover:scale-105 group-hover:shadow-[0_0_12px_rgba(212,175,55,0.4)] transition-all mb-3">
+              <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel">6–8+ Hrs</div>
+            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel lining-nums">6–8+ Hrs</div>
             <div className="text-xs text-[#C5B3A3] mt-1">Verified projection through full lectures & gym</div>
           </div>
 
-          <div className="glass-panel p-4 sm:p-5 rounded-2xl">
-            <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] mb-3">
-              <span className="text-sm font-bold">RM</span>
+          {/* Card 3 */}
+          <div className="glass-panel glass-panel-hover p-4 sm:p-5 rounded-2xl group transition-all duration-300">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AF37]/25 to-[#D4AF37]/5 border border-[#D4AF37]/30 flex items-center justify-center text-[#F6E3B4] group-hover:scale-105 group-hover:shadow-[0_0_12px_rgba(212,175,55,0.4)] transition-all mb-3">
+              <span className="text-xs font-bold text-[#D4AF37]">RM</span>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel">From RM 39</div>
+            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel lining-nums">From {formatRM(39)}</div>
             <div className="text-xs text-[#C5B3A3] mt-1">Student-conscious pricing with 3 bottle sizes</div>
           </div>
 
-          <div className="glass-panel p-4 sm:p-5 rounded-2xl">
-            <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] mb-3">
-              <MapPin className="w-4 h-4" />
+          {/* Card 4: Currency formatting fix ("RM 0 Pickup") */}
+          <div className="glass-panel glass-panel-hover p-4 sm:p-5 rounded-2xl group transition-all duration-300">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AF37]/25 to-[#D4AF37]/5 border border-[#D4AF37]/30 flex items-center justify-center text-[#F6E3B4] group-hover:scale-105 group-hover:shadow-[0_0_12px_rgba(212,175,55,0.4)] transition-all mb-3">
+              <MapPin className="w-4 h-4 text-[#D4AF37]" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel">0 RM Pickup</div>
+            <div className="text-xl sm:text-2xl font-bold text-white font-cinzel lining-nums">{formatRM(0)} Pickup</div>
             <div className="text-xs text-[#C5B3A3] mt-1">Arked Meranti & PSZ Library physical hubs</div>
           </div>
 

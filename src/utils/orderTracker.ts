@@ -1,12 +1,33 @@
+import {
+  MIN_OIL,
+  MAX_OIL,
+  clampConcentration,
+  type ValidConcentration,
+  SAMPLE_SET_OIL_CONCENTRATION,
+  SAMPLE_SET_VIAL_SIZE_ML
+} from '../config/fragranceConfig';
+
 export interface OrderItem {
   fragranceId: string;
   fragranceName: string;
   fullName: string;
   brand: string;
   size: '30ml' | '50ml' | '100ml';
-  concentration: 5 | 10 | 15 | 20 | 25 | 30; // Custom oil concentration percentage
+  concentration: ValidConcentration; // Strictly 20 | 25 | 30
   price: number;
   quantity: number;
+}
+
+export interface StoredSampleSet {
+  enabled: boolean;
+  perfumes: {
+    id: string;
+    name: string;
+    brand: string;
+  }[];
+  price: number;
+  concentration: ValidConcentration;
+  vialSizeMl: number;
 }
 
 export interface OrderRecord {
@@ -16,6 +37,7 @@ export interface OrderRecord {
   studentPhone: string;
   collegeHostel: string;
   items: OrderItem[];
+  sampleSet?: StoredSampleSet;
   totalBottles: number;
   originalPrice: number;
   discountCode?: string;
@@ -64,11 +86,34 @@ export function saveLabStock(stock: LabInventoryStock) {
   }
 }
 
+// Retrieve stored orders with automatic clamping of any legacy orders < MIN_OIL (20%)
 export function getStoredOrders(): OrderRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed: OrderRecord[] = JSON.parse(raw);
+    let migrated = false;
+
+    // Migrate any legacy orders that had concentration < 20%
+    const sanitized = parsed.map(order => {
+      const updatedItems = order.items.map(item => {
+        if (!item.concentration || item.concentration < MIN_OIL || item.concentration > MAX_OIL) {
+          migrated = true;
+          return {
+            ...item,
+            concentration: clampConcentration(item.concentration || 20)
+          };
+        }
+        return item;
+      });
+      return { ...order, items: updatedItems };
+    });
+
+    if (migrated) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+    }
+
+    return sanitized;
   } catch {
     return [];
   }
@@ -79,6 +124,7 @@ export function saveMultiItemOrder(order: {
   studentPhone: string;
   collegeHostel?: string;
   items: OrderItem[];
+  sampleSet?: StoredSampleSet;
   originalPrice?: number;
   discountCode?: string;
   discountAmount?: number;
@@ -92,18 +138,35 @@ export function saveMultiItemOrder(order: {
   let totalAlcoholConsumed = 0;
   let totalBottles = 0;
 
-  order.items.forEach(item => {
-    const sizeMl = parseInt(item.size, 10); // 30, 50, 100
-    const conc = item.concentration || 20; // 5, 10, 15, 20, 25, 30
-    
-    // Exact volumetric calculation
+  // Server-side / state validation & volumetric calculation: reject/clamp outside 20-30%
+  const validatedItems = order.items.map(item => {
+    const sizeMl = parseInt(item.size, 10);
+    const conc = clampConcentration(item.concentration); // Strictly 20, 25, or 30
+
     const oilPerBottle = (sizeMl * conc) / 100;
     const alcoholPerBottle = (sizeMl * (100 - conc)) / 100;
 
     totalOilConsumed += oilPerBottle * item.quantity;
     totalAlcoholConsumed += alcoholPerBottle * item.quantity;
     totalBottles += item.quantity;
+
+    return {
+      ...item,
+      concentration: conc
+    };
   });
+
+  // Include sample set volumetric oil/alcohol if present
+  if (order.sampleSet && order.sampleSet.enabled && order.sampleSet.perfumes.length > 0) {
+    const sampleVialsCount = order.sampleSet.perfumes.length;
+    const sampleVialMl = order.sampleSet.vialSizeMl || SAMPLE_SET_VIAL_SIZE_ML;
+    const sampleConc = clampConcentration(order.sampleSet.concentration || SAMPLE_SET_OIL_CONCENTRATION);
+    const sampleOil = (sampleVialsCount * sampleVialMl * sampleConc) / 100;
+    const sampleAlcohol = (sampleVialsCount * sampleVialMl * (100 - sampleConc)) / 100;
+
+    totalOilConsumed += sampleOil;
+    totalAlcoholConsumed += sampleAlcohol;
+  }
 
   const newOrder: OrderRecord = {
     id: `UTM-B01-${String(orders.length + 1).padStart(3, '0')}`,
@@ -111,7 +174,8 @@ export function saveMultiItemOrder(order: {
     studentName: order.studentName,
     studentPhone: order.studentPhone,
     collegeHostel: order.collegeHostel || 'UTM Campus',
-    items: order.items,
+    items: validatedItems,
+    sampleSet: order.sampleSet,
     totalBottles,
     originalPrice: order.originalPrice ?? order.totalPrice,
     discountCode: order.discountCode,

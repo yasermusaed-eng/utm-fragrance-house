@@ -20,6 +20,7 @@ export interface Fragrance {
   recommendedFor: string;
   colorGradient: string;
   image: string;
+  inStock?: boolean;
 }
 
 export interface SizeOption {
