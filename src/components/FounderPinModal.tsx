@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, Lock, ShieldCheck, AlertCircle } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { AlertCircle, Lock, ShieldCheck, X } from 'lucide-react';
 
 interface FounderPinModalProps {
   isOpen: boolean;
@@ -7,50 +8,32 @@ interface FounderPinModalProps {
   onSuccess: () => void;
 }
 
-export const FounderPinModal: React.FC<FounderPinModalProps> = ({ isOpen, onClose, onSuccess }) => {
+const CORRECT_PIN = '1020';
+
+export const FounderPinModal: React.FC<FounderPinModalProps> = ({
+  isOpen,
+  onClose,
+  onSuccess,
+}) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
-  const [rendered, setRendered] = useState(false);
-  const [animateIn, setAnimateIn] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const CORRECT_PIN = '8323';
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (isOpen) {
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
       setPin('');
       setError(false);
-      setRendered(true);
-      const timer = setTimeout(() => {
-        setAnimateIn(true);
-        inputRef.current?.focus();
-      }, 20);
-      return () => clearTimeout(timer);
-    } else {
-      setAnimateIn(false);
-      const timer = setTimeout(() => setRendered(false), 250);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
-
-  if (!rendered) return null;
-
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (pin === CORRECT_PIN) {
-      setError(false);
       onClose();
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pin.trim() === CORRECT_PIN) {
+      setPin('');
+      setError(false);
       onSuccess();
+      onClose();
     } else {
       setError(true);
       setPin('');
@@ -58,93 +41,89 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({ isOpen, onClos
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-    setPin(value);
-    setError(false);
-    if (value.length === 4) {
-      if (value === CORRECT_PIN) {
-        onClose();
-        onSuccess();
-      } else {
-        setError(true);
-      }
-    }
-  };
-
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ease-out ${
-        animateIn
-          ? 'bg-black/85 backdrop-blur-md opacity-100'
-          : 'bg-black/0 backdrop-blur-none opacity-0 pointer-events-none'
-      }`}
-    >
-      <div
-        className={`relative w-full max-w-sm glass-modal rounded-3xl shadow-2xl p-6 sm:p-7 text-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform ${
-          animateIn ? 'scale-100 translate-y-0 opacity-100' : 'scale-90 translate-y-8 opacity-0'
-        } ${error ? 'animate-shake' : ''}`}
-      >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-[#A59283] hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+    <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#070103]/80 backdrop-blur-md" />
+        <Dialog.Content
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            inputRef.current?.focus();
+          }}
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl glass-modal border border-[#D4AF37]/40 p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.85)] focus:outline-none"
         >
-          <X className="w-4 h-4" />
-        </button>
+          <Dialog.Close asChild>
+            <button
+              type="button"
+              aria-label="Close founder access dialog"
+              className="absolute top-3.5 right-3.5 w-11 h-11 flex items-center justify-center text-[#B8A79A] hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </Dialog.Close>
 
-        {/* Lock Icon */}
-        <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#F6E3B4] mx-auto mb-4 shadow-lg shadow-[#D4AF37]/10">
-          <Lock className="w-6 h-6 text-[#D4AF37]" />
-        </div>
-
-        <h3 className="font-cinzel text-xl font-bold text-white mb-1.5">
-          Founder Access
-        </h3>
-        <p className="text-xs text-[#A59283] mb-6">
-          Enter 4-digit security PIN to unlock operations telemetry & inventory.
-        </p>
-
-        {/* PIN Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="relative">
-            <input
-              ref={inputRef}
-              type="password"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={4}
-              value={pin}
-              onChange={handleChange}
-              placeholder="••••"
-              className={`w-full bg-[#1e060d] border ${
-                error ? 'border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.3)]' : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
-              } rounded-2xl py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none transition-all placeholder-[#574447]`}
-            />
+          <div className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#F6E3B4]">
+            <Lock className="w-5 h-5" aria-hidden="true" />
           </div>
 
-          {error && (
-            <div className="flex items-center justify-center gap-1.5 text-xs text-rose-400 font-semibold animate-fade-in">
-              <AlertCircle className="w-3.5 h-3.5" />
-              <span>Incorrect PIN. Access Denied.</span>
-            </div>
-          )}
+          <Dialog.Title className="font-cinzel text-xl font-bold text-[#F6E3B4] text-center tracking-wide">
+            Founder Vault Access
+          </Dialog.Title>
+          <Dialog.Description className="mt-1.5 text-xs sm:text-sm text-[#D8C7B8] text-center leading-relaxed">
+            Enter the operations PIN to manage Drop 01 allocations and stock.
+          </Dialog.Description>
 
-          <div className="pt-2">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="founder-pin-input" className="sr-only">
+                Operations PIN
+              </label>
+              <input
+                id="founder-pin-input"
+                ref={inputRef}
+                type="password"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                value={pin}
+                onChange={(e) => {
+                  setPin(e.target.value);
+                  if (error) setError(false);
+                }}
+                placeholder="••••"
+                aria-invalid={error}
+                className={`w-full min-h-[48px] bg-[#1e060d] border ${
+                  error
+                    ? 'border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
+                    : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
+                } rounded-2xl py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none transition-all placeholder-[#B8A79A]/60 placeholder:opacity-100`}
+              />
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="flex items-center justify-center gap-2 text-xs font-medium text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-xl py-2.5 px-3"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Incorrect PIN. Please check and try again.</span>
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-[#140306] bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#A4771F] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
+              className="btn-gold-primary w-full min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2"
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Unlock Dashboard</span>
             </button>
-          </div>
-        </form>
+          </form>
 
-        <div className="mt-4 text-[10px] text-[#635356]">
-          Confidential UTM Fragrance House Operations
-        </div>
-      </div>
-    </div>
+          <p className="mt-5 text-center text-xs text-[#B8A79A]">
+            Confidential NUZA Fragrance House Operations
+          </p>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 };

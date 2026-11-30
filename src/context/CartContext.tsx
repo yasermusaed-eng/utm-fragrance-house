@@ -1,0 +1,344 @@
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import {
+  getProductById,
+  getProductPrice,
+  type BottleSize,
+  type Product,
+} from '../data/fragrances';
+import {
+  MAX_BUDGET,
+  MIN_BUDGET,
+  clampConcentration,
+  getProductPriceWithConcentration,
+  type ValidConcentration,
+} from '../config/fragranceConfig';
+import {
+  formatCustomBlendTitle,
+  type CartLineItem,
+  type CartToastState,
+  type CustomCartItem,
+  type StandardCartItem,
+} from '../types/cart';
+
+const CART_STORAGE_KEY = 'utm_fragrance_cart_v1';
+
+interface CustomBlendCartInput {
+  product: Product;
+  budget: number;
+  notes?: string;
+  quantity?: number;
+}
+
+interface CartContextValue {
+  items: CartLineItem[];
+  totalItems: number;
+  subtotal: number;
+  isDrawerOpen: boolean;
+  isCheckoutOpen: boolean;
+  toast: CartToastState | null;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  setDrawerOpen: (open: boolean) => void;
+  openCheckout: () => void;
+  closeCheckout: () => void;
+  setCheckoutOpen: (open: boolean) => void;
+  addStandardItem: (product: Product, size: BottleSize, quantity?: number, oilPercent?: number) => void;
+  addCustomBlendItem: (input: CustomBlendCartInput) => void;
+  updateQuantity: (lineId: string, delta: number) => void;
+  removeItem: (lineId: string) => void;
+  clearCart: () => void;
+  dismissToast: () => void;
+}
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+function isValidBottleSize(val: unknown): val is BottleSize {
+  return val === '30ml' || val === '50ml';
+}
+
+function makeCustomLineId(productId: string, budget: number, notes?: string): string {
+  const cleanNotes = (notes || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return cleanNotes
+    ? `custom:${productId}:${budget}:${cleanNotes}`
+    : `custom:${productId}:${budget}`;
+}
+
+function hydrateCartFromStorage(): CartLineItem[] {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    const hydrated: CartLineItem[] = [];
+    for (const entry of parsed) {
+      if (!entry || typeof entry !== 'object') continue;
+      const qty = Math.max(1, Math.round(Number(entry.quantity) || 1));
+
+      if (entry.type === 'standard' && typeof entry.productId === 'string') {
+        const product = getProductById(entry.productId);
+        if (!product) continue;
+        const size: BottleSize = isValidBottleSize(entry.size) ? entry.size : '30ml';
+        const rawConc = Number(entry.oilPercent);
+        const conc: ValidConcentration = rawConc === 50 ? 50 : 30;
+        const lineId =
+          typeof entry.id === 'string' && entry.id.startsWith('standard:')
+            ? entry.id
+            : `standard:${product.id}:${size}:${conc}`;
+        const unitPrice = getProductPriceWithConcentration(
+          getProductPrice(product, size),
+          size,
+          conc
+        );
+        const existing = hydrated.find(item => item.id === lineId);
+        if (existing) {
+          existing.quantity += qty;
+        } else {
+          hydrated.push({
+            id: lineId,
+            type: 'standard',
+            productId: product.id,
+            slug: product.slug,
+            name: product.name,
+            house: product.house,
+            family: product.family,
+            image: product.image,
+            size,
+            oilPercent: conc,
+            unitPrice,
+            quantity: qty,
+          });
+        }
+      } else if (entry.type === 'custom') {
+        const rawBudget = Number(entry.budget ?? entry.unitPrice);
+        if (!Number.isInteger(rawBudget) || rawBudget < MIN_BUDGET || rawBudget > MAX_BUDGET) {
+          continue;
+        }
+        const product = typeof entry.productId === 'string' ? getProductById(entry.productId) : undefined;
+        const perfumeName =
+          product?.name ||
+          (typeof entry.perfumeName === 'string' ? entry.perfumeName.trim() : '') ||
+          (typeof entry.name === 'string' ? entry.name.trim() : '');
+        if (!perfumeName) continue;
+
+        const cleanNotes = typeof entry.notes === 'string' ? entry.notes.trim() : undefined;
+        const resolvedProductId = product?.id || (typeof entry.productId === 'string' ? entry.productId : perfumeName.toLowerCase().replace(/\s+/g, '-'));
+        const lineId =
+          typeof entry.id === 'string' && entry.id.startsWith('custom:')
+            ? entry.id
+            : makeCustomLineId(resolvedProductId, rawBudget, cleanNotes);
+
+        hydrated.push({
+          id: lineId,
+          type: 'custom',
+          productId: resolvedProductId,
+          perfumeName,
+          name: formatCustomBlendTitle(perfumeName, rawBudget),
+          budget: rawBudget,
+          unitPrice: rawBudget,
+          notes: cleanNotes || undefined,
+          quantity: qty,
+          oilPercent: null,
+          volume: null,
+        });
+      }
+    }
+    return hydrated;
+  } catch {
+    return [];
+  }
+}
+
+export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [items, setItems] = useState<CartLineItem[]>(() => hydrateCartFromStorage());
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [toast, setToast] = useState<CartToastState | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Persist cart line items to localStorage whenever items change
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch (err) {
+      console.error('Failed to persist cart to localStorage', err);
+    }
+  }, [items]);
+
+  // Clean up pending toast timer on unmount
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = useCallback((message: string, subtext?: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ id: Date.now(), message, subtext });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3500);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast(null);
+  }, []);
+
+  const openDrawer = useCallback(() => {
+    setIsDrawerOpen(true);
+    dismissToast();
+  }, [dismissToast]);
+
+  const closeDrawer = useCallback(() => {
+    setIsDrawerOpen(false);
+  }, []);
+
+  const openCheckout = useCallback(() => {
+    setIsDrawerOpen(false);
+    dismissToast();
+    setIsCheckoutOpen(true);
+  }, [dismissToast]);
+
+  const closeCheckout = useCallback(() => {
+    setIsCheckoutOpen(false);
+  }, []);
+
+  const addStandardItem = useCallback(
+    (product: Product, size: BottleSize, quantity = 1, oilPercent?: number) => {
+      const safeQty = Math.max(1, Math.round(quantity));
+      const conc = clampConcentration(oilPercent ?? product.oilPercent);
+      const lineId = `standard:${product.id}:${size}:${conc}`;
+      const basePrice = getProductPrice(product, size);
+      const unitPrice = getProductPriceWithConcentration(basePrice, size, conc);
+
+      setItems(prev => {
+        const existingIndex = prev.findIndex(item => item.id === lineId);
+        if (existingIndex >= 0) {
+          return prev.map((item, idx) =>
+            idx === existingIndex ? { ...item, quantity: item.quantity + safeQty } : item
+          );
+        }
+
+        const newItem: StandardCartItem = {
+          id: lineId,
+          type: 'standard',
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          house: product.house,
+          family: product.family,
+          image: product.image,
+          size,
+          oilPercent: conc,
+          unitPrice,
+          quantity: safeQty,
+        };
+        return [...prev, newItem];
+      });
+
+      showToast(
+        `Added ${product.name} (${size})`,
+        `${conc}% oil · RM ${unitPrice * safeQty}`
+      );
+    },
+    [showToast]
+  );
+
+  const addCustomBlendItem = useCallback(
+    ({ product, budget, notes, quantity = 1 }: CustomBlendCartInput) => {
+      if (!Number.isInteger(budget) || budget < MIN_BUDGET || budget > MAX_BUDGET) {
+        return;
+      }
+
+      const safeQty = Math.max(1, Math.round(quantity));
+      const cleanNotes = notes?.trim() || undefined;
+      const lineId = makeCustomLineId(product.id, budget, cleanNotes);
+      const displayName = formatCustomBlendTitle(product.name, budget);
+
+      setItems(prev => {
+        const existingIndex = prev.findIndex(item => item.id === lineId);
+        if (existingIndex >= 0) {
+          return prev.map((item, idx) =>
+            idx === existingIndex ? { ...item, quantity: item.quantity + safeQty } : item
+          );
+        }
+
+        const newItem: CustomCartItem = {
+          id: lineId,
+          type: 'custom',
+          productId: product.id,
+          perfumeName: product.name,
+          name: displayName,
+          budget,
+          unitPrice: budget,
+          notes: cleanNotes,
+          quantity: safeQty,
+          oilPercent: null,
+          volume: null,
+        };
+        return [...prev, newItem];
+      });
+
+      showToast(`Added ${displayName}`, 'Hand-crafted to your budget');
+    },
+    [showToast]
+  );
+
+  const updateQuantity = useCallback((lineId: string, delta: number) => {
+    setItems(prev =>
+      prev.map(item =>
+        item.id === lineId
+          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+          : item
+      )
+    );
+  }, []);
+
+  const removeItem = useCallback((lineId: string) => {
+    setItems(prev => prev.filter(item => item.id !== lineId));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setItems([]);
+  }, []);
+
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+
+  return (
+    <CartContext.Provider
+      value={{
+        items,
+        totalItems,
+        subtotal,
+        isDrawerOpen,
+        isCheckoutOpen,
+        toast,
+        openDrawer,
+        closeDrawer,
+        setDrawerOpen: setIsDrawerOpen,
+        openCheckout,
+        closeCheckout,
+        setCheckoutOpen: setIsCheckoutOpen,
+        addStandardItem,
+        addCustomBlendItem,
+        updateQuantity,
+        removeItem,
+        clearCart,
+        dismissToast,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCart(): CartContextValue {
+  const ctx = useContext(CartContext);
+  if (!ctx) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return ctx;
+}

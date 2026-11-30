@@ -1,22 +1,51 @@
-import React, { useState, useRef } from 'react';
+import React, { Suspense, lazy, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { CartProvider, useCart } from './context/CartContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { DropCountdown } from './components/DropCountdown';
+import { ValueCards } from './components/ValueCards';
 import { FragranceList } from './components/FragranceList';
+import { CustomBlendSection } from './components/CustomBlendSection';
 import { PricingSection } from './components/PricingSection';
 import { CompoundingCraft } from './components/CompoundingCraft';
 import { PickupStations } from './components/PickupStations';
+import { TestimonialsSection } from './components/TestimonialsSection';
 import { FAQ } from './components/FAQ';
+import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
-import { WhatsAppOrderModal } from './components/WhatsAppOrderModal';
-import { FounderDashboardModal } from './components/FounderDashboardModal';
-import { FounderPinModal } from './components/FounderPinModal';
+import { MobileBottomBar } from './components/MobileBottomBar';
+import { CartDrawer } from './components/CartDrawer';
+import { CartToast } from './components/CartToast';
+import type { BottleSize } from './data/fragrances';
+
+const CheckoutModal = lazy(() =>
+  import('./components/CheckoutModal').then((m) => ({ default: m.CheckoutModal }))
+);
+const WhatsAppOrderModal = lazy(() =>
+  import('./components/WhatsAppOrderModal').then((m) => ({ default: m.WhatsAppOrderModal }))
+);
+const FounderPinModal = lazy(() =>
+  import('./components/FounderPinModal').then((m) => ({ default: m.FounderPinModal }))
+);
+const FounderDashboardModal = lazy(() =>
+  import('./components/FounderDashboardModal').then((m) => ({ default: m.FounderDashboardModal }))
+);
+
+const LazyCheckoutHost: React.FC = () => {
+  const { isCheckoutOpen } = useCart();
+  if (!isCheckoutOpen) return null;
+  return (
+    <Suspense fallback={null}>
+      <CheckoutModal />
+    </Suspense>
+  );
+};
 
 export const App: React.FC = () => {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
-  const [selectedFragranceId, setSelectedFragranceId] = useState<string | undefined>(undefined);
+  const [selectedSize, setSelectedSize] = useState<BottleSize | undefined>(undefined);
 
   // Easter egg 5-click tracker on UTM Logo Crest
   const crestClickCountRef = useRef(0);
@@ -32,75 +61,96 @@ export const App: React.FC = () => {
       return;
     }
 
-    // Reset clicks if user pauses for more than 2.5 seconds
     if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
     crestTimerRef.current = setTimeout(() => {
       crestClickCountRef.current = 0;
     }, 2500);
   };
 
-  const handleOpenOrder = (_size?: '30ml' | '50ml' | '100ml') => {
-    setIsOrderModalOpen(true);
-  };
-
-  const handleSelectFragrance = (fragranceId: string) => {
-    setSelectedFragranceId(fragranceId);
+  const handleOpenOrder = (size?: BottleSize) => {
+    setSelectedSize(size);
     setIsOrderModalOpen(true);
   };
 
   const handleCloseOrder = () => {
     setIsOrderModalOpen(false);
+    setSelectedSize(undefined);
   };
 
   return (
-    <div className="min-h-screen bg-[#0e0205] text-[#f5ede4] font-sans relative selection:bg-[#d4af37]/30 selection:text-[#f6e3b4]">
-      {/* Change 4: Ambient soft radial gradients for depth */}
-      <div className="ambient-bg-glow" aria-hidden="true" />
+    <MotionConfig reducedMotion="user">
+      <CartProvider>
+        <div className="min-h-screen bg-[#0e0205] text-[#f5ede4] font-sans relative selection:bg-[#d4af37]/30 selection:text-[#f6e3b4]">
+          {/* Ambient soft radial gradients for depth */}
+          <div className="ambient-bg-glow" aria-hidden="true" />
 
-      {/* Sticky Navigation */}
-      <div className="relative z-20">
-        <Navbar
-          onOpenOrder={() => handleOpenOrder()}
-          onCrestClick={handleCrestClick}
-        />
-      </div>
+          {/* Sticky Blurred Header */}
+          <div className="relative z-30">
+            <Navbar
+              onOpenOrder={() => handleOpenOrder()}
+              onCrestClick={handleCrestClick}
+            />
+          </div>
 
-      {/* Main Content */}
-      <main className="relative z-10">
-        <Hero onOpenOrder={() => handleOpenOrder()} />
-        <DropCountdown />
-        <FragranceList onSelectForOrder={handleSelectFragrance} />
-        <PricingSection onOpenOrder={handleOpenOrder} />
-        <CompoundingCraft />
-        <PickupStations />
-        <FAQ />
-      </main>
+          {/* Exact Page Section Order */}
+          <main className="relative z-10">
+            <Hero onOpenOrder={() => handleOpenOrder()} />
+            <ValueCards />
+            <FragranceList />
+            <CustomBlendSection />
+            <PricingSection onOpenOrder={handleOpenOrder} />
+            <CompoundingCraft />
+            <PickupStations />
+            <TestimonialsSection />
+            <FAQ />
+            <FinalCTA onOpenOrder={() => handleOpenOrder()} />
+          </main>
 
-      {/* Footer */}
-      <div className="relative z-10">
-        <Footer />
-      </div>
+          {/* Footer */}
+          <div className="relative z-10">
+            <Footer />
+          </div>
 
-      {/* Interactive WhatsApp Order Creator Modal */}
-      <WhatsAppOrderModal
-        isOpen={isOrderModalOpen}
-        onClose={handleCloseOrder}
-        preselectedFragranceId={selectedFragranceId}
-      />
+          {/* Sticky Mobile Bottom CTA Bar */}
+          <MobileBottomBar onOpenOrder={() => handleOpenOrder()} />
 
-      {/* Secret Founder PIN Authentication Modal */}
-      <FounderPinModal
-        isOpen={isPinModalOpen}
-        onClose={() => setIsPinModalOpen(false)}
-        onSuccess={() => setIsDashboardOpen(true)}
-      />
+          {/* Slide-In Shopping Cart Drawer, Toast & Lazy Checkout Dialog */}
+          <CartDrawer />
+          <CartToast />
+          <LazyCheckoutHost />
 
-      {/* Founder Operations & Inventory Resource Tracker */}
-      <FounderDashboardModal
-        isOpen={isDashboardOpen}
-        onClose={() => setIsDashboardOpen(false)}
-      />
-    </div>
+          {/* Lazy-Loaded Accessible Modal Dialogs (Radix UI) */}
+          {isOrderModalOpen && (
+            <Suspense fallback={null}>
+              <WhatsAppOrderModal
+                isOpen={isOrderModalOpen}
+                onClose={handleCloseOrder}
+                preselectedSize={selectedSize}
+              />
+            </Suspense>
+          )}
+
+          {isPinModalOpen && (
+            <Suspense fallback={null}>
+              <FounderPinModal
+                isOpen={isPinModalOpen}
+                onClose={() => setIsPinModalOpen(false)}
+                onSuccess={() => setIsDashboardOpen(true)}
+              />
+            </Suspense>
+          )}
+
+          {isDashboardOpen && (
+            <Suspense fallback={null}>
+              <FounderDashboardModal
+                isOpen={isDashboardOpen}
+                onClose={() => setIsDashboardOpen(false)}
+              />
+            </Suspense>
+          )}
+        </div>
+      </CartProvider>
+    </MotionConfig>
   );
 };
 

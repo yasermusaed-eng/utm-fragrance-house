@@ -2,31 +2,54 @@
 
 @layer base {
   :root {
+    /* Typography Tokens */
     --font-luxury: 'Playfair Display', Georgia, serif;
     --font-cinzel: 'Playfair Display', Georgia, serif;
     --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-    /* Design Tokens - Colors */
+    /* Fluid Type Scale (clamp) */
+    --text-display: clamp(2.125rem, 4.5vw + 0.9rem, 4.35rem);
+    --text-h2: clamp(1.75rem, 2.8vw + 0.7rem, 3rem);
+    --text-h3: clamp(1.25rem, 1.4vw + 0.6rem, 1.625rem);
+    --text-lead: clamp(0.95rem, 0.45vw + 0.78rem, 1.125rem);
+
+    /* Design Tokens - Maroon & Champagne Gold Palette */
     --color-maroon-base: #0e0205;
+    --color-maroon-royal: #4A0E18;
     --color-maroon-deep: #160408;
-    --color-maroon-surface: #1e050c;
-    --color-maroon-card: #250710;
-    --color-maroon-border: rgba(212, 175, 55, 0.22);
-    
+    --color-maroon-surface: #1d050c;
+    --color-maroon-card: #240710;
+    --color-maroon-border: rgba(212, 175, 55, 0.3);
+
     --color-gold-highlight: #FFF1D0;
     --color-gold-light: #F6E3B4;
     --color-gold-primary: #D4AF37;
     --color-gold-dark: #A4771F;
     --color-gold-deep: #996E14;
 
-    /* Type Scale & Radii */
+    /* WCAG AA Surface Text Tokens (>= 7:1 contrast on #18040a) */
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #E2D4C6;
+    --color-text-muted: #B8A79A;
+
+    /* 8pt Spacing Grid */
+    --space-1: 0.5rem;   /* 8px */
+    --space-2: 1rem;     /* 16px */
+    --space-3: 1.5rem;   /* 24px */
+    --space-4: 2rem;     /* 32px */
+    --space-6: 3rem;     /* 48px */
+    --space-8: 4rem;     /* 64px */
+    --space-10: 5rem;    /* 80px */
+    --space-12: 6rem;    /* 96px */
+
+    /* Radii */
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 24px;
   }
 
-  /* Professional Lining Figures Globally - enforces uniform height for prices, numbers and 0 */
+  /* Global Lining Figures for numbers, prices, and percentages */
   html, body, button, input, select, textarea, .lining-nums {
     font-variant-numeric: lining-nums tabular-nums;
     font-feature-settings: "lnum" 1, "tnum" 1;
@@ -50,94 +73,242 @@
   font-family: var(--font-sans);
 }
 
+.text-fluid-display {
+  font-size: var(--text-display);
+  line-height: 1.12;
+}
+
+.text-fluid-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.18;
+}
+
+.text-fluid-h3 {
+  font-size: var(--text-h3);
+  line-height: 1.25;
+}
+
+.text-fluid-lead {
+  font-size: var(--text-lead);
+  line-height: 1.65;
+}
+
 /* Ambient Radial Background Glows */
 .ambient-bg-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image: 
-    radial-gradient(circle at 20% 15%, rgba(68, 14, 25, 0.42) 0%, transparent 45%),
-    radial-gradient(circle at 80% 65%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(45, 9, 17, 0.5) 0%, transparent 50%);
+  background-image:
+    radial-gradient(circle at 22% 14%, rgba(74, 14, 24, 0.5) 0%, transparent 48%),
+    radial-gradient(circle at 80% 62%, rgba(212, 175, 55, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 48% 92%, rgba(45, 9, 17, 0.55) 0%, transparent 52%);
 }
 
-/* Luxury Glow & Gradients */
+/* Luxury Gold Gradient Typography */
 .gold-gradient-text {
-  background: linear-gradient(135deg, #FFF1D0 0%, #D4AF37 50%, #996E14 100%);
+  background: linear-gradient(135deg, #FFF1D0 0%, #D4AF37 52%, #996E14 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.gold-gradient-border {
-  border-image: linear-gradient(135deg, rgba(246, 227, 180, 0.6), rgba(212, 175, 55, 0.2), rgba(164, 119, 31, 0.5)) 1;
-}
-
-/* Refined Dark Translucent Glass Surface */
-.glass-panel {
-  background: rgba(26, 6, 12, 0.78);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 241, 208, 0.08);
-}
-
-/* Glass Modal Surface */
-.glass-modal {
-  background: rgba(22, 5, 11, 0.92);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  border: 1px solid rgba(212, 175, 55, 0.32);
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 175, 55, 0.1);
-}
-
-/* Fallback for environments without backdrop-filter support */
-@supports not (backdrop-filter: blur(1px)) {
-  .glass-panel {
-    background: #18050c;
+@media (forced-colors: active) {
+  .gold-gradient-text {
+    -webkit-text-fill-color: CanvasText;
+    background: none;
   }
+}
+
+/* Static Card Surface (avoids excessive backdrop-filter layers on mobile scroll) */
+.glass-panel {
+  background: linear-gradient(160deg, rgba(46, 10, 20, 0.92) 0%, rgba(24, 5, 11, 0.96) 55%, rgba(16, 3, 7, 0.98) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 241, 208, 0.1);
+}
+
+/* Floating Blurred Chrome (Header, Bottom Bar, Drawers, Modals) */
+.glass-floating {
+  background: rgba(20, 4, 9, 0.88);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+}
+
+.glass-modal {
+  background: linear-gradient(180deg, rgba(28, 6, 13, 0.96) 0%, rgba(18, 3, 8, 0.98) 100%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.9), 0 0 42px rgba(212, 175, 55, 0.12), inset 0 1px 0 rgba(255, 241, 208, 0.12);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-floating,
   .glass-modal {
-    background: #150308;
+    background: #160408;
   }
 }
 
 .glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .glass-panel-hover:hover {
-  border-color: rgba(246, 227, 180, 0.55);
-  box-shadow: 0 12px 35px -8px rgba(212, 175, 55, 0.25), 0 0 25px rgba(72, 14, 24, 0.5);
+  border-color: rgba(246, 227, 180, 0.58);
+  box-shadow: 0 16px 38px -10px rgba(212, 175, 55, 0.24), 0 0 28px rgba(74, 14, 24, 0.55);
   transform: translateY(-2px);
 }
 
-/* Primary Luxury Gold Button with Hover & Press States */
+/* Subtle Gold Shimmer Effect */
+@keyframes gold-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+/* Maroon/Gold Skeleton Loading Shimmer */
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(36, 7, 15, 0.92) 25%,
+    rgba(212, 175, 55, 0.14) 50%,
+    rgba(36, 7, 15, 0.92) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 241, 208, 0.24), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.gold-shimmer:hover::after {
+  animation: gold-shimmer-sweep 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Consistent Button Hierarchy (minimum 44px tap targets) */
 .btn-gold-primary {
+  min-height: 44px;
   background: linear-gradient(135deg, #F6E3B4 0%, #D4AF37 50%, #A4771F 100%);
   color: #140306;
   font-weight: 700;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
 }
 
-.btn-gold-primary:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 6px 22px rgba(212, 175, 55, 0.4);
+.btn-gold-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.42);
   transform: translateY(-1px);
 }
 
-.btn-gold-primary:active {
+.btn-gold-primary:active:not(:disabled) {
   filter: brightness(0.96);
   transform: translateY(1px);
 }
 
-/* Accessible focus outline */
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid #F6E3B4;
+.btn-gold-outline {
+  min-height: 44px;
+  background: rgba(34, 7, 14, 0.85);
+  color: #F6E3B4;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-weight: 600;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.btn-gold-outline:hover:not(:disabled) {
+  background: rgba(58, 12, 24, 0.95);
+  border-color: rgba(246, 227, 180, 0.72);
+  color: #FFFFFF;
+}
+
+.btn-gold-outline:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
+  min-height: 44px;
+  color: #D8C7B8;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+/* Visible Keyboard Focus Ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #FFF1D0;
   outline-offset: 2px;
 }
 
-/* Reduced motion preference */
+/* Safe area helper for sticky mobile CTA bar */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Swiper custom dark luxury pagination (44x44px hit target around pill) */
+.testimonial-swiper .swiper-pagination-bullet {
+  position: relative;
+  background: transparent;
+  opacity: 1;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  transition: all 0.25s ease;
+}
+
+.testimonial-swiper .swiper-pagination-bullet::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.35);
+  transition: all 0.25s ease;
+}
+
+.testimonial-swiper .swiper-pagination-bullet-active {
+  background: transparent;
+  width: 44px;
+}
+
+.testimonial-swiper .swiper-pagination-bullet-active::after {
+  background: #D4AF37;
+  width: 24px;
+}
+
+/* Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -145,9 +316,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .gold-shimmer:hover::after,
+  .skeleton-shimmer {
+    animation: none;
+  }
 }
 
-/* Custom subtle scrollbar */
+/* Subtle Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -157,8 +332,73 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 ::-webkit-scrollbar-thumb {
   background: #350b13;
   border-radius: 4px;
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.25);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #D4AF37;
+}
+
+/* Print / Save-as-PDF Stylesheet for Order Receipt */
+@media print {
+  @page {
+    size: auto;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #root,
+  canvas,
+  .no-print {
+    display: none !important;
+  }
+
+  [data-testid="checkout-modal-content"] {
+    position: static !important;
+    inset: auto !important;
+    left: auto !important;
+    top: auto !important;
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
+    translate: 0 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .printable-receipt {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #d4af37 !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    box-shadow: none !important;
+  }
+
+  .printable-receipt * {
+    color: #111111 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  .printable-receipt .print-surface {
+    background: #faf6ee !important;
+    border: 1px solid #c9a227 !important;
+  }
+
+  .printable-receipt .print-accent {
+    color: #7c580c !important;
+  }
 }

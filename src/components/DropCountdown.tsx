@@ -1,100 +1,127 @@
 import React, { useState, useEffect } from 'react';
-import { Flame, Award } from 'lucide-react';
+import { Flame, CheckCircle2, Clock } from 'lucide-react';
+import { DROP_DATE, DROP_CONFIG, DROP_CLAIMED_BOTTLES } from '../config/fragranceConfig';
+import { getOperationsSummary, ORDERS_UPDATED_EVENT } from '../utils/orderTracker';
+
+const TARGET_TIMESTAMP = new Date(DROP_DATE).getTime();
+
+function computeTimeLeft(targetMs: number) {
+  const difference = targetMs - Date.now();
+  if (difference <= 0 || Number.isNaN(difference)) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, isOpen: true };
+  }
+  return {
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((difference / 1000 / 60) % 60),
+    seconds: Math.floor((difference / 1000) % 60),
+    isOpen: false,
+  };
+}
 
 export const DropCountdown: React.FC = () => {
-  // Drop Date: 30 November 2026 at 18:00 MYT (UTC+8)
-  const targetDate = new Date('2026-11-30T18:00:00+08:00').getTime();
-
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
+  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(TARGET_TIMESTAMP));
+  const [localSold, setLocalSold] = useState(() => getOperationsSummary().totalBottlesSold);
 
   useEffect(() => {
-    const updateCountdown = () => {
-      const now = new Date().getTime();
-      const difference = targetDate - now;
+    const interval = setInterval(() => {
+      setTimeLeft(computeTimeLeft(TARGET_TIMESTAMP));
+    }, 1000);
 
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      } else {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
+    const handleOrdersUpdated = () => {
+      setLocalSold(getOperationsSummary().totalBottlesSold);
     };
+    window.addEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdated);
+    window.addEventListener('storage', handleOrdersUpdated);
 
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => clearInterval(interval);
-  }, [targetDate]);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdated);
+      window.removeEventListener('storage', handleOrdersUpdated);
+    };
+  }, []);
+
+  const claimedCount = Math.min(DROP_CONFIG.maxBottles, DROP_CLAIMED_BOTTLES + localSold);
+  const progressPercent = Math.round((claimedCount / DROP_CONFIG.maxBottles) * 100);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-16">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2c0812] via-[#1b050b] to-[#2c0812] border border-[#D4AF37]/35 p-6 sm:p-8 shadow-2xl">
-        {/* Glow accent */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
+    <div className="max-w-4xl mx-auto">
+      <div className="relative overflow-hidden rounded-2xl glass-panel border border-[#D4AF37]/35 p-5 sm:p-6 shadow-2xl text-left">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
           
-          {/* Left Info */}
-          <div className="text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#D4AF37] mb-2">
-              <Flame className="w-4 h-4 text-orange-400 animate-bounce" />
-              <span>Limited Founders Batch</span>
+          {/* Left: Scarcity Progress Bar (X / 70 bottles claimed) */}
+          <div className="md:col-span-7 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+                <Flame className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" />
+                <span>{DROP_CONFIG.dropNumber} Batch Allocation</span>
+              </span>
+              <span className="text-xs font-bold text-[#F6E3B4] lining-nums">
+                {claimedCount} / {DROP_CONFIG.maxBottles} bottles claimed
+              </span>
             </div>
-            <h3 className="font-cinzel text-xl sm:text-2xl font-bold text-white">
-              Drop 01 Official Release
-            </h3>
-            <p className="text-xs sm:text-sm text-[#D8C7B8] max-w-md mt-1">
-              Strictly capped at 70 numbered bottles (<span className="text-[#F6E3B4] font-semibold">#01/70 to #70/70</span>). 
-              Each bottle includes physical compounding certificate & serial stamp.
+
+            {/* Scarcity Progress Bar */}
+            <div
+              className="w-full h-3 rounded-full bg-[#120306] border border-[#D4AF37]/30 p-0.5 overflow-hidden"
+              role="progressbar"
+              aria-valuenow={claimedCount}
+              aria-valuemin={0}
+              aria-valuemax={DROP_CONFIG.maxBottles}
+              aria-label={`${claimedCount} of ${DROP_CONFIG.maxBottles} Drop 01 bottles claimed`}
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F6E3B4] to-[#D4AF37] transition-all duration-700"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+
+            <p className="text-[11px] sm:text-xs text-[#C9B7A7] lining-nums">
+              Serial numbers <strong className="text-white">#01/{DROP_CONFIG.maxBottles}</strong> to{' '}
+              <strong className="text-white">#{DROP_CONFIG.maxBottles}/{DROP_CONFIG.maxBottles}</strong> · Includes compounding certificate.
             </p>
           </div>
 
-          {/* Countdown Clock Display */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex flex-col items-center bg-[#130306]/90 border border-[#D4AF37]/25 rounded-xl px-3 py-2 sm:px-4 sm:py-3 min-w-[62px] sm:min-w-[72px]">
-              <span className="font-cinzel text-xl sm:text-2xl font-bold text-[#F6E3B4]">
-                {String(timeLeft.days).padStart(2, '0')}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-[#A59283] font-medium">Days</span>
-            </div>
-            <span className="text-[#D4AF37] font-bold text-xl">:</span>
-            <div className="flex flex-col items-center bg-[#130306]/90 border border-[#D4AF37]/25 rounded-xl px-3 py-2 sm:px-4 sm:py-3 min-w-[62px] sm:min-w-[72px]">
-              <span className="font-cinzel text-xl sm:text-2xl font-bold text-[#F6E3B4]">
-                {String(timeLeft.hours).padStart(2, '0')}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-[#A59283] font-medium">Hours</span>
-            </div>
-            <span className="text-[#D4AF37] font-bold text-xl">:</span>
-            <div className="flex flex-col items-center bg-[#130306]/90 border border-[#D4AF37]/25 rounded-xl px-3 py-2 sm:px-4 sm:py-3 min-w-[62px] sm:min-w-[72px]">
-              <span className="font-cinzel text-xl sm:text-2xl font-bold text-[#F6E3B4]">
-                {String(timeLeft.minutes).padStart(2, '0')}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-[#A59283] font-medium">Mins</span>
-            </div>
-            <span className="text-[#D4AF37] font-bold text-xl">:</span>
-            <div className="flex flex-col items-center bg-[#130306]/90 border border-[#D4AF37]/25 rounded-xl px-3 py-2 sm:px-4 sm:py-3 min-w-[62px] sm:min-w-[72px]">
-              <span className="font-cinzel text-xl sm:text-2xl font-bold text-[#F6E3B4]">
-                {String(timeLeft.seconds).padStart(2, '0')}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-[#A59283] font-medium">Secs</span>
-            </div>
-          </div>
-
-          {/* Allocation badge */}
-          <div className="flex items-center gap-3 bg-[#3d0d19]/60 border border-[#D4AF37]/30 rounded-xl px-4 py-3">
-            <Award className="w-5 h-5 text-[#F6E3B4]" />
-            <div className="text-left">
-              <div className="text-xs font-bold text-white">Founder Allocation</div>
-              <div className="text-[11px] text-[#E0D0C2]">Pre-Orders Open Online</div>
-            </div>
+          {/* Right: Countdown or "Pre-orders open" Status */}
+          <div className="md:col-span-5 md:border-l md:border-[#D4AF37]/20 md:pl-6 flex flex-col items-center md:items-end justify-center">
+            {timeLeft.isOpen ? (
+              <div className="w-full flex flex-col items-center md:items-end text-center md:text-right">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/75 border border-emerald-500/45 text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                  <span>{DROP_CONFIG.openStateLabel}</span>
+                </div>
+                <span className="text-[11px] text-[#C9B7A7] mt-2">
+                  {DROP_CONFIG.liveSubtext}
+                </span>
+              </div>
+            ) : (
+              <div className="w-full flex flex-col items-center md:items-end">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B4] mb-2">
+                  <Clock className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                  <span>Drop Countdown</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {[
+                    { val: timeLeft.days, label: 'Days' },
+                    { val: timeLeft.hours, label: 'Hrs' },
+                    { val: timeLeft.minutes, label: 'Mins' },
+                    { val: timeLeft.seconds, label: 'Secs' },
+                  ].map((unit, idx) => (
+                    <React.Fragment key={unit.label}>
+                      {idx > 0 && <span className="text-[#D4AF37] font-bold">:</span>}
+                      <div className="flex flex-col items-center bg-[#120306] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 min-w-[48px]">
+                        <span className="font-cinzel text-base sm:text-lg font-bold text-[#F6E3B4] lining-nums leading-none">
+                          {String(unit.val).padStart(2, '0')}
+                        </span>
+                        <span className="text-[9px] uppercase tracking-wider text-[#B8A79A] mt-0.5">
+                          {unit.label}
+                        </span>
+                      </div>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
         </div>

@@ -1,159 +1,209 @@
-import React from 'react';
-import type { Fragrance } from '../data/fragrances';
-import { Clock, Wind, Sparkles, ChevronDown, ChevronUp, Layers } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Droplets, Eye, ShoppingBag } from 'lucide-react';
+import {
+  SIZE_OPTIONS,
+  getProductPrice,
+  type BottleSize,
+  type Product,
+} from '../data/fragrances';
+import {
+  formatRM,
+  getProductPriceWithConcentration,
+  EXTRA_50_OIL_SURCHARGE,
+  type ValidConcentration,
+} from '../config/fragranceConfig';
+import { useCart } from '../context/CartContext';
+import { ProductMedia } from './ProductMedia';
 
 interface FragranceCardProps {
-  fragrance: Fragrance;
-  isNotesOpen: boolean;
-  onToggleNotes: () => void;
-  onSelectForOrder: (fragranceId: string) => void;
+  fragrance: Product;
+  index?: number;
+  onQuickView: (fragrance: Product, size: BottleSize) => void;
 }
 
 export const FragranceCard: React.FC<FragranceCardProps> = ({
   fragrance,
-  isNotesOpen,
-  onToggleNotes,
-  onSelectForOrder,
+  index = 0,
+  onQuickView,
 }) => {
+  const [selectedSize, setSelectedSize] = useState<BottleSize>('30ml');
+  const [selectedOil, setSelectedOil] = useState<ValidConcentration>(30);
+  const { addStandardItem } = useCart();
+
+  const basePrice = getProductPrice(fragrance, selectedSize);
+  const currentPrice = getProductPriceWithConcentration(basePrice, selectedSize, selectedOil);
+
   return (
-    <div className="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col h-full relative group transition-all duration-300">
-      
-      {/* Top Banner Gradient & Accent */}
-      <div className={`h-2 w-full bg-gradient-to-r ${fragrance.colorGradient}`} />
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{
+        duration: 0.35,
+        delay: Math.min((index % 3) * 0.05, 0.15),
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      data-testid={`product-card-${fragrance.slug}`}
+      className="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col h-full relative group"
+    >
+      {/* Top Banner Gradient Accent */}
+      <div className={`h-1.5 w-full bg-gradient-to-r ${fragrance.colorGradient}`} />
 
-      {/* Edge-to-Edge Square Image Showcase */}
-      <div className="relative w-full aspect-square bg-[#100205] overflow-hidden border-b border-[#D4AF37]/20 group">
-        <img
-          src={fragrance.image}
-          alt={`${fragrance.fullName} bottle`}
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out z-10"
-          onError={(e) => {
-            (e.target as HTMLElement).style.display = 'none';
-          }}
-        />
+      {/* Square Image Showcase (triggers Quick View) */}
+      <div className="relative w-full aspect-square bg-[#100205] overflow-hidden border-b border-[#D4AF37]/25">
+        <button
+          type="button"
+          onClick={() => onQuickView(fragrance, selectedSize)}
+          aria-label={`Quick view ${fragrance.name}`}
+          className="w-full h-full block text-left cursor-pointer focus-visible:outline-offset-[-3px]"
+        >
+          <ProductMedia
+            src={fragrance.image}
+            alt={`${fragrance.name} — ${fragrance.oilPercent}% oil concentration bottle`}
+            name={fragrance.name}
+            family={fragrance.family}
+            oilPercent={fragrance.oilPercent}
+            loading="lazy"
+            className="group-hover:scale-105 transition-transform duration-700 ease-out"
+          />
+        </button>
 
-        {/* Subtle dark gradient overlay at bottom of image for seamless card transition */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#140307] via-transparent to-black/20 opacity-70 pointer-events-none z-15" />
+        {/* Top-Left Oil Badge */}
+        <div className="absolute top-3.5 left-3.5 z-20 pointer-events-none">
+          <span className="inline-flex items-center gap-1 text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#120306]/92 border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold shadow-xl lining-nums">
+            <Droplets className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
+            <span>{selectedOil}% oil</span>
+          </span>
+        </div>
 
-        {/* Top-Right Badge */}
-        <div className="absolute top-3.5 right-3.5 z-20">
-          <span className="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#120306]/90 border border-[#D4AF37]/50 text-[#F6E3B4] font-semibold backdrop-blur-md shadow-xl">
-            {fragrance.badge || 'Batch 01'}
+        {/* Top-Right Family Tag */}
+        <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
+          <span className="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#24070f]/92 border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold shadow-xl">
+            {fragrance.family}
           </span>
         </div>
       </div>
 
-      {/* Card Content Body - Flex-1 ensures bottom alignment */}
-      <div className="p-6 sm:p-7 flex flex-col flex-1 justify-between">
-        
+      {/* Concise Card Body (Hick's Law) */}
+      <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-5">
         <div>
-          {/* Scent Family & Brand */}
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D4AF37]">
-              {fragrance.brand}
-            </span>
-            <span className="text-[11px] font-medium text-[#C5B3A3]">
-              {fragrance.familyLabel}
-            </span>
-          </div>
-
-          {/* Perfume Identity */}
-          <div className="mb-3 min-h-[58px]">
-            <h3 className="font-cinzel text-2xl font-bold text-white group-hover:text-[#F6E3B4] transition-colors leading-tight">
-              {fragrance.fullName}
-            </h3>
-            <div className="text-xs text-[#E0D0C2] font-medium mt-1">
-              {fragrance.subtitle}
-            </div>
-          </div>
-
-          {/* Narrative Description */}
-          <p className="text-xs sm:text-sm text-[#C9B7A7] leading-relaxed mb-5 min-h-[44px]">
-            {fragrance.description}
+          {/* Name & House */}
+          <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#D4AF37] block mb-1">
+            {fragrance.house}
+          </span>
+          <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] transition-colors leading-snug">
+            {fragrance.name}
+          </h3>
+          <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed mt-2 line-clamp-2">
+            {fragrance.shortDescription}
           </p>
+        </div>
 
-          {/* Performance Badges: Longevity & Projection */}
-          <div className="grid grid-cols-2 gap-2 bg-[#120306]/80 p-3 rounded-xl border border-white/5 mb-5">
-            <div className="flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0" />
-              <div>
-                <div className="text-[10px] text-[#A59283] uppercase">Longevity</div>
-                <div className="text-xs font-semibold text-white">{fragrance.longevity}</div>
-              </div>
+        <div className="space-y-3.5">
+          {/* Live 30ml / 50ml Size Toggle + Dynamic RM Price */}
+          <div className="p-3 rounded-xl bg-[#140307] border border-[#D4AF37]/25 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] font-medium">
+                Size &amp; Concentration
+              </span>
+              <span
+                className="font-cinzel text-xl font-bold text-[#F6E3B4] lining-nums"
+                data-testid={`card-price-${fragrance.slug}`}
+              >
+                {formatRM(currentPrice)}
+              </span>
             </div>
-            <div className="flex items-center gap-2">
-              <Wind className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0" />
-              <div>
-                <div className="text-[10px] text-[#A59283] uppercase">Projection</div>
-                <div className="text-xs font-semibold text-white">{fragrance.projection.split(' ')[0]}</div>
+
+            <div
+              role="group"
+              aria-label={`Bottle size for ${fragrance.name}`}
+              className="grid grid-cols-2 gap-2"
+            >
+              {SIZE_OPTIONS.map((opt) => {
+                const isSelected = selectedSize === opt.size;
+                const optBase = getProductPrice(fragrance, opt.size);
+                const optTotal = getProductPriceWithConcentration(optBase, opt.size, selectedOil);
+                return (
+                  <button
+                    key={opt.size}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedSize(opt.size)}
+                    className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer flex items-center justify-between lining-nums ${
+                      isSelected
+                        ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-sm shadow-[#D4AF37]/25'
+                        : 'bg-[#1c050b] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60 hover:text-white'
+                    }`}
+                  >
+                    <span>{opt.size}</span>
+                    <span className={isSelected ? 'text-[#140306]/85' : 'text-[#F6E3B4]'}>
+                      {formatRM(optTotal)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Concentration Selector: 30% Standard vs 50% High-Oil Extrait */}
+            <div className="pt-1">
+              <div
+                role="group"
+                aria-label={`Oil concentration for ${fragrance.name}`}
+                className="grid grid-cols-2 gap-2"
+              >
+                <button
+                  type="button"
+                  aria-pressed={selectedOil === 30}
+                  onClick={() => setSelectedOil(30)}
+                  className={`min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                    selectedOil === 30
+                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-sm shadow-[#D4AF37]/25'
+                      : 'bg-[#1c050b] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60 hover:text-white'
+                  }`}
+                >
+                  30% Oil
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={selectedOil === 50}
+                  onClick={() => setSelectedOil(50)}
+                  className={`min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                    selectedOil === 50
+                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-sm shadow-[#D4AF37]/25'
+                      : 'bg-[#1c050b] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60 hover:text-white'
+                  }`}
+                >
+                  50% Oil (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Scent Notes Pyramid Accordion Toggle */}
-          <div className="mb-5">
+          {/* Minimal Action Row: Quick View + Add to Cart */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onToggleNotes}
-              className="w-full flex items-center justify-between text-xs font-semibold text-[#D4AF37] hover:text-[#F6E3B4] py-2 px-3 rounded-lg bg-[#250810]/70 border border-[#D4AF37]/20 transition-all cursor-pointer"
+              onClick={() => onQuickView(fragrance, selectedSize)}
+              aria-label={`Quick view details for ${fragrance.name}`}
+              className="min-h-[44px] px-3.5 py-2.5 rounded-xl btn-gold-outline text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
-              <span className="flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5" />
-                <span>{isNotesOpen ? `Hide Scent Notes` : `Explore Scent Notes (Top · Heart · Base)`}</span>
-              </span>
-              {isNotesOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              <Eye className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+              <span>Quick View</span>
             </button>
 
-            {/* Animated Accordion Container */}
-            <div
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                isNotesOpen ? 'max-h-96 opacity-100 mt-3' : 'max-h-0 opacity-0'
-              }`}
+            <button
+              type="button"
+              onClick={() => addStandardItem(fragrance, selectedSize, 1, selectedOil)}
+              className="min-h-[44px] flex-1 px-4 py-2.5 rounded-xl btn-gold-primary gold-shimmer text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
             >
-              <div className="p-3.5 bg-[#140306]/95 border border-[#D4AF37]/25 rounded-xl space-y-2.5 text-xs shadow-inner">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#F6E3B4] block mb-0.5">
-                    Top Notes (First 15–30 Mins)
-                  </span>
-                  <span className="text-[#C9B7A7]">{fragrance.notes.top.join(' • ')}</span>
-                </div>
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#F6E3B4] block mb-0.5">
-                    Heart / Middle (Hours 1–4)
-                  </span>
-                  <span className="text-[#C9B7A7]">{fragrance.notes.heart.join(' • ')}</span>
-                </div>
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#F6E3B4] block mb-0.5">
-                    Base Notes (Dry Down 6–10 Hours)
-                  </span>
-                  <span className="text-[#C9B7A7]">{fragrance.notes.base.join(' • ')}</span>
-                </div>
-              </div>
-            </div>
+              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+              <span>Add to Cart</span>
+            </button>
           </div>
         </div>
-
-        {/* Occasion / Recommended For */}
-        <div className="text-[11px] text-[#A59283] italic mb-6 min-h-[30px]">
-          <strong className="text-[#E0D0C2] not-italic font-medium">Best for: </strong>
-          {fragrance.recommendedFor}
-        </div>
-
       </div>
-
-      {/* Action Button pinned at bottom with mt-auto for perfect horizontal alignment */}
-      <div className="p-6 pt-0 sm:p-7 sm:pt-0 mt-auto">
-        <button
-          type="button"
-          onClick={() => onSelectForOrder(fragrance.id)}
-          className="w-full min-h-[46px] py-3 rounded-xl font-bold text-xs tracking-wider uppercase btn-gold-primary flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Pre-Order {fragrance.name}</span>
-        </button>
-      </div>
-
-    </div>
+    </motion.article>
   );
 };
