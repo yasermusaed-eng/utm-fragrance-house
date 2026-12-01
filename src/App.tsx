@@ -5,7 +5,6 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ValueCards } from './components/ValueCards';
 import { FragranceList } from './components/FragranceList';
-import { CustomBlendSection } from './components/CustomBlendSection';
 import { PricingSection } from './components/PricingSection';
 import { CompoundingCraft } from './components/CompoundingCraft';
 import { PickupStations } from './components/PickupStations';
@@ -97,7 +96,6 @@ export const App: React.FC = () => {
             <Hero onOpenOrder={() => handleOpenOrder()} />
             <ValueCards />
             <FragranceList />
-            <CustomBlendSection />
             <PricingSection onOpenOrder={handleOpenOrder} />
             <CompoundingCraft />
             <PickupStations />

@@ -1,7 +1,8 @@
 import React from 'react';
-import { MessageCircle, ArrowUp } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { PRODUCTS } from '../data/fragrances';
 import { OIL_CONCENTRATION_LABEL, WHATSAPP_ORDER_PHONE } from '../config/fragranceConfig';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export const Footer: React.FC = () => {
   const scrollToTop = () => {
@@ -74,7 +75,7 @@ export const Footer: React.FC = () => {
                 title="Official WhatsApp Community Channel"
               >
                 <div className="w-6 h-6 rounded-lg bg-[#25D366] flex items-center justify-center text-[#140306]">
-                  <MessageCircle className="w-4 h-4 fill-current" aria-hidden="true" />
+                  <WhatsAppIcon className="w-4 h-4" />
                 </div>
                 <span className="text-xs font-semibold text-[#25D366] group-hover:text-emerald-300 transition-colors">
                   WhatsApp VIP
@@ -92,11 +93,6 @@ export const Footer: React.FC = () => {
               <li>
                 <a href="#scents" className="inline-flex items-center min-h-[44px] hover:text-[#F6E3B4] transition-colors">
                   Debut Scents ({PRODUCTS.length} Formulations)
-                </a>
-              </li>
-              <li>
-                <a href="#custom-blend" className="inline-flex items-center min-h-[44px] hover:text-[#F6E3B4] transition-colors">
-                  Custom Budget Blend
                 </a>
               </li>
               <li>

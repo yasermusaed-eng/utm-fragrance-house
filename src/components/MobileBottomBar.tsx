@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, Sliders } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { DROP_CONFIG } from '../config/fragranceConfig';
 
 interface MobileBottomBarProps {
   onOpenOrder: () => void;
@@ -12,23 +13,15 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ onOpenOrder })
       role="region"
       aria-label="Quick Mobile Actions"
     >
-      <div className="grid grid-cols-2 gap-2.5 max-w-lg mx-auto">
+      <div className="max-w-lg mx-auto">
         <button
           type="button"
           onClick={onOpenOrder}
-          className="btn-gold-primary gold-shimmer rounded-xl px-4 py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full btn-gold-primary gold-shimmer rounded-xl px-4 py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
         >
           <Sparkles className="w-4 h-4" aria-hidden="true" />
-          <span>Pre-Order</span>
+          <span>Pre-Order {DROP_CONFIG.dropNumber}</span>
         </button>
-
-        <a
-          href="#custom-blend"
-          className="btn-gold-outline rounded-xl px-4 py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-        >
-          <Sliders className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-          <span>Custom Blend</span>
-        </a>
       </div>
     </div>
   );

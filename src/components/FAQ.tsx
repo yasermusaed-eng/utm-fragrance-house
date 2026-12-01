@@ -33,7 +33,7 @@ const FAQS: FAQItem[] = [
     id: 'faq-2',
     question: `How does the ${SAMPLE_SET_VIAL_COUNT}-Scent Discovery Sample Set add-on work?`,
     answer:
-      `When placing your order, you can opt into a Discovery Set for ${formatRM(SAMPLE_SET_PRICE)}. You select exactly ${SAMPLE_SET_VIAL_COUNT} different perfumes from our debut lineup, each freshly compounded into a ${SAMPLE_SET_VIAL_SIZE_ML} ml pocket spray atomizer at ${OIL_CONCENTRATION_LABEL}—ideal for travel, lecture bags, or testing before buying a full flacon.`
+      `When placing your order, you can opt into a Discovery Set for ${formatRM(SAMPLE_SET_PRICE)}. You select exactly ${SAMPLE_SET_VIAL_COUNT} different perfumes from our debut lineup, each freshly compounded into a ${SAMPLE_SET_VIAL_SIZE_ML} ml pocket spray atomizer at ${OIL_CONCENTRATION_LABEL}—ideal for travel, lecture bags, or testing before buying a full bottle.`
   },
   {
     id: 'faq-3',

@@ -64,7 +64,7 @@ export function clampConcentration(val?: number): ValidConcentration {
 }
 
 // Discovery Sample Add-on Config
-export const SAMPLE_SET_PRICE = 15; // In RM (student-conscious add-on price)
+export const SAMPLE_SET_PRICE = 10; // In RM (student-conscious add-on price)
 export const SAMPLE_SET_VIAL_COUNT = 3;
 export const SAMPLE_SET_VIAL_SIZE_ML = 2;
 

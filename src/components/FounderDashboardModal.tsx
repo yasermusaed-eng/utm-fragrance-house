@@ -8,7 +8,6 @@ import {
   PackageCheck,
   RefreshCw,
   Phone,
-  MessageCircle,
   Building2,
   Tag,
   Search,
@@ -19,6 +18,7 @@ import {
   Droplets,
   Save
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import {
   getStoredOrders,
   getOperationsSummary,
@@ -481,7 +481,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 {/* Live Gauges Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   
-                  {/* Flacon Bottles */}
+                  {/* Bottles */}
                   <div className="p-4 bg-[#140306] rounded-2xl border border-[#D4AF37]/20 space-y-2">
                     <span className="text-[10px] uppercase font-bold text-[#B8A79A] tracking-wider block">
                       Empty Glass Bottles
@@ -842,7 +842,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                 className="min-h-[44px] px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-[#140306] text-[11px] font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
                                 title="Send follow-up WhatsApp to confirm their order"
                               >
-                                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                                <WhatsAppIcon className="w-3.5 h-3.5" />
                                 <span>Ping on WhatsApp</span>
                               </button>
                             ) : (

@@ -6,9 +6,9 @@ import {
   Clock,
   Copy,
   MapPin,
-  MessageCircle,
   Printer,
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { formatRM } from '../config/fragranceConfig';
 import { isCustomOrderItem, type OrderRecord } from '../utils/orderTracker';
 import { buildOrderWhatsAppUrl } from '../utils/whatsappReceipt';
@@ -250,7 +250,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
           data-testid="receipt-whatsapp-link"
           className="btn-gold-primary gold-shimmer min-h-[46px] px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer"
         >
-          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+          <WhatsAppIcon className="w-4 h-4" />
           <span>Send via WhatsApp</span>
         </a>
 

@@ -29,7 +29,7 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
   }
 
   return (
-    <div className={`relative w-full h-full bg-[#100205] ${className}`}>
+    <div className={`relative w-full h-full bg-[#100205] overflow-hidden ${className}`}>
       {status === 'loading' && (
         <div
           aria-hidden="true"
@@ -41,8 +41,8 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         alt={alt || `${name} — ${oilPercent}% oil concentration bottle`}
         loading={loading}
         decoding="async"
-        width={600}
-        height={600}
+        width={1200}
+        height={1200}
         onLoad={(e) => {
           if (e.currentTarget.naturalWidth === 0) {
             setStatus('error');
@@ -54,6 +54,10 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
           status === 'loaded' ? 'opacity-100' : 'opacity-0'
         }`}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0e0205]/30 via-transparent to-[#0e0205]/30"
       />
     </div>
   );

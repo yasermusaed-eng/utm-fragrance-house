@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, MessageCircle } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { DROP_CONFIG, OIL_CONCENTRATION_LABEL, WHATSAPP_ORDER_PHONE, formatRM } from '../config/fragranceConfig';
 import { MIN_BOTTLE_PRICE } from '../data/fragrances';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FinalCTAProps {
   onOpenOrder: () => void;
@@ -35,7 +36,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
           </div>
 
           <h2 className="font-cinzel text-fluid-h2 font-bold text-white">
-            Claim Your Numbered Flacon Today
+            Claim Your Numbered Bottle Today
           </h2>
 
           <p className="text-sm sm:text-base text-[#E2D4C6] leading-relaxed lining-nums">
@@ -58,7 +59,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
               rel="noopener noreferrer"
               className="btn-gold-outline w-full sm:w-auto px-8 py-3.5 rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2"
             >
-              <MessageCircle className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+              <WhatsAppIcon className="w-4 h-4 text-[#D4AF37]" />
               <span>Ask on WhatsApp</span>
             </a>
           </div>

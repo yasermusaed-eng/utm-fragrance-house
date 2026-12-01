@@ -12,7 +12,7 @@ const CRAFT_STEPS = [
   {
     step: '02',
     title: `Precision ${OIL_CONCENTRATION}% Volumetric Blending`,
-    desc: `Every flacon is graduated-pipetted to an exact ${OIL_CONCENTRATION_LABEL} using odorless cosmetic perfumer's carrier.`,
+    desc: `Every bottle is graduated-pipetted to an exact ${OIL_CONCENTRATION_LABEL} using odorless cosmetic perfumer's carrier.`,
   },
   {
     step: '03',
@@ -100,7 +100,7 @@ export const CompoundingCraft: React.FC = () => {
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="text-[#F6E3B4] font-semibold flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-                  <span>Select Flacon Size</span>
+                  <span>Select Bottle Size</span>
                 </span>
                 <span className="text-[11px] text-[#D4AF37] font-mono lining-nums">{OIL_CONCENTRATION}% Fine Oil</span>
               </div>

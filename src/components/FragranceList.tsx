@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpDown, Search, Sliders, X } from 'lucide-react';
+import { ArrowUpDown, Search, X } from 'lucide-react';
 import {
   PRODUCTS,
   type BottleSize,
@@ -195,54 +195,6 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
               }
             />
           ))}
-
-          {activeFilter === 'all' && !normalizedQuery && (
-            <motion.article
-              layout
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              data-testid="custom-blend-collection-card"
-              className="rounded-2xl overflow-hidden flex flex-col justify-between h-full border border-dashed border-[#D4AF37]/50 bg-gradient-to-b from-[#2a0711] via-[#170409] to-[#110205] p-6 sm:p-7 text-left shadow-xl"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold tracking-[0.2em] uppercase px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/45 text-[#F6E3B4]">
-                    Bespoke Budget Option
-                  </span>
-                  <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center text-[#D4AF37]">
-                    <Sliders className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="font-cinzel text-fluid-h3 font-bold text-white leading-snug">
-                    Custom Budget Blend
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#E0D0C2] leading-relaxed mt-2">
-                    Tell us your budget. We&apos;ll craft the best blend it allows.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-[#130306]/85 border border-[#D4AF37]/25 space-y-1.5 text-xs text-[#C5B3A3]">
-                  <div>1. Pick any of the 11 scents</div>
-                  <div>2. Enter your budget in whole RM</div>
-                  <div>3. Add scent notes for hand-crafting</div>
-                </div>
-              </div>
-
-              <div className="pt-6">
-                <a
-                  href="#custom-blend"
-                  className="btn-gold-primary gold-shimmer w-full min-h-[44px] px-4 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-                >
-                  <span>Build Custom Blend</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </a>
-              </div>
-            </motion.article>
-          )}
         </div>
       ) : (
         <div className="glass-panel text-center py-12 px-6 rounded-2xl">

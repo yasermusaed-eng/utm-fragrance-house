@@ -11,7 +11,6 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { href: '#scents', label: 'The Collection' },
-  { href: '#custom-blend', label: 'Custom Blend' },
   { href: '#pricing', label: 'Sizes & Pricing' },
   { href: '#craft', label: OIL_CONCENTRATION_LABEL },
   { href: '#pickup', label: 'Campus Hubs' },

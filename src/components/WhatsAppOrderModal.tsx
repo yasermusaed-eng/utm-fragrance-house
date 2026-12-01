@@ -3,7 +3,6 @@ import * as Dialog from '@radix-ui/react-dialog';
 import {
   X,
   Sparkles,
-  MessageCircle,
   CheckCircle,
   Package,
   Plus,
@@ -18,6 +17,7 @@ import {
   Check,
   RotateCcw
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import {
   PRODUCTS,
   SIZE_OPTIONS,
@@ -333,32 +333,6 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({
       return {
         ...prev,
         [key]: { key, fragranceId, size: preferredSize, quantity: 1 },
-      };
-    });
-  };
-
-  const addAnotherSize = (fragranceId: string) => {
-    setCart(prev => {
-      for (const opt of SIZE_OPTIONS) {
-        const candidateKey = makeCartKey(fragranceId, opt.size);
-        if (!prev[candidateKey]) {
-          return {
-            ...prev,
-            [candidateKey]: {
-              key: candidateKey,
-              fragranceId,
-              size: opt.size,
-              quantity: 1,
-            },
-          };
-        }
-      }
-      // If both sizes are already in cart, increment first row
-      const firstRow = Object.values(prev).find(r => r.fragranceId === fragranceId);
-      if (!firstRow) return prev;
-      return {
-        ...prev,
-        [firstRow.key]: { ...firstRow, quantity: firstRow.quantity + 1 },
       };
     });
   };
@@ -688,7 +662,7 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({
             </div>
             <div className="min-w-0">
               <Dialog.Title className="font-cinzel text-lg sm:text-xl font-bold text-white leading-none">
-                {submittedOrder ? 'Reservation Registered' : 'Build Your Custom Order'}
+                {submittedOrder ? 'Reservation Registered' : 'Build Your Order'}
               </Dialog.Title>
               <Dialog.Description className="text-[11px] text-[#C5B3A3] mt-1 lining-nums">
                 {submittedOrder
@@ -826,7 +800,7 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({
                   onClick={handleReopenWhatsApp}
                   className="w-full min-h-[44px] py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider btn-gold-primary flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>Reopen WhatsApp Chat</span>
                 </button>
                 <Dialog.Close asChild>
@@ -941,13 +915,6 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({
                               </span>
                             </div>
                             <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => addAnotherSize(row.fragranceId)}
-                                className="min-h-[44px] px-2.5 inline-flex items-center text-[11px] text-[#D4AF37] hover:text-[#F6E3B4] transition-colors cursor-pointer"
-                              >
-                                + Add size
-                              </button>
                               <button
                                 type="button"
                                 onClick={() => removeCartRow(row.key)}
@@ -1354,7 +1321,7 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({
                     id="order-notes-input"
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    placeholder="e.g. Extra atomizer cap, gifting request, preferred pickup timing..."
+                    placeholder="e.g. Extra atomizer cap, preferred pickup timing..."
                     rows={2}
                     className="w-full min-h-[72px] p-3 bg-[#18040a] border border-[#D4AF37]/35 rounded-xl text-xs text-white placeholder-[#B8A79A]/80 placeholder:opacity-100 focus:border-[#D4AF37] focus:outline-none"
                   />
@@ -1406,7 +1373,7 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({
               disabled={cartRows.length === 0 && !sampleSetEnabled}
               className="w-full min-h-[48px] py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider btn-gold-primary flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              <WhatsAppIcon className="w-4 h-4" />
               <span>
                 {sampleSetEnabled && selectedSampleIds.length < SAMPLE_SET_VIAL_COUNT
                   ? `Select ${SAMPLE_SET_VIAL_COUNT - selectedSampleIds.length} More Sample(s) to Continue`

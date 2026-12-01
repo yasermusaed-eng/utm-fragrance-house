@@ -14,7 +14,7 @@ export const PerfumePlaceholder: React.FC<PerfumePlaceholderProps> = ({
 }) => {
   const uid = useId().replace(/:/g, '');
   const goldId = `goldFill-${uid}`;
-  const glassId = `flaconGlass-${uid}`;
+  const glassId = `bottleGlass-${uid}`;
   const liquidId = `liquidFill-${uid}`;
 
   return (
@@ -72,7 +72,7 @@ export const PerfumePlaceholder: React.FC<PerfumePlaceholderProps> = ({
         <rect x="60" y="39" width="40" height="10" rx="2" fill={`url(#${goldId})`} />
         <line x1="60" y1="44" x2="100" y2="44" stroke="#180306" strokeWidth="1" opacity="0.35" />
 
-        {/* Bottle Shoulders & Body (Chamfered Luxury Flacon) */}
+        {/* Bottle Shoulders & Body (Chamfered Luxury Bottle) */}
         <path
           d="M58 50 H102 C116 54 122 65 122 79 V168 C122 177 115 184 106 184 H54 C45 184 38 177 38 168 V79 C38 65 44 54 58 50 Z"
           fill={`url(#${glassId})`}

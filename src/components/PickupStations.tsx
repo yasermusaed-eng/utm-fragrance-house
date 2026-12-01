@@ -23,7 +23,7 @@ export const PickupStations: React.FC = () => {
           Campus Pickup Hubs
         </h2>
         <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
-          Skip courier fees and damaged parcels. Collect your hand-compounded flacon at convenient campus stations, spray a tester strip on the spot, and pay only once satisfied.
+          Skip courier fees and damaged parcels. Collect your hand-compounded bottle at convenient campus stations, spray a tester strip on the spot, and pay only once satisfied.
         </p>
       </motion.div>
 
