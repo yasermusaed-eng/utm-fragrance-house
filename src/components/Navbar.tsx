@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Sparkles, Menu, X, ShoppingBag } from 'lucide-react';
-import { DROP_CONFIG, OIL_CONCENTRATION_LABEL } from '../config/fragranceConfig';
+import { DROP_CONFIG } from '../config/fragranceConfig';
 import { useCart } from '../context/CartContext';
 
 interface NavbarProps {
@@ -10,11 +10,11 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: '#scents', label: 'The Collection' },
-  { href: '#custom-blend', label: 'Custom Blend' },
-  { href: '#pricing', label: 'Sizes & Pricing' },
-  { href: '#craft', label: OIL_CONCENTRATION_LABEL },
-  { href: '#pickup', label: 'Campus Hubs' },
+  { href: '#scents', label: 'Collection' },
+  { href: '#custom-blend', label: 'Budget Blend' },
+  { href: '#pricing', label: 'Pricing' },
+  { href: '#craft', label: 'Our Craft' },
+  { href: '#pickup', label: 'Pickup' },
   { href: '#faq', label: 'FAQ' },
 ];
 
@@ -36,17 +36,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
           ? 'glass-floating border-b border-[#D4AF37]/30 py-2.5 shadow-2xl shadow-black/80'
-          : 'bg-gradient-to-b from-[#0e0205]/90 to-transparent py-4'
+          : 'bg-gradient-to-b from-[#0e0205]/95 to-transparent py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         
-        {/* Brand Crest & Logo with 5-click Founder Trigger */}
+        {/* Brand Crest & Logo (single gold ring built into emblem; 5-click founder trigger) */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
           <button
             type="button"
             onClick={onCrestClick}
-            className="relative w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-[#D4AF37] via-[#F6E3B4] to-[#A4771F] shadow-lg shadow-[#D4AF37]/25 hover:scale-105 active:scale-95 transition-transform cursor-pointer select-none flex-shrink-0"
+            className="relative w-11 h-11 rounded-full overflow-hidden shadow-md shadow-black/50 hover:scale-105 active:scale-95 transition-transform cursor-pointer select-none flex-shrink-0"
             aria-label="NUZA Fragrance House Crest"
             title="NUZA Fragrance House"
           >
@@ -60,27 +60,30 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
               height={44}
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover rounded-full bg-[#120306] pointer-events-none"
+              className="w-full h-full object-cover rounded-full bg-[#1a0409] pointer-events-none"
             />
           </button>
 
           <a href="#" className="group inline-flex flex-col justify-center min-h-[44px] py-1">
-            <span className="font-cinzel tracking-[0.12em] sm:tracking-[0.16em] text-xs sm:text-sm xl:text-base font-bold text-[#F6E3B4] block leading-none group-hover:text-white transition-colors whitespace-nowrap">
+            <span className="font-cinzel tracking-[0.08em] sm:tracking-[0.12em] text-xs sm:text-sm font-bold text-[#F6E3B4] block leading-none group-hover:text-white transition-colors whitespace-nowrap">
               NUZA FRAGRANCE
             </span>
-            <span className="text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-[#D4AF37] font-semibold uppercase block mt-1 whitespace-nowrap">
-              HOUSE • JOHOR BAHRU
+            <span className="text-[9px] sm:text-[10px] tracking-[0.16em] text-[#D4AF37] font-semibold uppercase block mt-1 whitespace-nowrap">
+              HOUSE · JOHOR BAHRU
             </span>
           </a>
         </div>
 
         {/* Desktop Nav Items */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-2.5 xl:gap-4 text-xs font-medium tracking-wide">
+        <nav
+          aria-label="Main Navigation"
+          className="hidden lg:flex items-center gap-1 bg-[#18040a]/75 border border-[#D4AF37]/20 rounded-full px-2 py-1"
+        >
           {NAV_LINKS.map(link => (
             <a
               key={link.href}
               href={link.href}
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-[#E5D7CA] hover:text-[#F6E3B4] transition-colors relative px-1 whitespace-nowrap hover:after:w-full after:w-0 after:h-[1px] after:bg-[#D4AF37] after:absolute after:bottom-2 after:left-0 after:transition-all"
+              className="inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium text-[#E5D7CA] hover:text-[#F6E3B4] hover:bg-[#2a0711] transition-colors whitespace-nowrap"
             >
               {link.label}
             </a>

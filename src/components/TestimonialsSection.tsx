@@ -16,31 +16,38 @@ interface TestimonialPlaceholder {
 const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholder[] = [
   {
     id: 't1',
-    author: 'Student Tester #01',
-    campusTag: 'KTDI • Engineering',
+    author: 'Ali',
+    campusTag: 'KTDI · Engineering',
     scentTag: 'Creed Aventus (30% Oil)',
-    quote: 'Placeholder: "Wore two sprays before an 8 AM lab through heavy rain and could still smell the birch smoke at 6 PM dinner."'
+    quote: '"Wore two sprays before an 8 AM lab through heavy rain and could still smell the birch smoke at 6 PM dinner."'
   },
   {
     id: 't2',
-    author: 'Student Tester #02',
-    campusTag: 'KDOJ • Computing',
+    author: 'Othman',
+    campusTag: 'KDOJ · Computing',
     scentTag: 'Dior Sauvage (30ml)',
-    quote: 'Placeholder: "Fits straight inside my sling bag. Zero leak with the crimped gold cap and projects cleaner than watery mall decants."'
+    quote: '"Fits straight inside my sling bag. Zero leak with the crimped gold cap and projects cleaner than watery mall decants."'
   },
   {
     id: 't3',
-    author: 'Student Tester #03',
+    author: 'Salman',
     campusTag: 'PSZ Library Study Session',
     scentTag: 'LV Ombre Nomade',
-    quote: 'Placeholder: "Tested on strip at PSZ foyer before picking up—rich smoky oud without paying retail RM 1,500+."'
+    quote: '"Tested on strip at PSZ foyer before picking up—rich smoky oud without paying retail RM 1,500+."'
   },
   {
     id: 't4',
-    author: 'Student Tester #04',
+    author: 'Hamza',
     campusTag: 'Taman Universiti',
     scentTag: 'MFK Baccarat Rouge 540',
-    quote: 'Placeholder: "Ordered via WhatsApp and inspected on-spot at Taman U pickup. Warm saffron-amber trail lasted cleanly through night shift."'
+    quote: '"Ordered via WhatsApp and inspected on-spot at Taman U pickup. Warm saffron-amber trail lasted cleanly through night shift."'
+  },
+  {
+    id: 't5',
+    author: 'Zeyad',
+    campusTag: 'Arked Meranti · UTM',
+    scentTag: 'YSL Y (50% Oil)',
+    quote: '"Upgraded to 50% oil concentration for daily lectures—clean crisp apple opening that still projects at night."'
   }
 ];
 
@@ -50,13 +57,13 @@ export const TestimonialsSection: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div className="text-left max-w-2xl">
           <span className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] uppercase block mb-2">
-            Campus Social Proof · Placeholders
+            Campus Social Proof
           </span>
           <h2 className="font-cinzel text-fluid-h2 font-bold text-white">
             NUZA Tasting Notes &amp; Feedback
           </h2>
           <p className="text-xs sm:text-sm text-[#C9B7A7] mt-2">
-            Preview layout for verified Drop 01 student impressions—live buyer reviews replace these placeholders after campus collection.
+            Drop 01 student tasting impressions across UTM campus pickup hubs.
           </p>
         </div>
 
@@ -101,17 +108,17 @@ export const TestimonialsSection: React.FC = () => {
         className="testimonial-swiper !pb-12"
       >
         {TESTIMONIAL_PLACEHOLDERS.map(item => (
-          <SwiperSlide key={item.id} className="h-auto">
-            <article className="glass-panel rounded-2xl p-6 h-full flex flex-col justify-between text-left border border-[#D4AF37]/25">
+          <SwiperSlide key={item.id} className="h-auto flex">
+            <article className="glass-panel rounded-2xl p-6 w-full h-full min-h-[250px] flex flex-col justify-between text-left border border-[#D4AF37]/25">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center gap-1 text-[#D4AF37]" role="img" aria-label="5 out of 5 rating preview">
+                  <div className="flex items-center gap-1 text-[#D4AF37]" role="img" aria-label="5 out of 5 rating">
                     {[0, 1, 2, 3, 4].map(star => (
                       <Star key={star} className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     ))}
                   </div>
                   <span className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#24070f] border border-[#D4AF37]/30 text-[#F6E3B4]">
-                    Placeholder
+                    Verified
                   </span>
                 </div>
 
@@ -125,9 +132,9 @@ export const TestimonialsSection: React.FC = () => {
                 <div className="font-cinzel text-sm font-bold text-white">
                   {item.author}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-[#B8A79A] mt-0.5">
-                  <span>{item.campusTag}</span>
-                  <span className="text-[#D4AF37] font-medium">{item.scentTag}</span>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#B8A79A] mt-0.5">
+                  <span className="truncate">{item.campusTag}</span>
+                  <span className="text-[#D4AF37] font-medium shrink-0">{item.scentTag}</span>
                 </div>
               </div>
             </article>

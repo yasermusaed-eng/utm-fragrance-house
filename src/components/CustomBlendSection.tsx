@@ -12,7 +12,6 @@ import {
 import { PRODUCTS, type Product } from '../data/fragrances';
 import {
   CUSTOM_BUDGET_PRESETS,
-  MAX_BUDGET,
   MIN_BUDGET,
   formatRM,
 } from '../config/fragranceConfig';
@@ -60,14 +59,6 @@ function validateBudgetInput(rawValue: string): {
     };
   }
 
-  if (parsed > MAX_BUDGET) {
-    return {
-      isValid: false,
-      value: null,
-      error: `Maximum custom budget is ${formatRM(MAX_BUDGET)}.`,
-    };
-  }
-
   return {
     isValid: true,
     value: parsed,
@@ -80,7 +71,6 @@ export const CustomBlendSection: React.FC = () => {
   const [selectedProductId, setSelectedProductId] = useState<string>(PRODUCTS[0].id);
   const [budgetRaw, setBudgetRaw] = useState<string>('50');
   const [budgetTouched, setBudgetTouched] = useState<boolean>(false);
-  const [notes, setNotes] = useState<string>('');
   const [justAddedSummary, setJustAddedSummary] = useState<string | null>(null);
 
   const budgetInputRef = useRef<HTMLInputElement>(null);
@@ -126,14 +116,12 @@ export const CustomBlendSection: React.FC = () => {
     addCustomBlendItem({
       product: selectedProduct,
       budget: budgetValidation.value,
-      notes: notes.trim() || undefined,
     });
     setJustAddedSummary(addedTitle);
   };
 
   const handleResetBuilder = () => {
     setStep(1);
-    setNotes('');
     setBudgetRaw('50');
     setBudgetTouched(false);
     setJustAddedSummary(null);
@@ -142,7 +130,7 @@ export const CustomBlendSection: React.FC = () => {
   const steps = [
     { num: 1 as const, shortLabel: 'Perfume', label: 'Choose Perfume' },
     { num: 2 as const, shortLabel: 'Budget', label: 'Enter Budget' },
-    { num: 3 as const, shortLabel: 'Review', label: 'Notes & Review' },
+    { num: 3 as const, shortLabel: 'Review', label: 'Review & Add' },
   ];
 
   return (
@@ -372,7 +360,7 @@ export const CustomBlendSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Custom Whole-Number RM Input */}
+                {/* Custom Whole-Number RM Input (min RM 10, no max limit) */}
                 <div>
                   <label
                     htmlFor="custom-budget-input"
@@ -394,14 +382,13 @@ export const CustomBlendSection: React.FC = () => {
                       inputMode="numeric"
                       step={1}
                       min={MIN_BUDGET}
-                      max={MAX_BUDGET}
                       value={budgetRaw}
                       onChange={handleBudgetChange}
                       onBlur={() => setBudgetTouched(true)}
                       aria-invalid={showBudgetError}
                       aria-describedby={showBudgetError ? 'custom-budget-error' : 'custom-budget-hint'}
-                      placeholder={`${MIN_BUDGET}–${MAX_BUDGET}`}
-                      className={`w-full min-h-[48px] pl-12 pr-4 py-2.5 bg-[#1b050b] border rounded-xl text-base font-bold text-white lining-nums placeholder-[#B8A79A]/70 placeholder:opacity-100 focus:outline-none transition-colors ${
+                      placeholder={`${MIN_BUDGET}+`}
+                      className={`w-full min-h-[48px] pl-12 pr-4 py-2.5 bg-[#1b050b] border rounded-xl text-base font-bold text-white lining-nums placeholder-[#B8A79A]/70 placeholder:opacity-100 focus:outline-none transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
                         showBudgetError
                           ? 'border-rose-500 focus:border-rose-400'
                           : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
@@ -420,7 +407,7 @@ export const CustomBlendSection: React.FC = () => {
                     </p>
                   ) : (
                     <p id="custom-budget-hint" className="mt-2 text-xs text-[#B8A79A] lining-nums">
-                      Enter a whole number between {formatRM(MIN_BUDGET)} and {formatRM(MAX_BUDGET)}.
+                      Enter a whole RM amount (minimum {formatRM(MIN_BUDGET)}).
                     </p>
                   )}
                 </div>
@@ -440,7 +427,7 @@ export const CustomBlendSection: React.FC = () => {
                     onClick={handleContinueToReview}
                     className="btn-gold-primary gold-shimmer min-h-[44px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
                   >
-                    <span>Next: Notes &amp; Review</span>
+                    <span>Next: Review &amp; Add</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -459,34 +446,12 @@ export const CustomBlendSection: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D4AF37]/20">
                   <div>
                     <h3 className="font-cinzel text-lg font-bold text-white">
-                      3. Optional Preferences &amp; Review
+                      3. Review &amp; Add to Cart
                     </h3>
                     <p className="text-xs text-[#C5B3A3] mt-0.5">
                       Tell us your budget and we are here to help YOU. Oil percentage is based on your budget — you will get the exact perfume you&apos;ve picked.
                     </p>
                   </div>
-                </div>
-
-                {/* Optional Preference Notes */}
-                <div>
-                  <label
-                    htmlFor="custom-blend-notes"
-                    className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2"
-                  >
-                    Preference Notes (Optional)
-                  </label>
-                  <textarea
-                    id="custom-blend-notes"
-                    rows={3}
-                    maxLength={240}
-                    value={notes}
-                    onChange={(e) => {
-                      setNotes(e.target.value);
-                      setJustAddedSummary(null);
-                    }}
-                    placeholder="Stronger, lighter, sweeter...?"
-                    className="w-full min-h-[92px] p-3.5 bg-[#1b050b] border border-[#D4AF37]/35 rounded-xl text-sm text-white placeholder-[#B8A79A]/80 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none transition-colors"
-                  />
                 </div>
 
                 {/* Custom Line Review Box */}
@@ -505,15 +470,9 @@ export const CustomBlendSection: React.FC = () => {
                       {formatRM(budgetValidation.value ?? MIN_BUDGET)}
                     </span>
                   </div>
-                  {notes.trim() ? (
-                    <p className="text-xs text-[#D8C7B8] italic">
-                      Note: &ldquo;{notes.trim()}&rdquo;
-                    </p>
-                  ) : (
-                    <p className="text-xs text-[#B8A79A]">
-                      No extra notes — balanced house blend tailored to your budget.
-                    </p>
-                  )}
+                  <p className="text-xs text-[#B8A79A]">
+                    Freshly compounded house blend tailored to your RM budget.
+                  </p>
                 </div>
 
                 {justAddedSummary && (

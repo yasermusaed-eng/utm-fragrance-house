@@ -2,7 +2,6 @@ import {
   OIL_CONCENTRATION,
   DROP_CONFIG,
   DROP_CLAIMED_BOTTLES,
-  MAX_BUDGET,
   MIN_BUDGET,
   NET_MARGIN_RATIO,
   clampConcentration,
@@ -331,7 +330,7 @@ export function saveMultiItemOrder(order: {
     if (isCustomOrderItem(item)) {
       const safeBudget = Math.max(
         MIN_BUDGET,
-        Math.min(MAX_BUDGET, Math.round(Number(item.budget ?? item.price) || MIN_BUDGET))
+        Math.round(Number(item.budget ?? item.price) || MIN_BUDGET)
       );
       totalBottles += safeQuantity;
       authoritativeSubtotal += safeBudget * safeQuantity;

@@ -245,6 +245,14 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
 
         {/* Totals Footer */}
         <div className="pt-4 border-t border-[#D4AF37]/30 space-y-2 text-sm">
+          {(order.discountAmount ?? 0) > 0 && (
+            <div className="flex items-center justify-between text-xs text-emerald-300 lining-nums">
+              <span>
+                VIP Discount{order.discountCode ? ` (${order.discountCode})` : ''}
+              </span>
+              <span className="font-semibold">-{formatRM(order.discountAmount!)}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-xs text-[#C5B3A3] lining-nums">
             <span>Campus Pickup Fee ({order.pickupStation})</span>
             <span className="text-emerald-300 font-semibold">{formatRM(0)}</span>

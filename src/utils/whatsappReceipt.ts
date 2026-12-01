@@ -24,6 +24,11 @@ export function buildOrderWhatsAppMessage(order: OrderRecord): string {
   const emailLine = order.studentEmail ? `Email: ${order.studentEmail}\n` : '';
   const notesLine = order.notes ? `Pickup Notes: ${order.notes}\n` : '';
 
+  const discountLine =
+    (order.discountAmount ?? 0) > 0
+      ? `VIP Voucher${order.discountCode ? ` (${order.discountCode})` : ''}: -${formatRM(order.discountAmount!)}\n`
+      : '';
+
   return (
     `Hi NUZA Fragrance House!\n\n` +
     `Order ID: ${order.id}\n` +
@@ -36,6 +41,7 @@ export function buildOrderWhatsAppMessage(order: OrderRecord): string {
     `Campus Hub: ${order.pickupStation} (RM 0 pickup)\n` +
     `${notesLine}\n` +
     `Order Items:\n${formattedLines}${sampleLine}\n\n` +
+    `${discountLine}` +
     `Pickup Fee: RM 0\n` +
     `Grand Total: ${formatRM(order.totalPrice)}\n\n` +
     `Please confirm my order for pickup at ${order.pickupStation}. Thank you!`

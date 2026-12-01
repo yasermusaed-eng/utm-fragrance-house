@@ -81,7 +81,6 @@ export function formatRM(amount: number): string {
   return `RM ${Math.round(amount)}`;
 }
 
-// Custom Budget Blend bounds (whole RM amounts — adjust placeholders to live pricing limits)
-export const MIN_BUDGET = 30;
-export const MAX_BUDGET = 300;
-export const CUSTOM_BUDGET_PRESETS = [30, 50, 70, 100] as const;
+// Custom Budget Blend bounds (whole RM amounts, minimum RM 10 with no upper limit)
+export const MIN_BUDGET = 10;
+export const CUSTOM_BUDGET_PRESETS = [10, 30, 50, 100] as const;

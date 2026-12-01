@@ -11,14 +11,14 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="bg-[#0b0103] border-t border-[#D4AF37]/25 pt-16 pb-24 md:pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
           
           {/* Brand Info */}
           <div className="md:col-span-2 text-left">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-[#D4AF37] to-[#A4771F]">
+              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
                 <img
                   src="/logo-128.webp"
                   onError={(e) => {

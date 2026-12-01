@@ -277,6 +277,32 @@
   color: #FFFFFF;
 }
 
+/* Custom Gold & Maroon Checkbox (replaces browser blue accent) */
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  accent-color: #D4AF37;
+  background-color: #160408;
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  border-radius: 6px;
+  display: inline-grid;
+  place-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: #F6E3B4;
+}
+
+input[type='checkbox']:checked {
+  background-color: #D4AF37;
+  border-color: #F6E3B4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5' stroke='%23140306' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 75% 75%;
+}
+
 /* Visible Keyboard Focus Ring */
 button:focus-visible,
 a:focus-visible,
@@ -292,7 +318,16 @@ textarea:focus-visible {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Swiper custom dark luxury pagination (44x44px hit target around pill) */
+/* Swiper custom dark luxury pagination (44x44px hit target around pill) & equal-height slides */
+.testimonial-swiper .swiper-wrapper {
+  align-items: stretch;
+}
+
+.testimonial-swiper .swiper-slide {
+  height: auto;
+  display: flex;
+}
+
 .testimonial-swiper .swiper-pagination-bullet {
   position: relative;
   background: transparent;

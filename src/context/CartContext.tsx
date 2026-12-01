@@ -6,7 +6,7 @@ import {
   type Product,
 } from '../data/fragrances';
 import {
-  MAX_BUDGET,
+  DEFAULT_BOTTLE_SIZE,
   MIN_BUDGET,
   clampConcentration,
   getProductPriceWithConcentration,
@@ -29,22 +29,29 @@ interface CustomBlendCartInput {
   quantity?: number;
 }
 
+export type CheckoutStep = 1 | 2;
+
 interface CartContextValue {
   items: CartLineItem[];
   totalItems: number;
   subtotal: number;
   isDrawerOpen: boolean;
   isCheckoutOpen: boolean;
+  checkoutStep: CheckoutStep;
+  checkoutPreferredSize: BottleSize;
   toast: CartToastState | null;
   openDrawer: () => void;
   closeDrawer: () => void;
   setDrawerOpen: (open: boolean) => void;
   openCheckout: () => void;
+  openCheckoutAt: (step: CheckoutStep, preferredSize?: BottleSize) => void;
+  setCheckoutStep: (step: CheckoutStep) => void;
   closeCheckout: () => void;
   setCheckoutOpen: (open: boolean) => void;
   addStandardItem: (product: Product, size: BottleSize, quantity?: number, oilPercent?: number) => void;
   addCustomBlendItem: (input: CustomBlendCartInput) => void;
   updateQuantity: (lineId: string, delta: number) => void;
+  updateStandardSize: (lineId: string, size: BottleSize) => void;
   updateStandardOilPercent: (lineId: string, oilPercent: ValidConcentration) => void;
   removeItem: (lineId: string) => void;
   clearCart: () => void;
@@ -112,7 +119,7 @@ function hydrateCartFromStorage(): CartLineItem[] {
         }
       } else if (entry.type === 'custom') {
         const rawBudget = Number(entry.budget ?? entry.unitPrice);
-        if (!Number.isInteger(rawBudget) || rawBudget < MIN_BUDGET || rawBudget > MAX_BUDGET) {
+        if (!Number.isInteger(rawBudget) || rawBudget < MIN_BUDGET) {
           continue;
         }
         const product = typeof entry.productId === 'string' ? getProductById(entry.productId) : undefined;
@@ -123,7 +130,11 @@ function hydrateCartFromStorage(): CartLineItem[] {
         if (!perfumeName) continue;
 
         const cleanNotes = typeof entry.notes === 'string' ? entry.notes.trim() : undefined;
-        const resolvedProductId = product?.id || (typeof entry.productId === 'string' ? entry.productId : perfumeName.toLowerCase().replace(/\s+/g, '-'));
+        const resolvedProductId =
+          product?.id ||
+          (typeof entry.productId === 'string'
+            ? entry.productId
+            : perfumeName.toLowerCase().replace(/\s+/g, '-'));
         const lineId =
           typeof entry.id === 'string' && entry.id.startsWith('custom:')
             ? entry.id
@@ -154,6 +165,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartLineItem[]>(() => hydrateCartFromStorage());
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>(2);
+  const [checkoutPreferredSize, setCheckoutPreferredSize] = useState<BottleSize>(DEFAULT_BOTTLE_SIZE);
   const [toast, setToast] = useState<CartToastState | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -161,34 +174,33 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-    } catch (err) {
-      console.error('Failed to persist cart to localStorage', err);
+    } catch {
+      // Ignore storage quota / private-browsing write failures
     }
   }, [items]);
 
-  // Clean up pending toast timer on unmount
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
+  const dismissToast = useCallback(() => {
+    setToast(null);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
   }, []);
 
   const showToast = useCallback((message: string, subtext?: string) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ id: Date.now(), message, subtext });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 3500);
-  }, []);
-
-  const dismissToast = useCallback(() => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast(null);
+      toastTimerRef.current = null;
+    }, 3200);
   }, []);
 
   const openDrawer = useCallback(() => {
-    setIsDrawerOpen(true);
     dismissToast();
+    setIsDrawerOpen(true);
   }, [dismissToast]);
 
   const closeDrawer = useCallback(() => {
@@ -198,8 +210,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const openCheckout = useCallback(() => {
     setIsDrawerOpen(false);
     dismissToast();
+    setCheckoutStep(2);
     setIsCheckoutOpen(true);
   }, [dismissToast]);
+
+  const openCheckoutAt = useCallback(
+    (step: CheckoutStep, preferredSize?: BottleSize) => {
+      setIsDrawerOpen(false);
+      dismissToast();
+      if (preferredSize) {
+        setCheckoutPreferredSize(preferredSize);
+      }
+      setCheckoutStep(step);
+      setIsCheckoutOpen(true);
+    },
+    [dismissToast]
+  );
 
   const closeCheckout = useCallback(() => {
     setIsCheckoutOpen(false);
@@ -248,7 +274,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addCustomBlendItem = useCallback(
     ({ product, budget, notes, quantity = 1 }: CustomBlendCartInput) => {
-      if (!Number.isInteger(budget) || budget < MIN_BUDGET || budget > MAX_BUDGET) {
+      if (!Number.isInteger(budget) || budget < MIN_BUDGET) {
         return;
       }
 
@@ -294,6 +320,43 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : item
       )
     );
+  }, []);
+
+  const updateStandardSize = useCallback((lineId: string, nextSize: BottleSize) => {
+    setItems(prev => {
+      const target = prev.find(item => item.id === lineId);
+      if (!target || target.type !== 'standard' || target.size === nextSize) {
+        return prev;
+      }
+      const product = getProductById(target.productId);
+      if (!product) return prev;
+      const conc = clampConcentration(target.oilPercent);
+      const basePrice = getProductPrice(product, nextSize);
+      const nextUnitPrice = getProductPriceWithConcentration(basePrice, nextSize, conc);
+      const nextLineId = `standard:${target.productId}:${nextSize}:${conc}`;
+      const existingMatch = prev.find(item => item.id === nextLineId && item.id !== lineId);
+
+      if (existingMatch && existingMatch.type === 'standard') {
+        return prev
+          .filter(item => item.id !== lineId)
+          .map(item =>
+            item.id === nextLineId
+              ? { ...item, quantity: item.quantity + target.quantity }
+              : item
+          );
+      }
+
+      return prev.map(item =>
+        item.id === lineId && item.type === 'standard'
+          ? {
+              ...item,
+              id: nextLineId,
+              size: nextSize,
+              unitPrice: nextUnitPrice,
+            }
+          : item
+      );
+    });
   }, []);
 
   const updateStandardOilPercent = useCallback((lineId: string, nextConc: ValidConcentration) => {
@@ -351,16 +414,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         subtotal,
         isDrawerOpen,
         isCheckoutOpen,
+        checkoutStep,
+        checkoutPreferredSize,
         toast,
         openDrawer,
         closeDrawer,
         setDrawerOpen: setIsDrawerOpen,
         openCheckout,
+        openCheckoutAt,
+        setCheckoutStep,
         closeCheckout,
         setCheckoutOpen: setIsCheckoutOpen,
         addStandardItem,
         addCustomBlendItem,
         updateQuantity,
+        updateStandardSize,
         updateStandardOilPercent,
         removeItem,
         clearCart,

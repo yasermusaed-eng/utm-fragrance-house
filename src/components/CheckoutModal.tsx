@@ -2,28 +2,43 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   Award,
   Check,
   Flame,
   Mail,
   MapPin,
+  Minus,
   Phone,
+  Plus,
   ShoppingBag,
   Sparkles,
+  Tag,
+  Trash2,
   User,
   X,
 } from 'lucide-react';
 import {
   DROP_CONFIG,
   EXTRA_50_OIL_SURCHARGE,
+  OIL_CONCENTRATION,
   OIL_CONCENTRATION_HIGH,
+  OIL_CONCENTRATION_OPTIONS,
   SAMPLE_SET_OIL_CONCENTRATION,
   SAMPLE_SET_PRICE,
   SAMPLE_SET_VIAL_COUNT,
   SAMPLE_SET_VIAL_SIZE_ML,
   formatRM,
 } from '../config/fragranceConfig';
-import { PRODUCTS, getProductById } from '../data/fragrances';
+import {
+  PRODUCTS,
+  SIZE_OPTIONS,
+  getProductById,
+  getProductPrice,
+  type BottleSize,
+} from '../data/fragrances';
+import { validatePromoCode, markCodeAsUsed, type DiscountCode } from '../data/discountCodes';
 import { useCart } from '../context/CartContext';
 import {
   cartItemToOrderItem,
@@ -74,11 +89,20 @@ export const CheckoutModal: React.FC = () => {
     totalItems,
     subtotal,
     isCheckoutOpen,
+    checkoutStep,
+    checkoutPreferredSize,
+    setCheckoutStep,
     setCheckoutOpen,
+    addStandardItem,
+    updateQuantity,
+    updateStandardSize,
     updateStandardOilPercent,
+    removeItem,
     clearCart,
   } = useCart();
 
+  const [quickAddSizeOverride, setQuickAddSizeOverride] = useState<BottleSize | null>(null);
+  const quickAddSize = quickAddSizeOverride ?? checkoutPreferredSize;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -86,6 +110,10 @@ export const CheckoutModal: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [sampleSetEnabled, setSampleSetEnabled] = useState(false);
   const [selectedSampleIds, setSelectedSampleIds] = useState<string[]>([]);
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<DiscountCode | null>(null);
+  const [promoError, setPromoError] = useState('');
+  const [promoSuccess, setPromoSuccess] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submittedOrder, setSubmittedOrder] = useState<OrderRecord | null>(null);
 
@@ -103,14 +131,18 @@ export const CheckoutModal: React.FC = () => {
     [selectedHubId]
   );
 
+  const sampleSetCost = sampleSetEnabled ? SAMPLE_SET_PRICE : 0;
+  const preDiscountTotal = subtotal + sampleSetCost;
+  const discountAmount = appliedPromo
+    ? Math.round(preDiscountTotal * (appliedPromo.discountPercent / 100))
+    : 0;
+  const grandTotal = Math.max(0, preDiscountTotal - discountAmount);
+
   useEffect(() => {
-    if (submittedOrder && modalBodyRef.current) {
+    if (modalBodyRef.current) {
       modalBodyRef.current.scrollTop = 0;
     }
-  }, [submittedOrder]);
-
-  const sampleSetCost = sampleSetEnabled ? SAMPLE_SET_PRICE : 0;
-  const grandTotal = subtotal + sampleSetCost;
+  }, [submittedOrder, checkoutStep]);
 
   const handleToggleSampleId = (id: string) => {
     setErrors((prev) => ({ ...prev, sampleSet: undefined }));
@@ -136,6 +168,7 @@ export const CheckoutModal: React.FC = () => {
     setCheckoutOpen(open);
     if (!open) {
       setSubmittedOrder(null);
+      setQuickAddSizeOverride(null);
       setErrors({});
     }
   };
@@ -149,6 +182,41 @@ export const CheckoutModal: React.FC = () => {
   const handleValidateEmailBlur = () => {
     const res = validateOptionalEmail(email);
     setErrors((prev) => ({ ...prev, email: res.isValid ? undefined : res.error }));
+  };
+
+  const handleApplyPromo = () => {
+    setPromoError('');
+    setPromoSuccess('');
+    if (!promoInput.trim()) {
+      setPromoError('Please enter a VIP code.');
+      return;
+    }
+    const result = validatePromoCode(promoInput);
+    if (!result.isValid || !result.discount) {
+      setPromoError(result.message);
+      return;
+    }
+    setAppliedPromo(result.discount);
+    const savedRm = Math.round(preDiscountTotal * (result.discount.discountPercent / 100));
+    setPromoSuccess(
+      `VIP Code Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
+    );
+  };
+
+  const handleContinueFromStep1 = () => {
+    const nextErrors: FieldErrors = {};
+    if (items.length === 0 && !sampleSetEnabled) {
+      nextErrors.capacity = 'Select at least one fragrance bottle or add the 3 × 2ml Discovery Sample Set.';
+    }
+    if (sampleSetEnabled && selectedSampleIds.length < SAMPLE_SET_VIAL_COUNT) {
+      nextErrors.sampleSet = `Please select ${SAMPLE_SET_VIAL_COUNT} perfumes for your ${SAMPLE_SET_VIAL_COUNT} × ${SAMPLE_SET_VIAL_SIZE_ML}ml sample set.`;
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
+    setCheckoutStep(2);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -185,9 +253,15 @@ export const CheckoutModal: React.FC = () => {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
-      if (nextErrors.name) nameInputRef.current?.focus();
-      else if (nextErrors.phone) phoneInputRef.current?.focus();
-      else if (nextErrors.email) emailInputRef.current?.focus();
+      if (nextErrors.sampleSet || (nextErrors.capacity && items.length === 0)) {
+        setCheckoutStep(1);
+      } else if (nextErrors.name) {
+        nameInputRef.current?.focus();
+      } else if (nextErrors.phone) {
+        phoneInputRef.current?.focus();
+      } else if (nextErrors.email) {
+        emailInputRef.current?.focus();
+      }
       return;
     }
 
@@ -215,22 +289,25 @@ export const CheckoutModal: React.FC = () => {
       collegeHostel: 'Campus Hub',
       items: orderItems,
       sampleSet: sampleSetData,
-      originalPrice: grandTotal,
-      discountAmount: 0,
+      originalPrice: preDiscountTotal,
+      discountCode: appliedPromo?.code,
+      discountAmount,
       totalPrice: grandTotal,
       pickupStation: selectedHub.name,
       notes: notes.trim(),
     });
 
+    if (appliedPromo) {
+      markCodeAsUsed(appliedPromo.code, saved.id);
+    }
+
     clearCart();
     setSampleSetEnabled(false);
     setSelectedSampleIds([]);
+    setAppliedPromo(null);
+    setPromoInput('');
+    setPromoSuccess('');
     setSubmittedOrder(saved);
-    requestAnimationFrame(() => {
-      if (modalBodyRef.current) {
-        modalBodyRef.current.scrollTop = 0;
-      }
-    });
 
     import('canvas-confetti')
       .then(({ default: fireConfetti }) => {
@@ -254,9 +331,12 @@ export const CheckoutModal: React.FC = () => {
     setNotes('');
     setSampleSetEnabled(false);
     setSelectedSampleIds([]);
+    setAppliedPromo(null);
+    setPromoInput('');
+    setPromoSuccess('');
   };
 
-  const currentPhase = submittedOrder ? 3 : 2;
+  const currentPhase: 1 | 2 | 3 = submittedOrder ? 3 : checkoutStep;
 
   return (
     <Dialog.Root open={isCheckoutOpen} onOpenChange={handleOpenChange}>
@@ -266,7 +346,7 @@ export const CheckoutModal: React.FC = () => {
           data-testid="checkout-modal-content"
           className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:bg-white glass-modal rounded-3xl border border-[#D4AF37]/35 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
         >
-          {/* Header + Progress Indicator (hidden when printing receipt) */}
+          {/* Header + 3-Tab Progress Bar (hidden when printing receipt) */}
           <div className="no-print p-5 sm:p-6 bg-gradient-to-r from-[#2a070f] via-[#1a040a] to-[#2a070f] border-b border-[#D4AF37]/25 space-y-4 shrink-0">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -275,7 +355,11 @@ export const CheckoutModal: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <Dialog.Title className="font-cinzel text-lg sm:text-xl font-bold text-white leading-tight">
-                    {submittedOrder ? 'Order Confirmation & Receipt' : 'Campus Pickup Checkout'}
+                    {submittedOrder
+                      ? 'Order Confirmation & Receipt'
+                      : currentPhase === 1
+                      ? 'Select Bottles & 3 × 2ml Samples'
+                      : 'Campus Pickup Checkout'}
                   </Dialog.Title>
                   <Dialog.Description className="text-xs text-[#C5B3A3] mt-0.5">
                     {submittedOrder
@@ -296,44 +380,82 @@ export const CheckoutModal: React.FC = () => {
               </Dialog.Close>
             </div>
 
-            {/* 3-Step Checkout Progress Bar */}
+            {/* 3-Tab Stepper */}
             <ol
               aria-label="Checkout progress"
               data-testid="checkout-progress"
               className="grid grid-cols-3 gap-2 text-xs"
             >
               {[
-                { step: 1, shortLabel: 'Cart', label: 'Cart Reviewed' },
-                { step: 2, shortLabel: 'Pickup', label: 'Pickup Details' },
-                { step: 3, shortLabel: 'Receipt', label: 'Confirmed Receipt' },
+                { step: 1 as const, shortLabel: 'Scents', label: '1. Scents & Samples' },
+                { step: 2 as const, shortLabel: 'Pickup', label: '2. Pickup Details' },
+                { step: 3 as const, shortLabel: 'Receipt', label: '3. Confirmed Receipt' },
               ].map((phase) => {
                 const isDone = currentPhase > phase.step;
                 const isActive = currentPhase === phase.step;
+                const canClickTab = !submittedOrder && phase.step !== 3;
                 return (
-                  <li
-                    key={phase.step}
-                    aria-current={isActive ? 'step' : undefined}
-                    className={`px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${
-                      isActive
-                        ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4]'
-                        : isDone
-                        ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300'
-                        : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A]'
-                    }`}
-                  >
-                    <span
-                      className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums ${
-                        isDone
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : isActive
-                          ? 'bg-[#D4AF37] text-[#140306]'
-                          : 'bg-[#24070f] text-[#B8A79A]'
-                      }`}
-                    >
-                      {isDone ? <Check className="w-3 h-3" aria-hidden="true" /> : phase.step}
-                    </span>
-                    <span className="sm:hidden font-semibold">{phase.shortLabel}</span>
-                    <span className="hidden sm:inline font-semibold">{phase.label}</span>
+                  <li key={phase.step}>
+                    {canClickTab ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (phase.step === 1) {
+                            setErrors({});
+                            setCheckoutStep(1);
+                          } else {
+                            handleContinueFromStep1();
+                          }
+                        }}
+                        aria-current={isActive ? 'step' : undefined}
+                        className={`w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4]'
+                            : isDone
+                            ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
+                            : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A] hover:border-[#D4AF37]/50'
+                        }`}
+                      >
+                        <span
+                          className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums ${
+                            isDone
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : isActive
+                              ? 'bg-[#D4AF37] text-[#140306]'
+                              : 'bg-[#24070f] text-[#B8A79A]'
+                          }`}
+                        >
+                          {isDone ? <Check className="w-3 h-3" aria-hidden="true" /> : phase.step}
+                        </span>
+                        <span className="sm:hidden font-semibold">{phase.shortLabel}</span>
+                        <span className="hidden sm:inline font-semibold">{phase.label}</span>
+                      </button>
+                    ) : (
+                      <div
+                        aria-current={isActive ? 'step' : undefined}
+                        className={`w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${
+                          isActive
+                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4]'
+                            : isDone
+                            ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300'
+                            : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A]'
+                        }`}
+                      >
+                        <span
+                          className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums ${
+                            isDone
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : isActive
+                              ? 'bg-[#D4AF37] text-[#140306]'
+                              : 'bg-[#24070f] text-[#B8A79A]'
+                          }`}
+                        >
+                          {isDone ? <Check className="w-3 h-3" aria-hidden="true" /> : phase.step}
+                        </span>
+                        <span className="sm:hidden font-semibold">{phase.shortLabel}</span>
+                        <span className="hidden sm:inline font-semibold">{phase.label}</span>
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -344,20 +466,388 @@ export const CheckoutModal: React.FC = () => {
           <div ref={modalBodyRef} className="p-5 sm:p-7 overflow-y-auto flex-1">
             {submittedOrder ? (
               <ReceiptView order={submittedOrder} onDone={handleCloseDone} />
+            ) : checkoutStep === 1 ? (
+              /* ── TAB 1: Select Scents, 30/50% Oil & 3 × 2ml Samples ── */
+              <div className="space-y-6">
+                {errors.capacity && (
+                  <div
+                    role="alert"
+                    className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2"
+                  >
+                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
+                    <span>{errors.capacity}</span>
+                  </div>
+                )}
+
+                {/* Quick-Add Perfume Grid */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
+                        Tap Any Perfume to Add to Your Order
+                      </h3>
+                      <p className="text-[11px] text-[#C5B3A3] mt-0.5">
+                        Choose your default bottle size, then customize 30% or 50% oil below.
+                      </p>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1.5 bg-[#160409] border border-[#D4AF37]/30 rounded-xl p-1">
+                      {SIZE_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.size}
+                          type="button"
+                          onClick={() => setQuickAddSizeOverride(opt.size)}
+                          aria-pressed={quickAddSize === opt.size}
+                          className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer lining-nums ${
+                            quickAddSize === opt.size
+                              ? 'bg-[#D4AF37] text-[#140306]'
+                              : 'text-[#C9B7A7] hover:text-white'
+                          }`}
+                        >
+                          {opt.size}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                    {PRODUCTS.filter((p) => p.inStock !== false).map((product) => {
+                      const inCartCount = items
+                        .filter((i) => i.type === 'standard' && i.productId === product.id)
+                        .reduce((s, i) => s + i.quantity, 0);
+                      const unitPrice = getProductPrice(product, quickAddSize);
+
+                      return (
+                        <button
+                          key={product.id}
+                          type="button"
+                          onClick={() => {
+                            setErrors((prev) => ({ ...prev, capacity: undefined }));
+                            addStandardItem(product, quickAddSize, 1, OIL_CONCENTRATION);
+                          }}
+                          className={`min-h-[68px] p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                            inCartCount > 0
+                              ? 'bg-[#2a070f] border-[#D4AF37] shadow-md shadow-[#D4AF37]/15'
+                              : 'bg-[#18040a] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[10px] uppercase tracking-wider text-[#B8A79A] truncate">
+                              {product.family}
+                            </span>
+                            {inCartCount > 0 && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-[#D4AF37] text-[#140306] text-[10px] font-bold lining-nums">
+                                {inCartCount}
+                              </span>
+                            )}
+                          </div>
+                          <strong className="text-xs font-bold text-white line-clamp-1 mt-0.5">
+                            {product.name}
+                          </strong>
+                          <span className="text-[11px] font-semibold text-[#D4AF37] mt-1 lining-nums">
+                            + {quickAddSize} · {formatRM(unitPrice)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Selected Bottles Configuration */}
+                {items.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
+                      Your Selected Bottles ({totalItems})
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {items.map((item) => {
+                        const lineTotal = item.unitPrice * item.quantity;
+                        if (item.type === 'custom') {
+                          return (
+                            <div
+                              key={item.id}
+                              data-item-type="custom"
+                              className="p-4 rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 flex flex-col justify-between gap-3"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37] block">
+                                    Custom Blend
+                                  </span>
+                                  <strong className="text-sm font-bold text-white block mt-0.5">
+                                    {item.name}
+                                  </strong>
+                                </div>
+                                <strong className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums shrink-0">
+                                  {formatRM(lineTotal)}
+                                </strong>
+                              </div>
+
+                              <div className="flex items-center justify-between pt-2 border-t border-[#D4AF37]/15">
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQuantity(item.id, -1)}
+                                    disabled={item.quantity <= 1}
+                                    aria-label={`Decrease quantity for ${item.name}`}
+                                    className="w-10 h-10 rounded-lg bg-[#27060f] border border-[#D4AF37]/30 text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                                  >
+                                    <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                                  </button>
+                                  <span className="w-6 text-center text-xs font-bold text-white lining-nums">
+                                    {item.quantity}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQuantity(item.id, 1)}
+                                    aria-label={`Increase quantity for ${item.name}`}
+                                    className="w-10 h-10 rounded-lg bg-[#27060f] border border-[#D4AF37]/30 text-white flex items-center justify-center cursor-pointer"
+                                  >
+                                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                                  </button>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => removeItem(item.id)}
+                                  aria-label={`Remove ${item.name}`}
+                                  className="min-h-[40px] px-2.5 text-xs text-rose-300 hover:text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>Remove</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        const prod = getProductById(item.productId);
+                        const surcharge50 = EXTRA_50_OIL_SURCHARGE[item.size];
+
+                        return (
+                          <div
+                            key={item.id}
+                            data-item-type="standard"
+                            className="p-4 rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 space-y-3"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <strong className="text-sm font-bold text-white block">
+                                  {item.name}
+                                </strong>
+                                <span className="text-[11px] text-[#B8A79A] block">
+                                  {item.house} · {item.size} · {item.oilPercent}% oil
+                                </span>
+                              </div>
+                              <strong className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums shrink-0">
+                                {formatRM(lineTotal)}
+                              </strong>
+                            </div>
+
+                            {/* Size & Concentration Controls */}
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {SIZE_OPTIONS.map((opt) => (
+                                <button
+                                  key={opt.size}
+                                  type="button"
+                                  onClick={() => updateStandardSize(item.id, opt.size)}
+                                  aria-pressed={item.size === opt.size}
+                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer lining-nums transition-colors ${
+                                    item.size === opt.size
+                                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
+                                      : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                  }`}
+                                >
+                                  {opt.size}
+                                  {prod ? ` · ${formatRM(getProductPrice(prod, opt.size))}` : ''}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {OIL_CONCENTRATION_OPTIONS.map((conc) => (
+                                <button
+                                  key={conc}
+                                  type="button"
+                                  onClick={() => updateStandardOilPercent(item.id, conc)}
+                                  aria-pressed={item.oilPercent === conc}
+                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer lining-nums transition-colors ${
+                                    item.oilPercent === conc
+                                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
+                                      : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                  }`}
+                                >
+                                  {conc === OIL_CONCENTRATION_HIGH
+                                    ? `${conc}% Oil (+${formatRM(surcharge50)})`
+                                    : `${conc}% Oil`}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center justify-between pt-2 border-t border-[#D4AF37]/15">
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(item.id, -1)}
+                                  disabled={item.quantity <= 1}
+                                  aria-label={`Decrease quantity for ${item.name} ${item.size}`}
+                                  className="w-10 h-10 rounded-lg bg-[#27060f] border border-[#D4AF37]/30 text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                                >
+                                  <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                                </button>
+                                <span className="w-6 text-center text-xs font-bold text-white lining-nums">
+                                  {item.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(item.id, 1)}
+                                  aria-label={`Increase quantity for ${item.name} ${item.size}`}
+                                  className="w-10 h-10 rounded-lg bg-[#27060f] border border-[#D4AF37]/30 text-white flex items-center justify-center cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeItem(item.id)}
+                                aria-label={`Remove ${item.name} ${item.size}`}
+                                className="min-h-[40px] px-2.5 text-xs text-rose-300 hover:text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Remove</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3 × 2ml Discovery Sample Set Add-On */}
+                <div className="rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        data-testid="checkout-sample-toggle"
+                        checked={sampleSetEnabled}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setSampleSetEnabled(checked);
+                          setErrors((prev) => ({ ...prev, sampleSet: undefined, capacity: undefined }));
+                          if (!checked) setSelectedSampleIds([]);
+                        }}
+                        className="mt-0.5 w-5 h-5 cursor-pointer shrink-0"
+                      />
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-wider text-white block">
+                          Add {SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set
+                        </span>
+                        <span className="text-[11px] text-[#C5B3A3] block mt-0.5">
+                          Pick {SAMPLE_SET_VIAL_COUNT} scents in {SAMPLE_SET_VIAL_SIZE_ML}ml spray vials ({SAMPLE_SET_OIL_CONCENTRATION}% oil) to test before or with your bottle.
+                        </span>
+                      </div>
+                    </label>
+                    <span className="text-xs font-bold text-[#F6E3B4] px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/40 shrink-0 lining-nums">
+                      +{formatRM(SAMPLE_SET_PRICE)}
+                    </span>
+                  </div>
+
+                  {sampleSetEnabled && (
+                    <div className="pt-2 border-t border-[#D4AF37]/20 space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#F6E3B4] font-semibold">
+                          Pick {SAMPLE_SET_VIAL_COUNT} scents ({selectedSampleIds.length}/{SAMPLE_SET_VIAL_COUNT} selected)
+                        </span>
+                        {selectedSampleIds.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSampleIds([])}
+                            className="text-[#D4AF37] hover:underline cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                        {PRODUCTS.filter((p) => p.inStock !== false).map((p) => {
+                          const isPicked = selectedSampleIds.includes(p.id);
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              aria-pressed={isPicked}
+                              onClick={() => handleToggleSampleId(p.id)}
+                              data-testid={`checkout-sample-${p.slug}`}
+                              className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                                isPicked
+                                  ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
+                                  : 'bg-[#120306] text-[#E2D4C6] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                              }`}
+                            >
+                              <span className="truncate">{p.name}</span>
+                              {isPicked && <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" aria-hidden="true" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {errors.sampleSet && (
+                        <p role="alert" className="text-xs text-rose-300 flex items-center gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{errors.sampleSet}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Step 1 Footer Bar */}
+                <div className="pt-4 border-t border-[#D4AF37]/20 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handleGoToCustomBlend}
+                    className="min-h-[44px] text-xs text-[#D8C7B8] hover:text-[#F6E3B4] underline cursor-pointer"
+                  >
+                    Want a custom bottle crafted to your own RM budget? Open Custom Budget Blend →
+                  </button>
+
+                  <div className="flex items-center gap-4 ml-auto">
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase tracking-wider text-[#B8A79A] block">
+                        Subtotal
+                      </span>
+                      <strong className="font-cinzel text-xl font-bold text-[#F6E3B4] lining-nums">
+                        {formatRM(preDiscountTotal)}
+                      </strong>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleContinueFromStep1}
+                      className="btn-gold-primary gold-shimmer min-h-[48px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>Continue to Pickup</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
             ) : (
+              /* ── TAB 2: Pickup Details & Final Order Submission ── */
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start text-left"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
               >
-                {/* Left Column: Customer & Hub Form */}
+                {/* Left Column: Customer & Pickup Details */}
                 <div className="lg:col-span-7 space-y-5">
                   {errors.capacity && (
                     <div
                       role="alert"
                       className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2"
                     >
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-300" aria-hidden="true" />
+                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
                       <span>{errors.capacity}</span>
                     </div>
                   )}
@@ -407,7 +897,7 @@ export const CheckoutModal: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Malaysian +60 Phone */}
+                  {/* Malaysian WhatsApp Phone */}
                   <div>
                     <label
                       htmlFor="checkout-phone"
@@ -557,7 +1047,7 @@ export const CheckoutModal: React.FC = () => {
                             setErrors((prev) => ({ ...prev, sampleSet: undefined }));
                             if (!checked) setSelectedSampleIds([]);
                           }}
-                          className="mt-0.5 w-5 h-5 accent-[#D4AF37] rounded cursor-pointer shrink-0"
+                          className="mt-0.5 w-5 h-5 cursor-pointer shrink-0"
                         />
                         <div>
                           <span className="text-xs font-bold uppercase tracking-wider text-white block">
@@ -623,6 +1113,48 @@ export const CheckoutModal: React.FC = () => {
                     )}
                   </div>
 
+                  {/* Optional VIP Voucher Code */}
+                  <div>
+                    <label
+                      htmlFor="checkout-promo"
+                      className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                    >
+                      Campus Survey VIP Code <span className="text-[#B8A79A] font-normal">(Optional)</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Tag
+                          className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="checkout-promo"
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => {
+                            setPromoInput(e.target.value.toUpperCase());
+                            setPromoError('');
+                          }}
+                          placeholder="e.g. UTMVIP20"
+                          className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#18040a] border border-[#D4AF37]/35 rounded-xl text-sm text-white uppercase placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleApplyPromo}
+                        className="btn-gold-outline min-h-[44px] px-4 rounded-xl text-xs uppercase tracking-wider cursor-pointer shrink-0"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    {promoError && (
+                      <p className="mt-1.5 text-xs text-rose-300">{promoError}</p>
+                    )}
+                    {promoSuccess && (
+                      <p className="mt-1.5 text-xs text-emerald-300">{promoSuccess}</p>
+                    )}
+                  </div>
+
                   {/* Notes */}
                   <div>
                     <label
@@ -670,7 +1202,7 @@ export const CheckoutModal: React.FC = () => {
                   </div>
 
                   {/* Cart Lines */}
-                  <ul className="space-y-2.5 max-h-60 overflow-y-auto pr-1" data-testid="checkout-summary-items">
+                  <ul className="space-y-2.5 max-h-64 overflow-y-auto pr-1" data-testid="checkout-summary-items">
                     {items.map((item) => {
                       const lineTotal = item.unitPrice * item.quantity;
                       if (item.type === 'custom') {
@@ -682,11 +1214,6 @@ export const CheckoutModal: React.FC = () => {
                           >
                             <div className="min-w-0">
                               <strong className="text-white block font-semibold">{item.name}</strong>
-                              {item.notes && (
-                                <span className="text-[11px] text-[#C5B3A3] italic block mt-0.5">
-                                  &ldquo;{item.notes}&rdquo;
-                                </span>
-                              )}
                               {item.quantity > 1 && (
                                 <span className="text-[11px] text-[#B8A79A] block lining-nums">
                                   Qty {item.quantity}
@@ -782,6 +1309,13 @@ export const CheckoutModal: React.FC = () => {
 
                   {/* Totals */}
                   <div className="pt-3 border-t border-[#D4AF37]/25 space-y-2 text-xs">
+                    {discountAmount > 0 && (
+                      <div className="flex items-center justify-between text-emerald-300 lining-nums">
+                        <span>VIP Discount ({appliedPromo?.code})</span>
+                        <span className="font-semibold">-{formatRM(discountAmount)}</span>
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between text-[#C5B3A3]">
                       <span className="flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
@@ -803,15 +1337,26 @@ export const CheckoutModal: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={(items.length === 0 && !sampleSetEnabled) || (items.length > 0 && remainingSlots <= 0)}
-                    data-testid="checkout-submit-button"
-                    className="btn-gold-primary gold-shimmer w-full min-h-[48px] px-5 py-3.5 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    <span>Complete Order &amp; Get Receipt</span>
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="submit"
+                      disabled={(items.length === 0 && !sampleSetEnabled) || (items.length > 0 && remainingSlots <= 0)}
+                      data-testid="checkout-submit-button"
+                      className="btn-gold-primary gold-shimmer w-full min-h-[48px] px-5 py-3.5 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Sparkles className="w-4 h-4" aria-hidden="true" />
+                      <span>Complete Order &amp; Get Receipt</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutStep(1)}
+                      className="btn-ghost w-full min-h-[40px] px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Back to Scents &amp; Samples</span>
+                    </button>
+                  </div>
                 </aside>
               </form>
             )}
