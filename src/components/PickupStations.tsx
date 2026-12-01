@@ -1,21 +1,14 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { PICKUP_STATIONS } from '../data/fragrances';
 import { MapPin, Clock, ShieldCheck, Check } from 'lucide-react';
 import { formatRM } from '../config/fragranceConfig';
 
 export const PickupStations: React.FC = () => {
   return (
-    <section id="pickup" className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="pickup" className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       
       {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center max-w-3xl mx-auto mb-14"
-      >
+      <div className="text-center max-w-3xl mx-auto mb-14">
         <span className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] uppercase block mb-3 lining-nums">
           {formatRM(0)} Campus Logistics
         </span>
@@ -23,20 +16,16 @@ export const PickupStations: React.FC = () => {
           Campus Pickup Hubs
         </h2>
         <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
-          Skip courier fees and damaged parcels. Collect your hand-compounded bottle at convenient campus stations, spray a tester strip on the spot, and pay only once satisfied.
+          Skip courier fees and damaged parcels. Collect your hand-compounded bottle at convenient UTM &amp; Taman U spots—we&apos;ll message you via WhatsApp to align your pickup date and time.
         </p>
-      </motion.div>
+      </div>
 
-      {/* Stations Grid with explicit Location & Hours */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-10">
+      {/* Stations Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
         {PICKUP_STATIONS.map((station, idx) => (
-          <motion.div
+          <div
             key={station.id}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="glass-panel glass-panel-hover p-6 sm:p-7 rounded-2xl flex flex-col justify-between group text-left"
+            className="glass-panel glass-panel-hover p-5 sm:p-6 rounded-2xl flex flex-col justify-between group text-left"
           >
             <div>
               <div className="flex items-center justify-between mb-4">
@@ -84,7 +73,7 @@ export const PickupStations: React.FC = () => {
               <Check className="w-4 h-4 text-[#D4AF37] flex-shrink-0" aria-hidden="true" />
               <span>Smell-test &amp; Cash / DuitNow QR on pickup</span>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 

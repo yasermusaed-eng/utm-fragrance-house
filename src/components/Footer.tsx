@@ -112,7 +112,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <a href="#pickup" className="inline-flex items-center min-h-[44px] hover:text-[#F6E3B4] transition-colors">
-                  Arked Meranti &amp; PSZ Stations
+                  Arked Meranti, PSZ, Melawis &amp; Taman U
                 </a>
               </li>
               <li>

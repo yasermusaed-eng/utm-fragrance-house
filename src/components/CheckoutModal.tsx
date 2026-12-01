@@ -36,7 +36,6 @@ import {
   SIZE_OPTIONS,
   getProductById,
   getProductPrice,
-  type BottleSize,
 } from '../data/fragrances';
 import { validatePromoCode, markCodeAsUsed, type DiscountCode } from '../data/discountCodes';
 import { useCart } from '../context/CartContext';
@@ -54,7 +53,7 @@ import {
 import { ReceiptView } from './ReceiptView';
 
 interface HubOption {
-  id: 'meranti' | 'psz';
+  id: 'meranti' | 'psz' | 'melawis' | 'tmn-u';
   name: string;
   location: string;
   hours: string;
@@ -65,13 +64,25 @@ const CHECKOUT_HUBS: HubOption[] = [
     id: 'meranti',
     name: 'Arked Meranti',
     location: 'Arked Meranti Outdoor Cafe Tables, UTM Skudai',
-    hours: 'Mon / Wed / Drop Days · 5:00 PM – 6:30 PM',
+    hours: "We'll message you on WhatsApp to align date & time",
   },
   {
     id: 'psz',
     name: 'PSZ Library',
     location: 'Perpustakaan Sultanah Zanariah (PSZ) Main Entrance Foyer',
-    hours: 'Tue / Thu · 5:00 PM – 6:30 PM',
+    hours: "We'll message you on WhatsApp to align date & time",
+  },
+  {
+    id: 'melawis',
+    name: 'Melawis',
+    location: 'Kolej Kediaman Melawis Courtyard / Guardhouse, UTM Skudai',
+    hours: "We'll message you on WhatsApp to align date & time",
+  },
+  {
+    id: 'tmn-u',
+    name: 'Taman U',
+    location: 'Taman Universiti (AEON / Shoplot Pickup Point), Skudai',
+    hours: "We'll message you on WhatsApp to align date & time",
   },
 ];
 
@@ -101,12 +112,10 @@ export const CheckoutModal: React.FC = () => {
     clearCart,
   } = useCart();
 
-  const [quickAddSizeOverride, setQuickAddSizeOverride] = useState<BottleSize | null>(null);
-  const quickAddSize = quickAddSizeOverride ?? checkoutPreferredSize;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz'>('meranti');
+  const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz' | 'melawis' | 'tmn-u'>('meranti');
   const [notes, setNotes] = useState('');
   const [sampleSetEnabled, setSampleSetEnabled] = useState(false);
   const [selectedSampleIds, setSelectedSampleIds] = useState<string[]>([]);
@@ -168,7 +177,6 @@ export const CheckoutModal: React.FC = () => {
     setCheckoutOpen(open);
     if (!open) {
       setSubmittedOrder(null);
-      setQuickAddSizeOverride(null);
       setErrors({});
     }
   };
@@ -481,33 +489,13 @@ export const CheckoutModal: React.FC = () => {
 
                 {/* Quick-Add Perfume Grid */}
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
-                        Tap Any Perfume to Add to Your Order
-                      </h3>
-                      <p className="text-[11px] text-[#C5B3A3] mt-0.5">
-                        Choose your default bottle size, then customize 30% or 50% oil below.
-                      </p>
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 bg-[#160409] border border-[#D4AF37]/30 rounded-xl p-1">
-                      {SIZE_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.size}
-                          type="button"
-                          onClick={() => setQuickAddSizeOverride(opt.size)}
-                          aria-pressed={quickAddSize === opt.size}
-                          className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer lining-nums ${
-                            quickAddSize === opt.size
-                              ? 'bg-[#D4AF37] text-[#140306]'
-                              : 'text-[#C9B7A7] hover:text-white'
-                          }`}
-                        >
-                          {opt.size}
-                        </button>
-                      ))}
-                    </div>
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
+                      Tap Any Perfume to Add to Your Order
+                    </h3>
+                    <p className="text-[11px] text-[#C5B3A3] mt-0.5">
+                      Tap any perfume to add it, then customize 30ml / 50ml and 30% / 50% oil below.
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
@@ -515,7 +503,8 @@ export const CheckoutModal: React.FC = () => {
                       const inCartCount = items
                         .filter((i) => i.type === 'standard' && i.productId === product.id)
                         .reduce((s, i) => s + i.quantity, 0);
-                      const unitPrice = getProductPrice(product, quickAddSize);
+                      const price30 = getProductPrice(product, '30ml');
+                      const price50 = getProductPrice(product, '50ml');
 
                       return (
                         <button
@@ -523,7 +512,7 @@ export const CheckoutModal: React.FC = () => {
                           type="button"
                           onClick={() => {
                             setErrors((prev) => ({ ...prev, capacity: undefined }));
-                            addStandardItem(product, quickAddSize, 1, OIL_CONCENTRATION);
+                            addStandardItem(product, checkoutPreferredSize, 1, OIL_CONCENTRATION);
                           }}
                           className={`min-h-[68px] p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                             inCartCount > 0
@@ -544,8 +533,8 @@ export const CheckoutModal: React.FC = () => {
                           <strong className="text-xs font-bold text-white line-clamp-1 mt-0.5">
                             {product.name}
                           </strong>
-                          <span className="text-[11px] font-semibold text-[#D4AF37] mt-1 lining-nums">
-                            + {quickAddSize} · {formatRM(unitPrice)}
+                          <span className="text-[10.5px] font-semibold text-[#D4AF37] mt-1 lining-nums">
+                            30ml {formatRM(price30)} · 50ml {formatRM(price50)}
                           </span>
                         </button>
                       );
@@ -1169,7 +1158,7 @@ export const CheckoutModal: React.FC = () => {
                       maxLength={250}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Preferred pickup day/time or special instructions..."
+                      placeholder="Optional notes for your order..."
                       className="w-full min-h-[76px] p-3 bg-[#18040a] border border-[#D4AF37]/35 rounded-xl text-sm text-white placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none"
                     />
                   </div>

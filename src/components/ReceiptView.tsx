@@ -23,17 +23,6 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
 
   const whatsappUrl = useMemo(() => buildOrderWhatsAppUrl(order), [order]);
 
-  const formattedDateTime = useMemo(() => {
-    try {
-      return new Date(order.timestamp).toLocaleString('en-MY', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      });
-    } catch {
-      return order.timestamp;
-    }
-  }, [order.timestamp]);
-
   const handleCopyOrderId = async () => {
     try {
       await navigator.clipboard.writeText(order.id);
@@ -100,10 +89,10 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
 
           <div className="print-surface p-3.5 rounded-xl bg-[#1b050b] border border-[#D4AF37]/25">
             <span className="text-[10px] uppercase tracking-wider text-[#B8A79A] block">
-              Date &amp; Time
+              Pickup Date &amp; Time
             </span>
-            <strong className="text-xs sm:text-sm font-semibold text-white block mt-1 lining-nums">
-              {formattedDateTime}
+            <strong className="text-xs sm:text-sm font-semibold text-white block mt-1">
+              We&apos;ll message you via WhatsApp to align
             </strong>
           </div>
 

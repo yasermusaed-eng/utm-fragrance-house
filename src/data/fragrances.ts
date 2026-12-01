@@ -117,24 +117,32 @@ export const PICKUP_STATIONS: PickupStation[] = [
     id: 'meranti',
     name: 'Arked Meranti Hub',
     location: 'Arked Meranti Outdoor Cafe Tables, UTM Skudai',
-    hours: 'Mon / Wed / Drop Days • 5:00 PM – 6:30 PM',
-    detail: 'Outdoor cafe tables • 5:00 PM – 6:30 PM (Mon / Wed / Drop Days)',
-    desc: 'High foot-traffic campus central station right beside main student dining.'
+    hours: "Aligned with you via WhatsApp",
+    detail: 'Outdoor cafe tables · Date & time aligned via WhatsApp',
+    desc: 'Central campus pickup station right beside main student dining.'
   },
   {
     id: 'psz',
     name: 'PSZ Library Foyer',
     location: 'Perpustakaan Sultanah Zanariah (PSZ) Main Entrance Foyer',
-    hours: 'Tue / Thu • 5:00 PM – 6:30 PM',
-    detail: 'Main entrance foyer • 5:00 PM – 6:30 PM (Tue / Thu)',
-    desc: 'Cool air-conditioned pickup desk ideal between afternoon study blocks.'
+    hours: "Aligned with you via WhatsApp",
+    detail: 'Main entrance foyer · Date & time aligned via WhatsApp',
+    desc: 'Cool air-conditioned pickup spot right at the main library entrance.'
+  },
+  {
+    id: 'melawis',
+    name: 'Melawis Hub',
+    location: 'Melawis Residential Area, UTM Skudai',
+    hours: "Aligned with you via WhatsApp",
+    detail: 'Melawis · Date & time aligned via WhatsApp',
+    desc: 'Convenient on-campus pickup point for Melawis residents.'
   },
   {
     id: 'tmn-u',
-    name: 'Taman Universiti Hub',
-    location: 'Taman Universiti Commercial Area, Skudai',
-    hours: 'Daily · Flexible by WhatsApp Appointment',
-    detail: 'Flexible / By Appointment',
-    desc: 'Dedicated evening pickup station tailored for off-campus residents.'
+    name: 'Taman U Hub',
+    location: 'Taman Universiti, Skudai',
+    hours: "Aligned with you via WhatsApp",
+    detail: 'Taman U · Date & time aligned via WhatsApp',
+    desc: 'Dedicated pickup location for off-campus Taman Universiti residents.'
   }
 ];

@@ -21,7 +21,7 @@ const SPEC_ITEMS = [
   {
     id: 'pickup',
     title: `${formatRM(0)} Pickup`,
-    desc: 'Zero delivery fees at Arked Meranti, PSZ Library & Taman U hubs.',
+    desc: 'Zero delivery fees at Arked Meranti, PSZ Library, Melawis & Taman U.',
   },
 ];
 
