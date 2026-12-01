@@ -45,6 +45,7 @@ interface CartContextValue {
   addStandardItem: (product: Product, size: BottleSize, quantity?: number, oilPercent?: number) => void;
   addCustomBlendItem: (input: CustomBlendCartInput) => void;
   updateQuantity: (lineId: string, delta: number) => void;
+  updateStandardOilPercent: (lineId: string, oilPercent: ValidConcentration) => void;
   removeItem: (lineId: string) => void;
   clearCart: () => void;
   dismissToast: () => void;
@@ -295,6 +296,42 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   }, []);
 
+  const updateStandardOilPercent = useCallback((lineId: string, nextConc: ValidConcentration) => {
+    setItems(prev => {
+      const target = prev.find(item => item.id === lineId);
+      if (!target || target.type !== 'standard' || target.oilPercent === nextConc) {
+        return prev;
+      }
+      const product = getProductById(target.productId);
+      if (!product) return prev;
+      const basePrice = getProductPrice(product, target.size);
+      const nextUnitPrice = getProductPriceWithConcentration(basePrice, target.size, nextConc);
+      const nextLineId = `standard:${target.productId}:${target.size}:${nextConc}`;
+      const existingMatch = prev.find(item => item.id === nextLineId && item.id !== lineId);
+
+      if (existingMatch && existingMatch.type === 'standard') {
+        return prev
+          .filter(item => item.id !== lineId)
+          .map(item =>
+            item.id === nextLineId
+              ? { ...item, quantity: item.quantity + target.quantity }
+              : item
+          );
+      }
+
+      return prev.map(item =>
+        item.id === lineId && item.type === 'standard'
+          ? {
+              ...item,
+              id: nextLineId,
+              oilPercent: nextConc,
+              unitPrice: nextUnitPrice,
+            }
+          : item
+      );
+    });
+  }, []);
+
   const removeItem = useCallback((lineId: string) => {
     setItems(prev => prev.filter(item => item.id !== lineId));
   }, []);
@@ -324,6 +361,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addStandardItem,
         addCustomBlendItem,
         updateQuantity,
+        updateStandardOilPercent,
         removeItem,
         clearCart,
         dismissToast,

@@ -8,7 +8,11 @@ import {
   type BottleSize
 } from '../data/fragrances';
 import { Check, Sparkles } from 'lucide-react';
-import { OIL_CONCENTRATION_LABEL, formatRM } from '../config/fragranceConfig';
+import {
+  EXTRA_50_OIL_SURCHARGE,
+  OIL_CONCENTRATION_LABEL,
+  formatRM,
+} from '../config/fragranceConfig';
 
 interface PricingSectionProps {
   onOpenOrder: (preselectedSize?: BottleSize) => void;
@@ -110,6 +114,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] flex-shrink-0" aria-hidden="true" />
                       <span className="lining-nums">Verified {OIL_CONCENTRATION_LABEL}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-[#D4AF37] flex-shrink-0" aria-hidden="true" />
+                      <span className="lining-nums">
+                        Optional 50% Oil upgrade (+{formatRM(EXTRA_50_OIL_SURCHARGE[tier.size])})
+                      </span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] flex-shrink-0" aria-hidden="true" />

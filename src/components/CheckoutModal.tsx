@@ -13,13 +13,24 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { DROP_CONFIG, formatRM } from '../config/fragranceConfig';
+import {
+  DROP_CONFIG,
+  EXTRA_50_OIL_SURCHARGE,
+  OIL_CONCENTRATION_HIGH,
+  SAMPLE_SET_OIL_CONCENTRATION,
+  SAMPLE_SET_PRICE,
+  SAMPLE_SET_VIAL_COUNT,
+  SAMPLE_SET_VIAL_SIZE_ML,
+  formatRM,
+} from '../config/fragranceConfig';
+import { PRODUCTS, getProductById } from '../data/fragrances';
 import { useCart } from '../context/CartContext';
 import {
   cartItemToOrderItem,
   getOperationsSummary,
   saveMultiItemOrder,
   type OrderRecord,
+  type StoredSampleSet,
 } from '../utils/orderTracker';
 import {
   validateMalaysianPhone,
@@ -53,17 +64,28 @@ interface FieldErrors {
   name?: string;
   phone?: string;
   email?: string;
+  sampleSet?: string;
   capacity?: string;
 }
 
 export const CheckoutModal: React.FC = () => {
-  const { items, totalItems, subtotal, isCheckoutOpen, setCheckoutOpen, clearCart } = useCart();
+  const {
+    items,
+    totalItems,
+    subtotal,
+    isCheckoutOpen,
+    setCheckoutOpen,
+    updateStandardOilPercent,
+    clearCart,
+  } = useCart();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz'>('meranti');
   const [notes, setNotes] = useState('');
+  const [sampleSetEnabled, setSampleSetEnabled] = useState(false);
+  const [selectedSampleIds, setSelectedSampleIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submittedOrder, setSubmittedOrder] = useState<OrderRecord | null>(null);
 
@@ -86,6 +108,29 @@ export const CheckoutModal: React.FC = () => {
       modalBodyRef.current.scrollTop = 0;
     }
   }, [submittedOrder]);
+
+  const sampleSetCost = sampleSetEnabled ? SAMPLE_SET_PRICE : 0;
+  const grandTotal = subtotal + sampleSetCost;
+
+  const handleToggleSampleId = (id: string) => {
+    setErrors((prev) => ({ ...prev, sampleSet: undefined }));
+    setSelectedSampleIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= SAMPLE_SET_VIAL_COUNT) {
+        return [...prev.slice(1), id];
+      }
+      return [...prev, id];
+    });
+  };
+
+  const handleGoToCustomBlend = () => {
+    setCheckoutOpen(false);
+    setTimeout(() => {
+      document.getElementById('custom-blend')?.scrollIntoView({ behavior: 'smooth' });
+    }, 150);
+  };
 
   const handleOpenChange = (open: boolean) => {
     setCheckoutOpen(open);
@@ -125,12 +170,16 @@ export const CheckoutModal: React.FC = () => {
       nextErrors.email = emailResult.error;
     }
 
+    if (sampleSetEnabled && selectedSampleIds.length < SAMPLE_SET_VIAL_COUNT) {
+      nextErrors.sampleSet = `Please select ${SAMPLE_SET_VIAL_COUNT} perfumes for your ${SAMPLE_SET_VIAL_COUNT} × ${SAMPLE_SET_VIAL_SIZE_ML}ml sample set.`;
+    }
+
     const liveRemaining = getOperationsSummary().remainingDrop01Bottles;
-    if (items.length === 0) {
+    if (items.length === 0 && !sampleSetEnabled) {
       nextErrors.capacity = 'Your cart is empty.';
-    } else if (liveRemaining <= 0) {
+    } else if (items.length > 0 && liveRemaining <= 0) {
       nextErrors.capacity = `${DROP_CONFIG.dropNumber} allocation (${DROP_CONFIG.maxBottles}/${DROP_CONFIG.maxBottles} bottles) is fully claimed.`;
-    } else if (totalItems > liveRemaining) {
+    } else if (items.length > 0 && totalItems > liveRemaining) {
       nextErrors.capacity = `Only ${liveRemaining} numbered ${DROP_CONFIG.dropNumber} slot(s) remaining. Please adjust your cart quantity.`;
     }
 
@@ -144,6 +193,20 @@ export const CheckoutModal: React.FC = () => {
 
     setErrors({});
 
+    const sampleSetData: StoredSampleSet | undefined =
+      sampleSetEnabled && selectedSampleIds.length === SAMPLE_SET_VIAL_COUNT
+        ? {
+            enabled: true,
+            perfumes: selectedSampleIds.map((id) => {
+              const prod = getProductById(id)!;
+              return { id, name: prod.name, brand: prod.house };
+            }),
+            price: SAMPLE_SET_PRICE,
+            concentration: SAMPLE_SET_OIL_CONCENTRATION,
+            vialSizeMl: SAMPLE_SET_VIAL_SIZE_ML,
+          }
+        : undefined;
+
     const orderItems = items.map(cartItemToOrderItem);
     const saved = saveMultiItemOrder({
       studentName: name.trim(),
@@ -151,14 +214,17 @@ export const CheckoutModal: React.FC = () => {
       studentEmail: email.trim() || undefined,
       collegeHostel: 'Campus Hub',
       items: orderItems,
-      originalPrice: subtotal,
+      sampleSet: sampleSetData,
+      originalPrice: grandTotal,
       discountAmount: 0,
-      totalPrice: subtotal,
+      totalPrice: grandTotal,
       pickupStation: selectedHub.name,
       notes: notes.trim(),
     });
 
     clearCart();
+    setSampleSetEnabled(false);
+    setSelectedSampleIds([]);
     setSubmittedOrder(saved);
     requestAnimationFrame(() => {
       if (modalBodyRef.current) {
@@ -186,6 +252,8 @@ export const CheckoutModal: React.FC = () => {
     setPhone('');
     setEmail('');
     setNotes('');
+    setSampleSetEnabled(false);
+    setSelectedSampleIds([]);
   };
 
   const currentPhase = submittedOrder ? 3 : 2;
@@ -475,6 +543,86 @@ export const CheckoutModal: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* 3 × 2ml Discovery Sample Set Add-On */}
+                  <div className="rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          data-testid="checkout-sample-toggle"
+                          checked={sampleSetEnabled}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSampleSetEnabled(checked);
+                            setErrors((prev) => ({ ...prev, sampleSet: undefined }));
+                            if (!checked) setSelectedSampleIds([]);
+                          }}
+                          className="mt-0.5 w-5 h-5 accent-[#D4AF37] rounded cursor-pointer shrink-0"
+                        />
+                        <div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-white block">
+                            Add {SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set
+                          </span>
+                          <span className="text-[11px] text-[#C5B3A3] block mt-0.5">
+                            Pick {SAMPLE_SET_VIAL_COUNT} scents in {SAMPLE_SET_VIAL_SIZE_ML}ml spray vials ({SAMPLE_SET_OIL_CONCENTRATION}% oil) to test before or with your bottle.
+                          </span>
+                        </div>
+                      </label>
+                      <span className="text-xs font-bold text-[#F6E3B4] px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/40 shrink-0 lining-nums">
+                        +{formatRM(SAMPLE_SET_PRICE)}
+                      </span>
+                    </div>
+
+                    {sampleSetEnabled && (
+                      <div className="pt-2 border-t border-[#D4AF37]/20 space-y-2.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-[#F6E3B4] font-semibold">
+                            Pick {SAMPLE_SET_VIAL_COUNT} scents ({selectedSampleIds.length}/{SAMPLE_SET_VIAL_COUNT} selected)
+                          </span>
+                          {selectedSampleIds.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedSampleIds([])}
+                              className="text-[#D4AF37] hover:underline cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          {PRODUCTS.filter((p) => p.inStock !== false).map((p) => {
+                            const isPicked = selectedSampleIds.includes(p.id);
+                            return (
+                              <button
+                                key={p.id}
+                                type="button"
+                                aria-pressed={isPicked}
+                                onClick={() => handleToggleSampleId(p.id)}
+                                data-testid={`checkout-sample-${p.slug}`}
+                                className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                                  isPicked
+                                    ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
+                                    : 'bg-[#120306] text-[#E2D4C6] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                }`}
+                              >
+                                <span className="truncate">{p.name}</span>
+                                {isPicked && <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" aria-hidden="true" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {errors.sampleSet && (
+                          <p role="alert" className="text-xs text-rose-300 flex items-center gap-1.5">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>{errors.sampleSet}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Notes */}
                   <div>
                     <label
@@ -552,25 +700,85 @@ export const CheckoutModal: React.FC = () => {
                         );
                       }
 
+                      const surcharge50 = EXTRA_50_OIL_SURCHARGE[item.size];
                       return (
                         <li
                           key={item.id}
                           data-item-type="standard"
-                          className="p-3 rounded-xl bg-[#1d050c] border border-[#D4AF37]/25 flex items-start justify-between gap-2 text-xs"
+                          className="p-3 rounded-xl bg-[#1d050c] border border-[#D4AF37]/25 space-y-2 text-xs"
                         >
-                          <div className="min-w-0">
-                            <strong className="text-white block font-semibold">{item.name}</strong>
-                            <span className="text-[11px] text-[#C5B3A3] block lining-nums">
-                              {item.size} · {item.oilPercent}% oil concentration · ×{item.quantity}
-                            </span>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <strong className="text-white block font-semibold">{item.name}</strong>
+                              <span className="text-[11px] text-[#C5B3A3] block lining-nums">
+                                {item.size} · {item.oilPercent}% oil concentration · ×{item.quantity}
+                              </span>
+                            </div>
+                            <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                              {formatRM(lineTotal)}
+                            </strong>
                           </div>
-                          <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
-                            {formatRM(lineTotal)}
-                          </strong>
+
+                          <div className="grid grid-cols-2 gap-1.5 pt-1" role="group" aria-label={`Oil concentration for ${item.name} ${item.size}`}>
+                            <button
+                              type="button"
+                              onClick={() => updateStandardOilPercent(item.id, 30)}
+                              aria-pressed={item.oilPercent === 30}
+                              className={`min-h-[36px] px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                                item.oilPercent === 30
+                                  ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
+                                  : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                              }`}
+                            >
+                              30% Oil
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateStandardOilPercent(item.id, OIL_CONCENTRATION_HIGH)}
+                              aria-pressed={item.oilPercent === OIL_CONCENTRATION_HIGH}
+                              className={`min-h-[36px] px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors lining-nums ${
+                                item.oilPercent === OIL_CONCENTRATION_HIGH
+                                  ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
+                                  : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                              }`}
+                            >
+                              50% Oil (+{formatRM(surcharge50)})
+                            </button>
+                          </div>
                         </li>
                       );
                     })}
+
+                    {sampleSetEnabled && (
+                      <li
+                        data-item-type="sample-set"
+                        className="p-3 rounded-xl bg-[#1d050c] border border-[#D4AF37]/30 flex items-start justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <strong className="text-white block font-semibold lining-nums">
+                            Discovery Sample Set ({SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml)
+                          </strong>
+                          <span className="text-[11px] text-[#C5B3A3] block">
+                            {selectedSampleIds.length === SAMPLE_SET_VIAL_COUNT
+                              ? selectedSampleIds.map((id) => getProductById(id)?.name || id).join(', ')
+                              : `${selectedSampleIds.length}/${SAMPLE_SET_VIAL_COUNT} scents selected`}
+                          </span>
+                        </div>
+                        <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                          {formatRM(SAMPLE_SET_PRICE)}
+                        </strong>
+                      </li>
+                    )}
                   </ul>
+
+                  <button
+                    type="button"
+                    onClick={handleGoToCustomBlend}
+                    className="w-full text-left p-2.5 rounded-xl bg-[#120306] border border-[#D4AF37]/25 hover:border-[#D4AF37]/55 text-[11px] text-[#D8C7B8] transition-colors cursor-pointer"
+                  >
+                    Want a custom bottle crafted to your own RM budget?{' '}
+                    <span className="text-[#F6E3B4] font-semibold underline">Open Custom Budget Blend →</span>
+                  </button>
 
                   {/* Totals */}
                   <div className="pt-3 border-t border-[#D4AF37]/25 space-y-2 text-xs">
@@ -590,14 +798,14 @@ export const CheckoutModal: React.FC = () => {
                         data-testid="checkout-summary-total"
                         className="font-cinzel text-2xl font-bold text-[#F6E3B4] lining-nums"
                       >
-                        {formatRM(subtotal)}
+                        {formatRM(grandTotal)}
                       </strong>
                     </div>
                   </div>
 
                   <button
                     type="submit"
-                    disabled={items.length === 0 || remainingSlots <= 0}
+                    disabled={(items.length === 0 && !sampleSetEnabled) || (items.length > 0 && remainingSlots <= 0)}
                     data-testid="checkout-submit-button"
                     className="btn-gold-primary gold-shimmer w-full min-h-[48px] px-5 py-3.5 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >

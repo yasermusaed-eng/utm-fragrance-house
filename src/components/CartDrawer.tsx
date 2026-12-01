@@ -92,7 +92,7 @@ export const CartDrawer: React.FC = () => {
                         Your Cart Is Empty
                       </h3>
                       <p className="text-xs sm:text-sm text-[#C5B3A3] max-w-xs leading-relaxed mb-6">
-                        Explore our 11 curated fragrances to add items here.
+                        Explore our 11 curated fragrances or request a Custom Budget Blend to add items here.
                       </p>
                       <button
                         type="button"

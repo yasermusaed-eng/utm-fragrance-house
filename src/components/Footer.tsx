@@ -96,6 +96,11 @@ export const Footer: React.FC = () => {
                 </a>
               </li>
               <li>
+                <a href="#custom-blend" className="inline-flex items-center min-h-[44px] hover:text-[#F6E3B4] transition-colors">
+                  Custom Budget Blend
+                </a>
+              </li>
+              <li>
                 <a href="#pricing" className="inline-flex items-center min-h-[44px] hover:text-[#F6E3B4] transition-colors">
                   Bottle Pricing &amp; Spray Counts
                 </a>

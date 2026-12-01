@@ -43,7 +43,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder }) => {
               No water-down shortcuts—built to last from morning lectures through evening campus life.
             </p>
 
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={onOpenOrder}
@@ -52,11 +52,29 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder }) => {
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
                 <span>Pre-Order {DROP_CONFIG.dropNumber}</span>
               </button>
+
+              <a
+                href="#custom-blend"
+                className="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl text-xs sm:text-sm tracking-wider uppercase btn-gold-outline inline-flex items-center justify-center"
+              >
+                Custom Budget Blend
+              </a>
             </div>
           </div>
 
-          {/* Right / Bottom: Batch Allocation & Countdown Ledger */}
-          <div className="lg:col-span-5">
+          {/* Right / Bottom: NUZA Brand Showcase Banner + Batch Allocation Ledger */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="rounded-2xl overflow-hidden border border-[#D4AF37]/35 shadow-2xl bg-[#120306] aspect-[16/9]">
+              <img
+                src="/images/nuza-banner.webp"
+                alt="NUZA Fragrance House signature bottle and velvet pouch"
+                width={1024}
+                height={576}
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
             <DropCountdown />
           </div>
         </motion.div>

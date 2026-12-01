@@ -218,6 +218,28 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
                 </li>
               );
             })}
+
+            {order.sampleSet?.enabled && order.sampleSet.perfumes.length > 0 && (
+              <li
+                data-item-type="sample-set"
+                className="p-3.5 sm:p-4 flex items-start justify-between gap-4"
+              >
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37] block mb-0.5">
+                    Discovery Sample Set Add-On
+                  </span>
+                  <strong className="font-cinzel text-sm font-bold text-white block lining-nums">
+                    {order.sampleSet.perfumes.length} × {order.sampleSet.vialSizeMl}ml Sample Vials ({order.sampleSet.concentration}% Oil)
+                  </strong>
+                  <span className="text-xs text-[#C5B3A3] block mt-0.5">
+                    {order.sampleSet.perfumes.map((p) => p.name).join(', ')}
+                  </span>
+                </div>
+                <strong className="font-cinzel text-sm sm:text-base font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                  {formatRM(order.sampleSet.price)}
+                </strong>
+              </li>
+            )}
           </ul>
         </div>
 

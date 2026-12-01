@@ -33,14 +33,22 @@
     --color-text-muted: #B8A79A;
 
     /* 8pt Spacing Grid */
-    --space-1: 0.5rem;   /* 8px */
-    --space-2: 1rem;     /* 16px */
-    --space-3: 1.5rem;   /* 24px */
-    --space-4: 2rem;     /* 32px */
-    --space-6: 3rem;     /* 48px */
-    --space-8: 4rem;     /* 64px */
-    --space-10: 5rem;    /* 80px */
-    --space-12: 6rem;    /* 96px */
+    --space-1: 0.5rem;
+    /* 8px */
+    --space-2: 1rem;
+    /* 16px */
+    --space-3: 1.5rem;
+    /* 24px */
+    --space-4: 2rem;
+    /* 32px */
+    --space-6: 3rem;
+    /* 48px */
+    --space-8: 4rem;
+    /* 64px */
+    --space-10: 5rem;
+    /* 80px */
+    --space-12: 6rem;
+    /* 96px */
 
     /* Radii */
     --radius-sm: 8px;
@@ -50,7 +58,13 @@
   }
 
   /* Global Lining Figures for numbers, prices, and percentages */
-  html, body, button, input, select, textarea, .lining-nums {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  .lining-nums {
     font-variant-numeric: lining-nums tabular-nums;
     font-feature-settings: "lnum" 1, "tnum" 1;
   }
@@ -144,6 +158,7 @@
 }
 
 @supports not (backdrop-filter: blur(1px)) {
+
   .glass-floating,
   .glass-modal {
     background: #160408;
@@ -165,6 +180,7 @@
   0% {
     transform: translateX(-140%) skewX(-18deg);
   }
+
   100% {
     transform: translateX(240%) skewX(-18deg);
   }
@@ -175,18 +191,17 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(36, 7, 15, 0.92) 25%,
-    rgba(212, 175, 55, 0.14) 50%,
-    rgba(36, 7, 15, 0.92) 75%
-  );
+  background: linear-gradient(90deg,
+      rgba(36, 7, 15, 0.92) 25%,
+      rgba(212, 175, 55, 0.14) 50%,
+      rgba(36, 7, 15, 0.92) 75%);
   background-size: 200% 100%;
   animation: skeleton-sweep 1.6s ease-in-out infinite;
 }
@@ -312,12 +327,16 @@ textarea:focus-visible {
 
 /* Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
   .gold-shimmer:hover::after,
   .skeleton-shimmer {
     animation: none;
@@ -328,14 +347,17 @@ textarea:focus-visible {
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #0e0205;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #350b13;
   border-radius: 4px;
   border: 1px solid rgba(212, 175, 55, 0.25);
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #D4AF37;
 }
