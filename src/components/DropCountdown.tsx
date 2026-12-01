@@ -45,14 +45,14 @@ export const DropCountdown: React.FC = () => {
   const progressPercent = Math.round((claimedCount / DROP_CONFIG.maxBottles) * 100);
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="w-full">
       <div className="relative overflow-hidden rounded-2xl glass-panel border border-[#D4AF37]/35 p-5 sm:p-6 shadow-2xl text-left">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
+        <div className="flex flex-col gap-5 relative z-10">
           
-          {/* Left: Scarcity Progress Bar (X / 70 bottles claimed) */}
-          <div className="md:col-span-7 space-y-2.5">
+          {/* Top: Scarcity Progress Bar (X / 70 bottles claimed) */}
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
                 <Flame className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" />
                 <span>{DROP_CONFIG.dropNumber} Batch Allocation</span>
               </span>
@@ -82,8 +82,8 @@ export const DropCountdown: React.FC = () => {
             </p>
           </div>
 
-          {/* Right: Countdown or "Pre-orders open" Status */}
-          <div className="md:col-span-5 md:border-l md:border-[#D4AF37]/20 md:pl-6 flex flex-col items-center md:items-end justify-center">
+          {/* Bottom: Countdown or "Pre-orders open" Status */}
+          <div className="border-t border-[#D4AF37]/20 pt-4 flex flex-col items-start justify-center">
             {timeLeft.isOpen ? (
               <div className="w-full flex flex-col items-center md:items-end text-center md:text-right">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/75 border border-emerald-500/45 text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">

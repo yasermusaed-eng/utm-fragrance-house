@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Droplets, Eye, ShoppingBag } from 'lucide-react';
 import {
   SIZE_OPTIONS,
@@ -24,7 +23,6 @@ interface FragranceCardProps {
 
 export const FragranceCard: React.FC<FragranceCardProps> = ({
   fragrance,
-  index = 0,
   onQuickView,
 }) => {
   const [selectedSize, setSelectedSize] = useState<BottleSize>('30ml');
@@ -35,16 +33,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
   const currentPrice = getProductPriceWithConcentration(basePrice, selectedSize, selectedOil);
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{
-        duration: 0.35,
-        delay: Math.min((index % 3) * 0.05, 0.15),
-        ease: [0.16, 1, 0.3, 1],
-      }}
+    <article
       data-testid={`product-card-${fragrance.slug}`}
       className="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col h-full relative group"
     >
@@ -66,7 +55,6 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
             family={fragrance.family}
             oilPercent={fragrance.oilPercent}
             loading="lazy"
-            className="group-hover:scale-105 transition-transform duration-700 ease-out"
           />
         </button>
 
@@ -204,6 +192,6 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
           </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };

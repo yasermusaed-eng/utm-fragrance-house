@@ -170,7 +170,7 @@ export const CustomBlendSection: React.FC = () => {
           </h2>
 
           <p className="text-sm sm:text-base text-[#E0D0C2] leading-relaxed">
-            Tell us your budget. We&apos;ll craft the best blend it allows.
+            Tell us your budget and we are here to help YOU. Your oil percentage will be based on your budget — however, you will get the exact perfume that you&apos;ve picked.
           </p>
         </div>
 
@@ -331,8 +331,8 @@ export const CustomBlendSection: React.FC = () => {
                       2. Enter Your Budget (RM)
                     </h3>
                     <p className="text-xs text-[#C5B3A3] mt-0.5">
-                      Tell us your budget. We&apos;ll craft the best blend it allows for{' '}
-                      <strong className="text-[#F6E3B4]">{selectedProduct.name}</strong>.
+                      Tell us your budget and we are here to help YOU. Oil percentage is based on your budget, and you will get the exact{' '}
+                      <strong className="text-[#F6E3B4]">{selectedProduct.name}</strong> perfume you&apos;ve picked.
                     </p>
                   </div>
                   <span className="text-xs px-3 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/35 text-[#F6E3B4] font-semibold">
@@ -462,7 +462,7 @@ export const CustomBlendSection: React.FC = () => {
                       3. Optional Preferences &amp; Review
                     </h3>
                     <p className="text-xs text-[#C5B3A3] mt-0.5">
-                      Tell us your budget. We&apos;ll craft the best blend it allows.
+                      Tell us your budget and we are here to help YOU. Oil percentage is based on your budget — you will get the exact perfume you&apos;ve picked.
                     </p>
                   </div>
                 </div>

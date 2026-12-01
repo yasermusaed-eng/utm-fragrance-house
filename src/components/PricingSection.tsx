@@ -22,13 +22,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-3xl mx-auto mb-14"
-        >
+        <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] uppercase block mb-3">
             Transparent Campus Pricing
           </span>
@@ -38,7 +32,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
           <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
             Every bottle is hand-compounded at <strong className="text-[#F6E3B4]">{OIL_CONCENTRATION_LABEL}</strong> and sealed with an airtight gold atomizer to prevent evaporation.
           </p>
-        </motion.div>
+        </div>
 
         {/* 2 Size Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-4xl mx-auto">

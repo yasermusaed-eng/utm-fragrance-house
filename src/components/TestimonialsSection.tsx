@@ -46,7 +46,7 @@ const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholder[] = [
 
 export const TestimonialsSection: React.FC = () => {
   return (
-    <section aria-label="Campus Impressions" className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section aria-label="Campus Impressions" className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div className="text-left max-w-2xl">
           <span className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] uppercase block mb-2">

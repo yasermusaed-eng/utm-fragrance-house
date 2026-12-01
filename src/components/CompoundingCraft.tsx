@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Beaker, Award, Sliders } from 'lucide-react';
 import { OIL_CONCENTRATION, OIL_CONCENTRATION_LABEL, DEFAULT_BOTTLE_SIZE } from '../config/fragranceConfig';
 import { SIZE_OPTIONS, type BottleSize } from '../data/fragrances';
@@ -31,18 +30,12 @@ export const CompoundingCraft: React.FC = () => {
   const alcoholMl = ((volumeMl * (100 - OIL_CONCENTRATION)) / 100).toFixed(1);
 
   return (
-    <section id="craft" className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="craft" className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
         
         {/* Left: Editorial Narrative + 3-Step Craft Process */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="text-left"
-        >
+        <div className="text-left">
           <span className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] uppercase block mb-3">
             3-Step Laboratory Craft Process
           </span>
@@ -75,16 +68,10 @@ export const CompoundingCraft: React.FC = () => {
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Right: Interactive Volumetric Laboratory Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="relative"
-        >
+        <div className="relative">
           <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-[#D4AF37]/35 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-48 h-48 bg-[#D4AF37]/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
 
@@ -192,7 +179,7 @@ export const CompoundingCraft: React.FC = () => {
             </div>
 
           </div>
-        </motion.div>
+        </div>
 
       </div>
 
