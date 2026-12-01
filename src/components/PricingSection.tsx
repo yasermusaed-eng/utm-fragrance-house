@@ -127,7 +127,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] flex-shrink-0" aria-hidden="true" />
-                      <span>Free pickup at Arked Meranti, PSZ, Melawis &amp; Taman U</span>
+                      <span>Free pickup at Arked Meranti, PSZ &amp; Melawis Apartment (Taman U)</span>
                     </div>
                   </div>
                 </div>

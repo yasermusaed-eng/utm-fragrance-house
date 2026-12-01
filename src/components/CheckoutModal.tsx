@@ -53,7 +53,7 @@ import {
 import { ReceiptView } from './ReceiptView';
 
 interface HubOption {
-  id: 'meranti' | 'psz' | 'melawis' | 'tmn-u';
+  id: 'meranti' | 'psz' | 'melawis';
   name: string;
   location: string;
   hours: string;
@@ -74,14 +74,8 @@ const CHECKOUT_HUBS: HubOption[] = [
   },
   {
     id: 'melawis',
-    name: 'Melawis',
-    location: 'Kolej Kediaman Melawis Courtyard / Guardhouse, UTM Skudai',
-    hours: "We'll message you on WhatsApp to align date & time",
-  },
-  {
-    id: 'tmn-u',
-    name: 'Taman U',
-    location: 'Taman Universiti (AEON / Shoplot Pickup Point), Skudai',
+    name: 'Melawis Apartment, Taman U',
+    location: 'Melawis Apartment, Taman Universiti, Skudai',
     hours: "We'll message you on WhatsApp to align date & time",
   },
 ];
@@ -115,7 +109,7 @@ export const CheckoutModal: React.FC = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz' | 'melawis' | 'tmn-u'>('meranti');
+  const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz' | 'melawis'>('meranti');
   const [notes, setNotes] = useState('');
   const [sampleSetEnabled, setSampleSetEnabled] = useState(false);
   const [selectedSampleIds, setSelectedSampleIds] = useState<string[]>([]);

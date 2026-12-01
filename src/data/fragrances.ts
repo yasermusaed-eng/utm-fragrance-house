@@ -131,18 +131,10 @@ export const PICKUP_STATIONS: PickupStation[] = [
   },
   {
     id: 'melawis',
-    name: 'Melawis Hub',
-    location: 'Melawis Residential Area, UTM Skudai',
+    name: 'Melawis Apartment, Taman U',
+    location: 'Melawis Apartment, Taman Universiti, Skudai',
     hours: "Aligned with you via WhatsApp",
-    detail: 'Melawis · Date & time aligned via WhatsApp',
-    desc: 'Convenient on-campus pickup point for Melawis residents.'
-  },
-  {
-    id: 'tmn-u',
-    name: 'Taman U Hub',
-    location: 'Taman Universiti, Skudai',
-    hours: "Aligned with you via WhatsApp",
-    detail: 'Taman U · Date & time aligned via WhatsApp',
-    desc: 'Dedicated pickup location for off-campus Taman Universiti residents.'
+    detail: 'Melawis Apartment, Taman U · Date & time aligned via WhatsApp',
+    desc: 'Convenient pickup point at Melawis Apartment for Taman Universiti & UTM students.'
   }
 ];

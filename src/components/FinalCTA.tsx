@@ -40,7 +40,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
           </h2>
 
           <p className="text-sm sm:text-base text-[#E2D4C6] leading-relaxed lining-nums">
-            Freshly compounded at <strong className="text-[#F6E3B4]">{OIL_CONCENTRATION_LABEL}</strong> from {formatRM(MIN_BOTTLE_PRICE)}. Inspect on the spot with {formatRM(0)} pickup at Arked Meranti, PSZ Library, Melawis, or Taman U.
+            Freshly compounded at <strong className="text-[#F6E3B4]">{OIL_CONCENTRATION_LABEL}</strong> from {formatRM(MIN_BOTTLE_PRICE)}. Inspect on the spot with {formatRM(0)} pickup at Arked Meranti, PSZ Library, or Melawis Apartment (Taman U).
           </p>
 
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
