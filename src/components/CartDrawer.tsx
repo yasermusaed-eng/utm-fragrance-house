@@ -105,16 +105,22 @@ export const CartDrawer: React.FC = () => {
                     </div>
                   ) : (
                     <ul className="space-y-3.5" aria-label="Cart line items">
+                      <AnimatePresence initial={false}>
                       {items.map((item) => {
                         const lineTotal = item.unitPrice * item.quantity;
                         const isCustom = item.type === 'custom';
 
                         return (
-                          <li
+                          <motion.li
+                            layout
+                            initial={{ opacity: 0, x: 16 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -18 }}
+                            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                             key={item.id}
                             data-testid={`cart-item-${item.id}`}
                             data-item-type={item.type}
-                            className="p-3.5 rounded-2xl bg-[#18040a] border border-[#D4AF37]/30 flex gap-3.5 items-start"
+                            className="p-3.5 rounded-2xl bg-[#18040a] border border-[#D4AF37]/30 hover:border-[#D4AF37]/50 transition-colors flex gap-3.5 items-start"
                           >
                             {/* Thumbnail */}
                             <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#100205] border border-[#D4AF37]/25 shrink-0 flex items-center justify-center">
@@ -232,11 +238,12 @@ export const CartDrawer: React.FC = () => {
                                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                   <span>Remove</span>
                                 </button>
+                                </div>
                               </div>
-                            </div>
-                          </li>
+                          </motion.li>
                         );
                       })}
+                      </AnimatePresence>
                     </ul>
                   )}
                 </div>
@@ -265,7 +272,7 @@ export const CartDrawer: React.FC = () => {
                       type="button"
                       onClick={openCheckout}
                       data-testid="proceed-to-checkout"
-                      className="btn-gold-primary gold-shimmer w-full min-h-[48px] px-5 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer"
+                      className="btn-gold-primary gold-shimmer tactile-press w-full min-h-[48px] px-5 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>Proceed to Checkout</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

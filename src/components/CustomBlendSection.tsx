@@ -162,9 +162,20 @@ export const CustomBlendSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 3-Step Visual Stepper */}
+        {/* 3-Step Visual Stepper (Connected Rail + Active Beacon) */}
         <nav aria-label="Custom blend progress" className="relative z-10 max-w-3xl mx-auto mb-8">
-          <ol className="grid grid-cols-3 gap-2 sm:gap-4">
+          {/* Continuous subtle gold rail behind desktop step nodes */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute left-[16.66%] right-[16.66%] top-[24px] h-px bg-[#D4AF37]/25 pointer-events-none"
+          >
+            <div
+              className="h-full bg-gradient-to-r from-[#D4AF37] to-[#FFF1D0] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{ width: step === 1 ? '0%' : step === 2 ? '50%' : '100%' }}
+            />
+          </div>
+
+          <ol className="grid grid-cols-3 gap-2 sm:gap-4 relative">
             {steps.map((s) => {
               const isCurrent = step === s.num;
               const isCompleted = step > s.num;
@@ -182,20 +193,20 @@ export const CustomBlendSection: React.FC = () => {
                       }
                     }}
                     aria-current={isCurrent ? 'step' : undefined}
-                    className={`w-full min-h-[48px] px-2 sm:px-4 py-2.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 transition-all ${
+                    className={`tactile-press w-full min-h-[48px] px-2 sm:px-4 py-2.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 transition-all duration-300 ${
                       isCurrent
-                        ? 'bg-[#2a070f] border-[#D4AF37] shadow-lg shadow-[#D4AF37]/15 cursor-default'
+                        ? 'bg-[#2a070f] border-[#D4AF37] shadow-[0_0_24px_rgba(212,175,55,0.22)] cursor-default'
                         : isCompleted
                         ? 'bg-[#1a050b] border-[#D4AF37]/45 hover:border-[#F6E3B4] cursor-pointer'
                         : 'bg-[#140307]/70 border-[#D4AF37]/20 text-[#B8A79A] opacity-75 cursor-not-allowed'
                     }`}
                   >
                     <span
-                      className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 lining-nums ${
+                      className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 lining-nums transition-all duration-300 ${
                         isCompleted
                           ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
                           : isCurrent
-                          ? 'bg-[#D4AF37] text-[#140306]'
+                          ? 'bg-[#D4AF37] text-[#140306] shadow-[0_0_14px_rgba(212,175,55,0.75)]'
                           : 'bg-[#25070f] border border-[#D4AF37]/30 text-[#F6E3B4]'
                       }`}
                     >

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeft,
@@ -342,12 +343,27 @@ export const CheckoutModal: React.FC = () => {
 
   return (
     <Dialog.Root open={isCheckoutOpen} onOpenChange={handleOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="no-print fixed inset-0 z-50 bg-[#070103]/85 backdrop-blur-md" />
-        <Dialog.Content
-          data-testid="checkout-modal-content"
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:bg-white glass-modal rounded-3xl border border-[#D4AF37]/35 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
-        >
+      <AnimatePresence>
+        {isCheckoutOpen && (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay asChild>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="no-print fixed inset-0 z-50 bg-[#070103]/85 backdrop-blur-md"
+              />
+            </Dialog.Overlay>
+            <Dialog.Content asChild>
+              <motion.div
+                initial={{ opacity: 0, scale: 1.024, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.985, y: 8 }}
+                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                data-testid="checkout-modal-content"
+                className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:bg-white glass-modal rounded-3xl border border-[#D4AF37]/35 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
+              >
           {/* Header + 3-Tab Progress Bar (hidden when printing receipt) */}
           <div className="no-print p-5 sm:p-6 bg-gradient-to-r from-[#2a070f] via-[#1a040a] to-[#2a070f] border-b border-[#D4AF37]/25 space-y-4 shrink-0">
             <div className="flex items-center justify-between gap-3">
@@ -360,7 +376,7 @@ export const CheckoutModal: React.FC = () => {
                     {submittedOrder
                       ? 'Order Confirmation & Receipt'
                       : currentPhase === 1
-                      ? 'Select Bottles & 3 × 2ml Samples'
+                      ? 'Select Your Bottles'
                       : 'Campus Pickup Checkout'}
                   </Dialog.Title>
                   <Dialog.Description className="text-xs text-[#C5B3A3] mt-0.5">
@@ -375,19 +391,30 @@ export const CheckoutModal: React.FC = () => {
                 <button
                   type="button"
                   aria-label="Close checkout dialog"
-                  className="w-11 h-11 rounded-full bg-[#1e050b] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#B8A79A] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="tactile-press w-11 h-11 rounded-full bg-[#1e050b] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#B8A79A] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </Dialog.Close>
             </div>
 
-            {/* 3-Tab Stepper */}
-            <ol
-              aria-label="Checkout progress"
-              data-testid="checkout-progress"
-              className="grid grid-cols-3 gap-2 text-xs"
-            >
+            {/* 3-Tab Stepper (Connected Rail + Luminous Active Beacon) */}
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute left-[16.66%] right-[16.66%] top-1/2 -translate-y-1/2 h-px bg-[#D4AF37]/20 pointer-events-none"
+              >
+                <div
+                  className="h-full bg-gradient-to-r from-[#D4AF37] to-[#FFF1D0] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ width: currentPhase === 1 ? '0%' : currentPhase === 2 ? '50%' : '100%' }}
+                />
+              </div>
+
+              <ol
+                aria-label="Checkout progress"
+                data-testid="checkout-progress"
+                className="relative grid grid-cols-3 gap-2 text-xs"
+              >
               {[
                 { step: 1 as const, shortLabel: 'Scents', label: '1. Scents & Samples' },
                 { step: 2 as const, shortLabel: 'Pickup', label: '2. Pickup Details' },
@@ -410,20 +437,20 @@ export const CheckoutModal: React.FC = () => {
                           }
                         }}
                         aria-current={isActive ? 'step' : undefined}
-                        className={`w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
+                        className={`tactile-press w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all duration-250 cursor-pointer ${
                           isActive
-                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4]'
+                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                             : isDone
                             ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
                             : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A] hover:border-[#D4AF37]/50'
                         }`}
                       >
                         <span
-                          className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums ${
+                          className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums transition-all ${
                             isDone
                               ? 'bg-emerald-500/20 text-emerald-300'
                               : isActive
-                              ? 'bg-[#D4AF37] text-[#140306]'
+                              ? 'bg-[#D4AF37] text-[#140306] shadow-[0_0_12px_rgba(212,175,55,0.75)]'
                               : 'bg-[#24070f] text-[#B8A79A]'
                           }`}
                         >
@@ -435,20 +462,20 @@ export const CheckoutModal: React.FC = () => {
                     ) : (
                       <div
                         aria-current={isActive ? 'step' : undefined}
-                        className={`w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${
+                        className={`w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all duration-250 ${
                           isActive
-                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4]'
+                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                             : isDone
                             ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300'
                             : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A]'
                         }`}
                       >
                         <span
-                          className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums ${
+                          className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums transition-all ${
                             isDone
                               ? 'bg-emerald-500/20 text-emerald-300'
                               : isActive
-                              ? 'bg-[#D4AF37] text-[#140306]'
+                              ? 'bg-[#D4AF37] text-[#140306] shadow-[0_0_12px_rgba(212,175,55,0.75)]'
                               : 'bg-[#24070f] text-[#B8A79A]'
                           }`}
                         >
@@ -461,16 +488,32 @@ export const CheckoutModal: React.FC = () => {
                   </li>
                 );
               })}
-            </ol>
+              </ol>
+            </div>
           </div>
 
-          {/* Modal Body */}
+          {/* Modal Body with Smooth Directional Window Transition */}
           <div ref={modalBodyRef} className="p-5 sm:p-7 overflow-y-auto flex-1">
-            {submittedOrder ? (
-              <ReceiptView order={submittedOrder} onDone={handleCloseDone} />
-            ) : checkoutStep === 1 ? (
-              /* ── TAB 1: Select Scents, 30/50% Oil & 3 × 2ml Samples ── */
-              <div className="space-y-6">
+            <AnimatePresence mode="wait">
+              {submittedOrder ? (
+                <motion.div
+                  key="checkout-tab-receipt"
+                  initial={{ opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -14 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <ReceiptView order={submittedOrder} onDone={handleCloseDone} />
+                </motion.div>
+              ) : checkoutStep === 1 ? (
+                <motion.div
+                  key="checkout-tab-1"
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 14 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-6"
+                >
                 {errors.capacity && (
                   <div
                     role="alert"
@@ -706,33 +749,32 @@ export const CheckoutModal: React.FC = () => {
                   </div>
                 )}
 
-                {/* 3 × 2ml Discovery Sample Set Add-On */}
-                <div className="rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 p-4 space-y-3">
+                {/* 3 × 2ml Discovery Sample Set Add-On (Coming Soon) */}
+                <div className="rounded-2xl bg-[#18040a]/70 border border-[#D4AF37]/25 p-4 space-y-3 opacity-80">
                   <div className="flex items-start justify-between gap-3">
-                    <label className="flex items-start gap-3 cursor-pointer">
+                    <label className="flex items-start gap-3 cursor-not-allowed">
                       <input
                         type="checkbox"
                         data-testid="checkout-sample-toggle"
-                        checked={sampleSetEnabled}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setSampleSetEnabled(checked);
-                          setErrors((prev) => ({ ...prev, sampleSet: undefined, capacity: undefined }));
-                          if (!checked) setSelectedSampleIds([]);
-                        }}
-                        className="mt-0.5 w-5 h-5 cursor-pointer shrink-0"
+                        checked={false}
+                        disabled
+                        aria-disabled="true"
+                        className="mt-0.5 w-5 h-5 cursor-not-allowed opacity-50 shrink-0"
                       />
                       <div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-white block">
-                          Add {SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set
+                        <span className="text-xs font-bold uppercase tracking-wider text-white/80 block">
+                          {SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set
                         </span>
                         <span className="text-[11px] text-[#C5B3A3] block mt-0.5">
-                          Pick {SAMPLE_SET_VIAL_COUNT} scents in {SAMPLE_SET_VIAL_SIZE_ML}ml spray vials ({SAMPLE_SET_OIL_CONCENTRATION}% oil) to test before or with your bottle.
+                          Coming Soon — {SAMPLE_SET_VIAL_COUNT} scents in {SAMPLE_SET_VIAL_SIZE_ML}ml spray vials ({SAMPLE_SET_OIL_CONCENTRATION}% oil) are temporarily unavailable.
                         </span>
                       </div>
                     </label>
-                    <span className="text-xs font-bold text-[#F6E3B4] px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/40 shrink-0 lining-nums">
-                      +{formatRM(SAMPLE_SET_PRICE)}
+                    <span
+                      data-testid="checkout-sample-coming-soon"
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#F6E3B4] px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/40 shrink-0"
+                    >
+                      Coming Soon
                     </span>
                   </div>
 
@@ -808,17 +850,22 @@ export const CheckoutModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleContinueFromStep1}
-                      className="btn-gold-primary gold-shimmer min-h-[48px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer"
+                      className="btn-gold-primary gold-shimmer tactile-press min-h-[48px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer"
                     >
                       <span>Continue to Pickup</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ) : (
               /* ── TAB 2: Pickup Details & Final Order Submission ── */
-              <form
+              <motion.form
+                key="checkout-tab-2"
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -14 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 onSubmit={handleSubmit}
                 noValidate
                 className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
@@ -1016,33 +1063,29 @@ export const CheckoutModal: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* 3 × 2ml Discovery Sample Set Add-On */}
-                  <div className="rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 p-4 space-y-3">
+                  {/* 3 × 2ml Discovery Sample Set Add-On (Coming Soon) */}
+                  <div className="rounded-2xl bg-[#18040a]/70 border border-[#D4AF37]/25 p-4 space-y-3 opacity-80">
                     <div className="flex items-start justify-between gap-3">
-                      <label className="flex items-start gap-3 cursor-pointer">
+                      <label className="flex items-start gap-3 cursor-not-allowed">
                         <input
                           type="checkbox"
-                          data-testid="checkout-sample-toggle"
-                          checked={sampleSetEnabled}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setSampleSetEnabled(checked);
-                            setErrors((prev) => ({ ...prev, sampleSet: undefined }));
-                            if (!checked) setSelectedSampleIds([]);
-                          }}
-                          className="mt-0.5 w-5 h-5 cursor-pointer shrink-0"
+                          data-testid="checkout-sample-toggle-tab2"
+                          checked={false}
+                          disabled
+                          aria-disabled="true"
+                          className="mt-0.5 w-5 h-5 cursor-not-allowed opacity-50 shrink-0"
                         />
                         <div>
-                          <span className="text-xs font-bold uppercase tracking-wider text-white block">
-                            Add {SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set
+                          <span className="text-xs font-bold uppercase tracking-wider text-white/80 block">
+                            {SAMPLE_SET_VIAL_COUNT} × {SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set
                           </span>
                           <span className="text-[11px] text-[#C5B3A3] block mt-0.5">
-                            Pick {SAMPLE_SET_VIAL_COUNT} scents in {SAMPLE_SET_VIAL_SIZE_ML}ml spray vials ({SAMPLE_SET_OIL_CONCENTRATION}% oil) to test before or with your bottle.
+                            Coming Soon — {SAMPLE_SET_VIAL_COUNT} scents in {SAMPLE_SET_VIAL_SIZE_ML}ml spray vials ({SAMPLE_SET_OIL_CONCENTRATION}% oil) are temporarily unavailable.
                           </span>
                         </div>
                       </label>
-                      <span className="text-xs font-bold text-[#F6E3B4] px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/40 shrink-0 lining-nums">
-                        +{formatRM(SAMPLE_SET_PRICE)}
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#F6E3B4] px-2.5 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/40 shrink-0">
+                        Coming Soon
                       </span>
                     </div>
 
@@ -1334,18 +1377,22 @@ export const CheckoutModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setCheckoutStep(1)}
-                      className="btn-ghost w-full min-h-[40px] px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="btn-ghost tactile-press w-full min-h-[40px] px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Back to Scents &amp; Samples</span>
+                      <span>Back to Select Bottles</span>
                     </button>
                   </div>
                 </aside>
-              </form>
+              </motion.form>
             )}
+            </AnimatePresence>
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
+      </AnimatePresence>
     </Dialog.Root>
   );
 };

@@ -27,19 +27,19 @@ const FAQS: FAQItem[] = [
     id: 'faq-1',
     question: 'Can I test and smell the perfumes before purchasing?',
     answer:
-      'Absolutely! We believe in 100% sensory confidence. Our founders carry official tester strips and sample vials at all physical pickup stations (Arked Meranti and PSZ Library). You can spray, evaluate on your own skin chemistry, and confirm your purchase on the spot.'
+      'Absolutely! We believe in 100% sensory confidence. Our founders carry official tester strips and sample vials at all physical pickup stations (Arked Meranti, PSZ Library, and Melawis Apartment, Taman U). You can spray, evaluate on your own skin chemistry, and confirm your purchase on the spot.'
   },
   {
     id: 'faq-2',
     question: `How does the ${SAMPLE_SET_VIAL_COUNT}-Scent Discovery Sample Set add-on work?`,
     answer:
-      `When placing your order, you can opt into a Discovery Set for ${formatRM(SAMPLE_SET_PRICE)}. You select exactly ${SAMPLE_SET_VIAL_COUNT} different perfumes from our debut lineup, each freshly compounded into a ${SAMPLE_SET_VIAL_SIZE_ML} ml pocket spray atomizer at ${OIL_CONCENTRATION_LABEL}—ideal for travel, lecture bags, or testing before buying a full bottle.`
+      `Coming Soon — we are preparing our ${SAMPLE_SET_VIAL_COUNT} × ${SAMPLE_SET_VIAL_SIZE_ML}ml Discovery Sample Set (${formatRM(SAMPLE_SET_PRICE)}). Soon you will be able to pick ${SAMPLE_SET_VIAL_COUNT} scents in ${SAMPLE_SET_VIAL_SIZE_ML}ml pocket spray vials at ${OIL_CONCENTRATION_LABEL}.`
   },
   {
     id: 'faq-3',
     question: 'How does physical campus fulfillment work?',
     answer:
-      'Zero shipping fees! Simply select your preferred campus hub when placing your order (Arked Meranti, PSZ Library Foyer, or Taman Universiti). When your batch serial is compounded, we coordinate with you via WhatsApp to hand your bottle over during station hours.'
+      'Zero shipping fees! Simply select your preferred campus hub when placing your order (Arked Meranti, PSZ Library Foyer, or Melawis Apartment, Taman U). When your batch serial is compounded, we coordinate with you via WhatsApp to align your pickup date and time.'
   },
   {
     id: 'faq-4',

@@ -37,6 +37,7 @@ interface CartContextValue {
   subtotal: number;
   isDrawerOpen: boolean;
   isCheckoutOpen: boolean;
+  hasOpenedCheckout: boolean;
   checkoutStep: CheckoutStep;
   checkoutPreferredSize: BottleSize;
   toast: CartToastState | null;
@@ -165,6 +166,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartLineItem[]>(() => hydrateCartFromStorage());
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [hasOpenedCheckout, setHasOpenedCheckout] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>(2);
   const [checkoutPreferredSize, setCheckoutPreferredSize] = useState<BottleSize>(DEFAULT_BOTTLE_SIZE);
   const [toast, setToast] = useState<CartToastState | null>(null);
@@ -210,6 +212,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const openCheckout = useCallback(() => {
     setIsDrawerOpen(false);
     dismissToast();
+    setHasOpenedCheckout(true);
     setCheckoutStep(2);
     setIsCheckoutOpen(true);
   }, [dismissToast]);
@@ -221,11 +224,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (preferredSize) {
         setCheckoutPreferredSize(preferredSize);
       }
+      setHasOpenedCheckout(true);
       setCheckoutStep(step);
       setIsCheckoutOpen(true);
     },
     [dismissToast]
   );
+
+  const handleSetCheckoutOpen = useCallback((open: boolean) => {
+    if (open) {
+      setHasOpenedCheckout(true);
+    }
+    setIsCheckoutOpen(open);
+  }, []);
 
   const closeCheckout = useCallback(() => {
     setIsCheckoutOpen(false);
@@ -414,6 +425,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         subtotal,
         isDrawerOpen,
         isCheckoutOpen,
+        hasOpenedCheckout,
         checkoutStep,
         checkoutPreferredSize,
         toast,
@@ -424,7 +436,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         openCheckoutAt,
         setCheckoutStep,
         closeCheckout,
-        setCheckoutOpen: setIsCheckoutOpen,
+        setCheckoutOpen: handleSetCheckoutOpen,
         addStandardItem,
         addCustomBlendItem,
         updateQuantity,

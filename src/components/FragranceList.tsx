@@ -34,10 +34,16 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
   const [activeFilter, setActiveFilter] = useState<'all' | FragranceFamily>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [hasLoadedQuickView, setHasLoadedQuickView] = useState<boolean>(false);
   const [quickViewState, setQuickViewState] = useState<{
     product: Product;
     initialSize: BottleSize;
   } | null>(null);
+
+  const handleOpenQuickView = (product: Product, initialSize: BottleSize) => {
+    setHasLoadedQuickView(true);
+    setQuickViewState({ product, initialSize });
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -184,17 +190,36 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
           ))}
         </div>
       ) : filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-          {filteredProducts.map((product, index) => (
-            <FragranceCard
-              key={product.id}
-              fragrance={product}
-              index={index}
-              onQuickView={(prod, size) =>
-                setQuickViewState({ product: prod, initialSize: size })
-              }
-            />
-          ))}
+        <div className="space-y-5">
+          {(activeFilter !== 'all' || normalizedQuery || sortBy !== 'featured') && (
+            <div className="flex items-center justify-between text-xs px-1 text-[#C5B3A3]">
+              <span className="lining-nums">
+                Showing <strong className="text-[#F6E3B4]">{filteredProducts.length}</strong> of {PRODUCTS.length} fragrances
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveFilter('all');
+                  setSortBy('featured');
+                }}
+                className="text-[#D4AF37] hover:text-[#F6E3B4] underline cursor-pointer"
+              >
+                Show all {PRODUCTS.length}
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+            {filteredProducts.map((product, index) => (
+              <FragranceCard
+                key={product.id}
+                fragrance={product}
+                index={index}
+                onQuickView={handleOpenQuickView}
+              />
+            ))}
+          </div>
         </div>
       ) : (
         <div className="glass-panel text-center py-12 px-6 rounded-2xl">
@@ -215,12 +240,19 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
         </div>
       )}
 
-      {/* Quick-View Product Modal (lazy-loaded on demand) */}
-      {quickViewState && (
+      {/* Quick-View Product Modal (lazy-loaded on first open, kept mounted for smooth exit animations) */}
+      {hasLoadedQuickView && (
         <Suspense fallback={null}>
           <ProductQuickViewModal
-            product={quickViewState.product}
-            initialSize={quickViewState.initialSize}
+            product={quickViewState?.product ?? null}
+            products={filteredProducts.length > 0 ? filteredProducts : PRODUCTS}
+            initialSize={quickViewState?.initialSize ?? '30ml'}
+            onSelectProduct={(prod) =>
+              setQuickViewState((prev) => ({
+                product: prod,
+                initialSize: prev?.initialSize ?? '30ml',
+              }))
+            }
             onClose={() => setQuickViewState(null)}
           />
         </Suspense>

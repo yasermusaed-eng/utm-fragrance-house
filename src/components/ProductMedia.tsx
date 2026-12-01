@@ -51,14 +51,19 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
           }
         }}
         onError={() => setStatus('error')}
-        className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
-          status === 'loaded' ? 'opacity-100' : 'opacity-0'
+        className={`w-full h-full object-cover object-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          status === 'loaded'
+            ? compact
+              ? 'opacity-100 scale-100'
+              : 'opacity-100 scale-100 group-hover:scale-[1.04]'
+            : 'opacity-0 scale-[1.03]'
         }`}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0e0205]/30 via-transparent to-[#0e0205]/30"
+        className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0e0205]/25 via-transparent to-[#0e0205]/35"
       />
+      {!compact && <div aria-hidden="true" className="media-veil" />}
     </div>
   );
 };

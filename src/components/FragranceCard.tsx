@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Droplets, Eye, ShoppingBag } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Droplets, Eye, ShoppingBag } from 'lucide-react';
 import {
   SIZE_OPTIONS,
   getProductPrice,
@@ -27,7 +27,22 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
 }) => {
   const [selectedSize, setSelectedSize] = useState<BottleSize>('30ml');
   const [selectedOil, setSelectedOil] = useState<ValidConcentration>(30);
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { addStandardItem } = useCart();
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
+  }, []);
+
+  const handleAdd = () => {
+    addStandardItem(fragrance, selectedSize, 1, selectedOil);
+    setJustAdded(true);
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => setJustAdded(false), 1200);
+  };
 
   const basePrice = getProductPrice(fragrance, selectedSize);
   const currentPrice = getProductPriceWithConcentration(basePrice, selectedSize, selectedOil);
@@ -56,6 +71,12 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
             oilPercent={fragrance.oilPercent}
             loading="lazy"
           />
+
+          {/* Hover Inspect Notes Hint Pill */}
+          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#120306]/90 border border-[#D4AF37]/45 text-[10px] font-semibold uppercase tracking-wider text-[#F6E3B4] backdrop-blur-md opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">
+            <Eye className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
+            <span>Inspect Notes</span>
+          </span>
         </button>
 
         {/* Top-Left Oil Badge */}
@@ -175,7 +196,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
               type="button"
               onClick={() => onQuickView(fragrance, selectedSize)}
               aria-label={`Quick view details for ${fragrance.name}`}
-              className="min-h-[44px] px-3.5 py-2.5 rounded-xl btn-gold-outline text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="min-h-[44px] px-3.5 py-2.5 rounded-xl btn-gold-outline tactile-press text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
               <Eye className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
               <span>Quick View</span>
@@ -183,11 +204,24 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
 
             <button
               type="button"
-              onClick={() => addStandardItem(fragrance, selectedSize, 1, selectedOil)}
-              className="min-h-[44px] flex-1 px-4 py-2.5 rounded-xl btn-gold-primary gold-shimmer text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              onClick={handleAdd}
+              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press transition-all ${
+                justAdded
+                  ? 'bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-bold shadow-md shadow-emerald-500/20'
+                  : 'btn-gold-primary gold-shimmer'
+              }`}
             >
-              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-              <span>Add to Cart</span>
+              {justAdded ? (
+                <>
+                  <Check className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+                  <span>Added</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                  <span>Add to Cart</span>
+                </>
+              )}
             </button>
           </div>
         </div>

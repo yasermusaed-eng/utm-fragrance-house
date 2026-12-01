@@ -1,24 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { motion } from 'framer-motion';
 import { Sparkles, Menu, X, ShoppingBag } from 'lucide-react';
 import { DROP_CONFIG } from '../config/fragranceConfig';
 import { useCart } from '../context/CartContext';
+import { STORE_SECTIONS, scrollToStoreSection } from '../hooks/useActiveSection';
 
 interface NavbarProps {
   onOpenOrder: () => void;
   onCrestClick: () => void;
+  activeSection?: string;
 }
 
-const NAV_LINKS = [
-  { href: '#scents', label: 'Collection' },
-  { href: '#custom-blend', label: 'Budget Blend' },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#craft', label: 'Our Craft' },
-  { href: '#pickup', label: 'Pickup' },
-  { href: '#faq', label: 'FAQ' },
-];
+const NAV_LINKS = STORE_SECTIONS.filter((s) => s.showInNavbar);
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onOpenOrder,
+  onCrestClick,
+  activeSection = 'hero',
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { totalItems, openDrawer } = useCart();
@@ -79,15 +79,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
           aria-label="Main Navigation"
           className="hidden lg:flex items-center gap-1 bg-[#18040a]/75 border border-[#D4AF37]/20 rounded-full px-2 py-1"
         >
-          {NAV_LINKS.map(link => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium text-[#E5D7CA] hover:text-[#F6E3B4] hover:bg-[#2a0711] transition-colors whitespace-nowrap"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToStoreSection(link.id);
+                }}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-250 whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#2a0711] text-[#F6E3B4] border border-[#D4AF37]/45 shadow-sm shadow-[#D4AF37]/15'
+                    : 'text-[#E5D7CA] border border-transparent hover:text-[#F6E3B4] hover:bg-[#2a0711]/70'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Desktop Primary CTA, Cart Trigger & Mobile Drawer Trigger */}
@@ -97,20 +109,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
             onClick={openDrawer}
             data-testid="navbar-cart-button"
             aria-label={`Open shopping cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}
-            className="relative min-w-[44px] min-h-[44px] px-2.5 xl:px-3 rounded-xl bg-[#22070e] border border-[#D4AF37]/35 text-[#F6E3B4] hover:text-white hover:border-[#F6E3B4] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="tactile-press relative min-w-[44px] min-h-[44px] px-2.5 xl:px-3 rounded-xl bg-[#22070e] border border-[#D4AF37]/35 text-[#F6E3B4] hover:text-white hover:border-[#F6E3B4] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <ShoppingBag className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
             <span className="hidden xl:inline text-xs font-semibold">Cart</span>
-            <span
+            <motion.span
+              key={totalItems}
+              initial={{ scale: totalItems > 0 ? 1.28 : 1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               data-testid="cart-badge-count"
               className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center lining-nums ${
                 totalItems > 0
-                  ? 'bg-[#D4AF37] text-[#140306]'
+                  ? 'bg-[#D4AF37] text-[#140306] shadow-[0_0_10px_rgba(212,175,55,0.45)]'
                   : 'bg-[#350b13] text-[#F6E3B4]'
               }`}
             >
               {totalItems}
-            </span>
+            </motion.span>
           </button>
 
           <button
@@ -161,16 +177,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOrder, onCrestClick }) => 
                   </div>
 
                   <nav aria-label="Mobile Navigation" className="space-y-1.5">
-                    {NAV_LINKS.map(link => (
-                      <a
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center min-h-[48px] px-4 rounded-xl text-sm font-medium text-[#E2D4C6] hover:text-[#F6E3B4] hover:bg-[#2a070f] transition-colors"
-                      >
-                        {link.label}
-                      </a>
-                    ))}
+                    {NAV_LINKS.map((link) => {
+                      const isActive = activeSection === link.id;
+                      return (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setMobileMenuOpen(false);
+                            setTimeout(() => scrollToStoreSection(link.id), 120);
+                          }}
+                          className={`flex items-center justify-between min-h-[48px] px-4 rounded-xl text-sm font-medium transition-colors ${
+                            isActive
+                              ? 'bg-[#2a070f] text-[#F6E3B4] border border-[#D4AF37]/35'
+                              : 'text-[#E2D4C6] hover:text-[#F6E3B4] hover:bg-[#2a070f]'
+                          }`}
+                        >
+                          <span>{link.label}</span>
+                          <span className="text-[10px] font-mono text-[#D4AF37]">{link.index}</span>
+                        </a>
+                      );
+                    })}
                   </nav>
                 </div>
 

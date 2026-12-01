@@ -16,6 +16,8 @@ import { Footer } from './components/Footer';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { CartDrawer } from './components/CartDrawer';
 import { CartToast } from './components/CartToast';
+import { SectionGauge } from './components/SectionGauge';
+import { useActiveSection } from './hooks/useActiveSection';
 import type { BottleSize } from './data/fragrances';
 
 const CheckoutModal = lazy(() =>
@@ -29,8 +31,8 @@ const FounderDashboardModal = lazy(() =>
 );
 
 const LazyCheckoutHost: React.FC = () => {
-  const { isCheckoutOpen } = useCart();
-  if (!isCheckoutOpen) return null;
+  const { hasOpenedCheckout } = useCart();
+  if (!hasOpenedCheckout) return null;
   return (
     <Suspense fallback={null}>
       <CheckoutModal />
@@ -40,6 +42,7 @@ const LazyCheckoutHost: React.FC = () => {
 
 const StorefrontShell: React.FC = () => {
   const { openCheckoutAt } = useCart();
+  const { activeId, hasScrolled } = useActiveSection();
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
 
@@ -77,12 +80,16 @@ const StorefrontShell: React.FC = () => {
         <Navbar
           onOpenOrder={() => handleOpenOrder()}
           onCrestClick={handleCrestClick}
+          activeSection={activeId}
         />
       </div>
 
+      {/* Right-Edge Desktop Section Gauge (hidden below xl) */}
+      <SectionGauge activeId={activeId} />
+
       {/* Exact Page Section Order */}
       <main className="relative z-10">
-        <Hero onOpenOrder={() => handleOpenOrder()} />
+        <Hero onOpenOrder={() => handleOpenOrder()} hasScrolled={hasScrolled} />
         <ValueCards />
         <FragranceList />
         <CustomBlendSection />
