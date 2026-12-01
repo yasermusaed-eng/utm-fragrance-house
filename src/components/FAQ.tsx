@@ -83,7 +83,7 @@ export const FAQ: React.FC = () => {
           <Accordion.Item
             key={faq.id}
             value={faq.id}
-            className="glass-panel rounded-2xl overflow-hidden border border-[#D4AF37]/25 data-[state=open]:border-[#D4AF37]/50 transition-colors"
+            className="glass-panel glass-panel-hover rounded-2xl overflow-hidden border border-[#D4AF37]/25 data-[state=open]:border-[#D4AF37]/50"
           >
             <Accordion.Header className="m-0">
               <Accordion.Trigger className="group w-full min-h-[54px] px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors">

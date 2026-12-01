@@ -16,8 +16,8 @@ import { Footer } from './components/Footer';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { CartDrawer } from './components/CartDrawer';
 import { CartToast } from './components/CartToast';
-import { SectionGauge } from './components/SectionGauge';
 import { useActiveSection } from './hooks/useActiveSection';
+import { useInteractiveSurfaces } from './hooks/useInteractiveSurfaces';
 import type { BottleSize } from './data/fragrances';
 
 const CheckoutModal = lazy(() =>
@@ -42,7 +42,8 @@ const LazyCheckoutHost: React.FC = () => {
 
 const StorefrontShell: React.FC = () => {
   const { openCheckoutAt } = useCart();
-  const { activeId, hasScrolled } = useActiveSection();
+  const { activeId, hasScrolled, scrollProgress } = useActiveSection();
+  useInteractiveSurfaces();
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
 
@@ -75,17 +76,16 @@ const StorefrontShell: React.FC = () => {
       {/* Ambient soft radial gradients for depth */}
       <div className="ambient-bg-glow" aria-hidden="true" />
 
-      {/* Sticky Blurred Header */}
+      {/* Sticky Frosted Header + Integrated Chapter Wayfinder */}
       <div className="relative z-30">
         <Navbar
           onOpenOrder={() => handleOpenOrder()}
           onCrestClick={handleCrestClick}
           activeSection={activeId}
+          hasScrolled={hasScrolled}
+          scrollProgress={scrollProgress}
         />
       </div>
-
-      {/* Right-Edge Desktop Section Gauge (hidden below xl) */}
-      <SectionGauge activeId={activeId} />
 
       {/* Exact Page Section Order */}
       <main className="relative z-10">

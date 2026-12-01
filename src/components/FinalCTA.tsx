@@ -22,7 +22,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4A0E18] via-[#26060f] to-[#120206] border border-[#D4AF37]/45 p-8 sm:p-12 text-center shadow-2xl"
+        className="glass-panel glass-panel-hover relative overflow-hidden rounded-3xl border border-[#D4AF37]/45 p-8 sm:p-12 text-center shadow-2xl"
       >
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[220px] bg-[#D4AF37]/15 blur-3xl pointer-events-none"

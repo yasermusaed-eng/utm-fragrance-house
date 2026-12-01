@@ -38,21 +38,35 @@ export function scrollToStoreSection(id: string): void {
 export function useActiveSection() {
   const [activeId, setActiveId] = useState<string>('hero');
   const [hasScrolled, setHasScrolled] = useState<boolean>(false);
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
 
   useEffect(() => {
     const elements = STORE_SECTIONS.map((s) => document.getElementById(s.id)).filter(
       (el): el is HTMLElement => el !== null
     );
 
-    const handleScroll = () => {
+    let rafPending = false;
+    const updateScrollState = () => {
+      rafPending = false;
       const y = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
       setHasScrolled(y > 36);
+      setScrollProgress(progress);
       if (y < 140) {
         setActiveId('hero');
       }
     };
 
+    const handleScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateScrollState);
+      }
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -68,8 +82,8 @@ export function useActiveSection() {
         }
       },
       {
-        rootMargin: '-28% 0px -48% 0px',
-        threshold: [0.1, 0.25, 0.5],
+        rootMargin: '-24% 0px -50% 0px',
+        threshold: [0.08, 0.25, 0.5],
       }
     );
 
@@ -77,9 +91,10 @@ export function useActiveSection() {
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
       observer.disconnect();
     };
   }, []);
 
-  return { activeId, hasScrolled };
+  return { activeId, hasScrolled, scrollProgress };
 }

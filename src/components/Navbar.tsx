@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { motion } from 'framer-motion';
-import { Sparkles, Menu, X, ShoppingBag } from 'lucide-react';
+import { Sparkles, Menu, X, ShoppingBag, ArrowUp } from 'lucide-react';
 import { DROP_CONFIG } from '../config/fragranceConfig';
 import { useCart } from '../context/CartContext';
 import { STORE_SECTIONS, scrollToStoreSection } from '../hooks/useActiveSection';
@@ -10,6 +10,8 @@ interface NavbarProps {
   onOpenOrder: () => void;
   onCrestClick: () => void;
   activeSection?: string;
+  hasScrolled?: boolean;
+  scrollProgress?: number;
 }
 
 const NAV_LINKS = STORE_SECTIONS.filter((s) => s.showInNavbar);
@@ -18,6 +20,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenOrder,
   onCrestClick,
   activeSection = 'hero',
+  hasScrolled = false,
+  scrollProgress = 0,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,11 +35,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const currentChapter = STORE_SECTIONS.find((s) => s.id === activeSection) ?? STORE_SECTIONS[0];
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'glass-floating border-b border-[#D4AF37]/30 py-2.5 shadow-2xl shadow-black/80'
+          ? 'glass-floating border-b border-[#D4AF37]/25 py-2.5 shadow-2xl shadow-black/80'
           : 'bg-gradient-to-b from-[#0e0205]/95 to-transparent py-3.5'
       }`}
     >
@@ -64,20 +70,29 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </button>
 
-          <a href="#" className="group inline-flex flex-col justify-center min-h-[44px] py-1">
-            <span className="font-cinzel tracking-[0.08em] sm:tracking-[0.12em] text-xs sm:text-sm font-bold text-[#F6E3B4] block leading-none group-hover:text-white transition-colors whitespace-nowrap">
+          <a
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToStoreSection('hero');
+            }}
+            className="group inline-flex flex-col justify-center min-h-[44px] py-1"
+          >
+            <span className="font-cinzel tracking-[0.06em] sm:tracking-[0.08em] text-xs sm:text-sm font-bold text-[#F6E3B4] block leading-none group-hover:text-white transition-colors whitespace-nowrap">
               NUZA FRAGRANCE
             </span>
-            <span className="text-[9px] sm:text-[10px] tracking-[0.16em] text-[#D4AF37] font-semibold uppercase block mt-1 whitespace-nowrap">
-              HOUSE · JOHOR BAHRU
+            <span className="text-[9px] sm:text-[10px] tracking-[0.12em] text-[#D4AF37] font-semibold uppercase block mt-1 whitespace-nowrap">
+              {hasScrolled && currentChapter.id !== 'hero'
+                ? `${currentChapter.index} · ${currentChapter.label}`
+                : 'HOUSE · JOHOR BAHRU'}
             </span>
           </a>
         </div>
 
-        {/* Desktop Nav Items */}
+        {/* Desktop Nav Items with Spring-Gliding Active Pill */}
         <nav
           aria-label="Main Navigation"
-          className="hidden lg:flex items-center gap-1 bg-[#18040a]/75 border border-[#D4AF37]/20 rounded-full px-2 py-1"
+          className="hidden lg:flex items-center gap-0.5 bg-[#160409]/85 border border-[#D4AF37]/25 rounded-full p-1 backdrop-blur-md"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -90,16 +105,35 @@ export const Navbar: React.FC<NavbarProps> = ({
                   scrollToStoreSection(link.id);
                 }}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-250 whitespace-nowrap ${
+                className={`relative inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#2a0711] text-[#F6E3B4] border border-[#D4AF37]/45 shadow-sm shadow-[#D4AF37]/15'
-                    : 'text-[#E5D7CA] border border-transparent hover:text-[#F6E3B4] hover:bg-[#2a0711]/70'
+                    ? 'text-[#140306] font-bold'
+                    : 'text-[#E5D7CA] hover:text-[#F6E3B4]'
                 }`}
               >
-                {link.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#F6E3B4] via-[#D4AF37] to-[#D4AF37] shadow-[0_2px_12px_rgba(212,175,55,0.4)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
               </a>
             );
           })}
+          {hasScrolled && (
+            <button
+              type="button"
+              onClick={() => scrollToStoreSection('hero')}
+              aria-label="Back to top"
+              title="Back to top"
+              className="ml-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full text-[#D4AF37] hover:text-[#FFF1D0] hover:bg-[#2a0711] transition-colors cursor-pointer"
+            >
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
         </nav>
 
         {/* Desktop Primary CTA, Cart Trigger & Mobile Drawer Trigger */}
@@ -220,6 +254,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           </Dialog.Root>
         </div>
 
+      </div>
+
+      {/* Zero-Overlap Champagne-Gold Scroll Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D4AF37]/10 overflow-hidden pointer-events-none"
+      >
+        <div
+          className="h-full w-full bg-gradient-to-r from-[#A4771F] via-[#F6E3B4] to-[#D4AF37] origin-left transition-transform duration-100 ease-out"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
       </div>
     </header>
   );

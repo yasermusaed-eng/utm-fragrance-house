@@ -28,9 +28,12 @@ const SPEC_ITEMS = [
 export const ValueCards: React.FC = () => {
   return (
     <section aria-label="Brand Highlights" className="py-8 sm:py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="glass-panel rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D4AF37]/20">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {SPEC_ITEMS.map((item) => (
-          <div key={item.id} className="p-5 sm:p-6 text-left flex flex-col justify-between gap-2">
+          <div
+            key={item.id}
+            className="glass-panel glass-panel-hover rounded-2xl p-5 sm:p-6 text-left flex flex-col justify-between gap-2"
+          >
             <h2 className="text-lg sm:text-xl font-bold text-[#F6E3B4] font-cinzel lining-nums leading-snug">
               {item.title}
             </h2>

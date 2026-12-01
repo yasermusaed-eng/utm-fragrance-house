@@ -46,7 +46,7 @@ export const DropCountdown: React.FC = () => {
 
   return (
     <div className="w-full">
-      <div className="relative overflow-hidden rounded-2xl glass-panel border border-[#D4AF37]/35 p-5 sm:p-6 shadow-2xl text-left">
+      <div className="relative overflow-hidden rounded-2xl glass-panel glass-panel-hover border border-[#D4AF37]/35 p-5 sm:p-6 shadow-2xl text-left">
         <div className="flex flex-col gap-5 relative z-10">
           
           {/* Top: Scarcity Progress Bar (X / 70 bottles claimed) */}
@@ -109,7 +109,7 @@ export const DropCountdown: React.FC = () => {
                   ].map((unit, idx) => (
                     <React.Fragment key={unit.label}>
                       {idx > 0 && <span className="text-[#D4AF37] font-bold">:</span>}
-                      <div className="flex flex-col items-center bg-[#120306] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 min-w-[48px]">
+                      <div className="interactive-box flex flex-col items-center border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 min-w-[48px]">
                         <span className="font-cinzel text-base sm:text-lg font-bold text-[#F6E3B4] lining-nums leading-none">
                           {String(unit.val).padStart(2, '0')}
                         </span>

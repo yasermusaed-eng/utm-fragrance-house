@@ -52,7 +52,7 @@ export const CompoundingCraft: React.FC = () => {
             {CRAFT_STEPS.map(item => (
               <div
                 key={item.step}
-                className="p-4 rounded-2xl bg-[#160409] border border-[#D4AF37]/25 flex items-start gap-4 hover:border-[#D4AF37]/50 transition-colors"
+                className="glass-panel glass-panel-hover p-4 rounded-2xl border border-[#D4AF37]/25 flex items-start gap-4"
               >
                 <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F6E3B4] to-[#D4AF37] text-[#140306] font-cinzel text-sm font-extrabold flex items-center justify-center flex-shrink-0 lining-nums shadow-md">
                   {item.step}
@@ -72,7 +72,7 @@ export const CompoundingCraft: React.FC = () => {
 
         {/* Right: Interactive Volumetric Laboratory Card */}
         <div className="relative">
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-[#D4AF37]/35 shadow-2xl relative overflow-hidden">
+          <div className="glass-panel glass-panel-hover p-6 sm:p-8 rounded-3xl border border-[#D4AF37]/35 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-48 h-48 bg-[#D4AF37]/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
 
             {/* Formulation Header */}
@@ -131,7 +131,7 @@ export const CompoundingCraft: React.FC = () => {
             </div>
 
             {/* Visual Ratio Bar */}
-            <div className="mb-6 bg-[#140306] p-4 rounded-2xl border border-white/10">
+            <div className="interactive-box mb-6 p-4 rounded-2xl border border-white/10">
               <div className="flex justify-between text-xs font-semibold mb-2 gap-2 flex-wrap">
                 <span className="text-[#F6E3B4] lining-nums">{OIL_CONCENTRATION}% Pure Oil ({oilMl} ml)</span>
                 <span className="text-[#C9B7A7] lining-nums">{100 - OIL_CONCENTRATION}% Carrier ({alcoholMl} ml)</span>
@@ -154,13 +154,13 @@ export const CompoundingCraft: React.FC = () => {
 
             {/* Technical Metric Cards */}
             <div className="grid grid-cols-2 gap-3 mb-6">
-              <div className="p-3.5 bg-[#140306] rounded-xl border border-white/10">
+              <div className="interactive-box p-3.5 rounded-xl border border-white/10">
                 <span className="text-[10px] text-[#B8A79A] uppercase block font-semibold">Longevity Test</span>
                 <span className="font-cinzel text-base font-bold text-white block mt-0.5 lining-nums">8–12+ Hours</span>
                 <span className="text-[11px] text-emerald-300">Tested in 32°C lecture halls</span>
               </div>
 
-              <div className="p-3.5 bg-[#140306] rounded-xl border border-white/10">
+              <div className="interactive-box p-3.5 rounded-xl border border-white/10">
                 <span className="text-[10px] text-[#B8A79A] uppercase block font-semibold">Spray Longevity</span>
                 <span className="font-cinzel text-base font-bold text-white block mt-0.5 lining-nums">
                   {activeSizeOption.sprayEstimate.split(' ')[0]} Sprays
@@ -170,7 +170,7 @@ export const CompoundingCraft: React.FC = () => {
             </div>
 
             {/* Bottom Formulator Note */}
-            <div className="p-3.5 bg-[#18040b] rounded-xl border border-[#D4AF37]/25 flex items-center gap-3">
+            <div className="interactive-box p-3.5 rounded-xl border border-[#D4AF37]/25 flex items-center gap-3">
               <Award className="w-4 h-4 text-[#D4AF37] flex-shrink-0" aria-hidden="true" />
               <p className="text-xs text-[#D8C7B8] leading-snug">
                 <strong className="text-[#F6E3B4]">Compounder Standard:</strong>{' '}

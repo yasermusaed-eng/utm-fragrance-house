@@ -139,7 +139,7 @@ export const CustomBlendSection: React.FC = () => {
       aria-labelledby="custom-blend-heading"
       className="scroll-mt-20 py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
     >
-      <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#320814] via-[#19040b] to-[#100205] p-6 sm:p-10 shadow-2xl">
+      <div className="glass-panel glass-panel-hover relative overflow-hidden rounded-3xl border border-[#D4AF37]/35 p-6 sm:p-10 shadow-2xl">
         <div
           className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl pointer-events-none"
           aria-hidden="true"
@@ -162,20 +162,9 @@ export const CustomBlendSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 3-Step Visual Stepper (Connected Rail + Active Beacon) */}
+        {/* 3-Step Visual Stepper (Clean Segmented Cards — Zero Crossing Lines) */}
         <nav aria-label="Custom blend progress" className="relative z-10 max-w-3xl mx-auto mb-8">
-          {/* Continuous subtle gold rail behind desktop step nodes */}
-          <div
-            aria-hidden="true"
-            className="hidden sm:block absolute left-[16.66%] right-[16.66%] top-[24px] h-px bg-[#D4AF37]/25 pointer-events-none"
-          >
-            <div
-              className="h-full bg-gradient-to-r from-[#D4AF37] to-[#FFF1D0] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-              style={{ width: step === 1 ? '0%' : step === 2 ? '50%' : '100%' }}
-            />
-          </div>
-
-          <ol className="grid grid-cols-3 gap-2 sm:gap-4 relative">
+          <ol className="grid grid-cols-3 gap-2.5 sm:gap-4 relative">
             {steps.map((s) => {
               const isCurrent = step === s.num;
               const isCompleted = step > s.num;
@@ -193,14 +182,22 @@ export const CustomBlendSection: React.FC = () => {
                       }
                     }}
                     aria-current={isCurrent ? 'step' : undefined}
-                    className={`tactile-press w-full min-h-[48px] px-2 sm:px-4 py-2.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 transition-all duration-300 ${
+                    className={`interactive-box tactile-press relative overflow-hidden w-full min-h-[48px] px-2 sm:px-4 py-2.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 transition-all duration-300 ${
                       isCurrent
-                        ? 'bg-[#2a070f] border-[#D4AF37] shadow-[0_0_24px_rgba(212,175,55,0.22)] cursor-default'
+                        ? '!bg-gradient-to-br !from-[#380b18] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_24px_rgba(212,175,55,0.22)] cursor-default'
                         : isCompleted
-                        ? 'bg-[#1a050b] border-[#D4AF37]/45 hover:border-[#F6E3B4] cursor-pointer'
-                        : 'bg-[#140307]/70 border-[#D4AF37]/20 text-[#B8A79A] opacity-75 cursor-not-allowed'
+                        ? 'border-[#D4AF37]/45 hover:border-[#F6E3B4] cursor-pointer'
+                        : 'border-[#D4AF37]/20 text-[#B8A79A] opacity-75 cursor-not-allowed'
                     }`}
                   >
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="custom-blend-active-step"
+                        transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F6E3B4] to-transparent"
+                      />
+                    )}
                     <span
                       className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 lining-nums transition-all duration-300 ${
                         isCompleted
@@ -231,7 +228,7 @@ export const CustomBlendSection: React.FC = () => {
         </nav>
 
         {/* Step Panels */}
-        <div className="relative z-10 max-w-4xl mx-auto rounded-2xl bg-[#130306]/90 border border-[#D4AF37]/25 p-5 sm:p-7">
+        <div className="interactive-box relative z-10 max-w-4xl mx-auto rounded-2xl border border-[#D4AF37]/25 p-5 sm:p-7">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <motion.div
@@ -273,10 +270,10 @@ export const CustomBlendSection: React.FC = () => {
                           setJustAddedSummary(null);
                         }}
                         data-testid={`custom-perfume-${product.slug}`}
-                        className={`min-h-[68px] p-3.5 rounded-xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
+                        className={`interactive-box tactile-press min-h-[68px] p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-[#2c0812] border-[#D4AF37] shadow-md shadow-[#D4AF37]/15'
-                            : 'bg-[#1a050b] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                            ? '!bg-gradient-to-br !from-[#3c0c1a] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.18)]'
+                            : 'border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -358,10 +355,10 @@ export const CustomBlendSection: React.FC = () => {
                           aria-pressed={isActive}
                           onClick={() => handleSelectPreset(preset)}
                           data-testid={`budget-chip-${preset}`}
-                          className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer lining-nums ${
+                          className={`interactive-box tactile-press min-h-[44px] px-4 py-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer lining-nums ${
                             isActive
-                              ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/25'
-                              : 'bg-[#1c050b] text-[#E2D4C6] border-[#D4AF37]/30 hover:border-[#F6E3B4] hover:text-white'
+                              ? '!bg-gradient-to-br !from-[#F6E3B4] !to-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/25'
+                              : 'text-[#E2D4C6] border-[#D4AF37]/30 hover:border-[#F6E3B4] hover:text-white'
                           }`}
                         >
                           {formatRM(preset)}
@@ -466,7 +463,7 @@ export const CustomBlendSection: React.FC = () => {
                 </div>
 
                 {/* Custom Line Review Box */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#1b050b] border border-[#D4AF37]/40 space-y-2.5">
+                <div className="interactive-box p-4 sm:p-5 rounded-2xl border border-[#D4AF37]/40 space-y-2.5">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] block">
                     Review Custom Order Line
                   </span>

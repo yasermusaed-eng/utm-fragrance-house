@@ -78,7 +78,7 @@ export const PickupStations: React.FC = () => {
       </div>
 
       {/* Assurance banner */}
-      <div className="glass-panel rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#D4AF37]/30">
+      <div className="glass-panel glass-panel-hover rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#D4AF37]/30">
         <div className="flex items-start sm:items-center gap-4 text-left">
           <div className="w-12 h-12 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37] flex-shrink-0">
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />

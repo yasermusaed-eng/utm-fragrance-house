@@ -172,7 +172,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder, hasScrolled = false }) 
 
           {/* Right / Bottom: NUZA Brand Showcase Banner + Batch Allocation Ledger */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="group relative rounded-2xl overflow-hidden border border-[#D4AF37]/35 shadow-2xl bg-[#120306] aspect-[16/9]">
+            <div className="group interactive-box rounded-2xl overflow-hidden border border-[#D4AF37]/35 shadow-2xl aspect-[16/9]">
               <img
                 src="/images/nuza-banner.webp"
                 alt="NUZA Fragrance House signature bottle and velvet pouch"

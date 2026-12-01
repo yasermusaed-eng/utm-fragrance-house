@@ -398,23 +398,12 @@ export const CheckoutModal: React.FC = () => {
               </Dialog.Close>
             </div>
 
-            {/* 3-Tab Stepper (Connected Rail + Luminous Active Beacon) */}
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="hidden sm:block absolute left-[16.66%] right-[16.66%] top-1/2 -translate-y-1/2 h-px bg-[#D4AF37]/20 pointer-events-none"
-              >
-                <div
-                  className="h-full bg-gradient-to-r from-[#D4AF37] to-[#FFF1D0] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{ width: currentPhase === 1 ? '0%' : currentPhase === 2 ? '50%' : '100%' }}
-                />
-              </div>
-
-              <ol
-                aria-label="Checkout progress"
-                data-testid="checkout-progress"
-                className="relative grid grid-cols-3 gap-2 text-xs"
-              >
+            {/* 3-Tab Stepper (Clean Segmented Pills — Zero Crossing Lines) */}
+            <ol
+              aria-label="Checkout progress"
+              data-testid="checkout-progress"
+              className="grid grid-cols-3 gap-2.5 text-xs"
+            >
               {[
                 { step: 1 as const, shortLabel: 'Scents', label: '1. Scents & Samples' },
                 { step: 2 as const, shortLabel: 'Pickup', label: '2. Pickup Details' },
@@ -437,14 +426,22 @@ export const CheckoutModal: React.FC = () => {
                           }
                         }}
                         aria-current={isActive ? 'step' : undefined}
-                        className={`tactile-press w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all duration-250 cursor-pointer ${
+                        className={`interactive-box tactile-press relative overflow-hidden w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all duration-250 cursor-pointer ${
                           isActive
-                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
+                            ? '!bg-gradient-to-br !from-[#380b18] !to-[#1a040a] border-[#D4AF37] text-[#F6E3B4] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                             : isDone
-                            ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
-                            : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A] hover:border-[#D4AF37]/50'
+                            ? 'border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
+                            : 'border-[#D4AF37]/20 text-[#B8A79A] hover:border-[#D4AF37]/50'
                         }`}
                       >
+                        {isActive && (
+                          <motion.span
+                            layoutId="checkout-tab-accent"
+                            transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                            aria-hidden="true"
+                            className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F6E3B4] to-transparent"
+                          />
+                        )}
                         <span
                           className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums transition-all ${
                             isDone
@@ -462,14 +459,22 @@ export const CheckoutModal: React.FC = () => {
                     ) : (
                       <div
                         aria-current={isActive ? 'step' : undefined}
-                        className={`w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all duration-250 ${
+                        className={`interactive-box relative overflow-hidden w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-xl border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all duration-250 ${
                           isActive
-                            ? 'bg-[#2c0812] border-[#D4AF37] text-[#F6E3B4] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
+                            ? '!bg-gradient-to-br !from-[#380b18] !to-[#1a040a] border-[#D4AF37] text-[#F6E3B4] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
                             : isDone
-                            ? 'bg-[#19050b] border-emerald-500/40 text-emerald-300'
-                            : 'bg-[#130307] border-[#D4AF37]/20 text-[#B8A79A]'
+                            ? 'border-emerald-500/40 text-emerald-300'
+                            : 'border-[#D4AF37]/20 text-[#B8A79A]'
                         }`}
                       >
+                        {isActive && (
+                          <motion.span
+                            layoutId="checkout-tab-accent"
+                            transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                            aria-hidden="true"
+                            className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F6E3B4] to-transparent"
+                          />
+                        )}
                         <span
                           className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 lining-nums transition-all ${
                             isDone
@@ -488,8 +493,7 @@ export const CheckoutModal: React.FC = () => {
                   </li>
                 );
               })}
-              </ol>
-            </div>
+            </ol>
           </div>
 
           {/* Modal Body with Smooth Directional Window Transition */}
@@ -524,22 +528,27 @@ export const CheckoutModal: React.FC = () => {
                   </div>
                 )}
 
-                {/* Quick-Add Perfume Grid */}
+                {/* Quick-Add / Toggle Perfume Grid */}
                 <div className="space-y-3">
                   <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
-                      Tap Any Perfume to Add to Your Order
+                      Tap Any Perfume to Select or Remove
                     </h3>
                     <p className="text-[11px] text-[#C5B3A3] mt-0.5">
-                      Tap any perfume to add it, then customize 30ml / 50ml and 30% / 50% oil below.
+                      Tap once to add — tap an active card again to remove, or customize size &amp; oil below.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                     {PRODUCTS.filter((p) => p.inStock !== false).map((product) => {
-                      const inCartCount = items
-                        .filter((i) => i.type === 'standard' && i.productId === product.id)
-                        .reduce((s, i) => s + i.quantity, 0);
+                      const matchingStandardLines = items.filter(
+                        (i) => i.type === 'standard' && i.productId === product.id
+                      );
+                      const inCartCount = matchingStandardLines.reduce(
+                        (s, i) => s + i.quantity,
+                        0
+                      );
+                      const isSelected = inCartCount > 0;
                       const price30 = getProductPrice(product, '30ml');
                       const price50 = getProductPrice(product, '50ml');
 
@@ -547,23 +556,39 @@ export const CheckoutModal: React.FC = () => {
                         <button
                           key={product.id}
                           type="button"
+                          aria-pressed={isSelected}
+                          aria-label={
+                            isSelected
+                              ? `Remove ${product.name} from order`
+                              : `Add ${product.name} to order`
+                          }
                           onClick={() => {
                             setErrors((prev) => ({ ...prev, capacity: undefined }));
-                            addStandardItem(product, checkoutPreferredSize, 1, OIL_CONCENTRATION);
+                            if (isSelected) {
+                              matchingStandardLines.forEach((line) => removeItem(line.id));
+                            } else {
+                              addStandardItem(
+                                product,
+                                checkoutPreferredSize,
+                                1,
+                                OIL_CONCENTRATION
+                              );
+                            }
                           }}
-                          className={`min-h-[68px] p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                            inCartCount > 0
-                              ? 'bg-[#2a070f] border-[#D4AF37] shadow-md shadow-[#D4AF37]/15'
-                              : 'bg-[#18040a] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                          className={`interactive-box tactile-press group min-h-[76px] p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                            isSelected
+                              ? '!bg-gradient-to-br !from-[#3c0c1a] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.2)]'
+                              : 'border-[#D4AF37]/25 hover:border-[#D4AF37]/65'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-[10px] uppercase tracking-wider text-[#B8A79A] truncate">
                               {product.family}
                             </span>
-                            {inCartCount > 0 && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-[#D4AF37] text-[#140306] text-[10px] font-bold lining-nums">
-                                {inCartCount}
+                            {isSelected && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#D4AF37] text-[#140306] text-[10px] font-bold lining-nums">
+                                <span>{inCartCount}</span>
+                                <X className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
                               </span>
                             )}
                           </div>
@@ -571,7 +596,9 @@ export const CheckoutModal: React.FC = () => {
                             {product.name}
                           </strong>
                           <span className="text-[10.5px] font-semibold text-[#D4AF37] mt-1 lining-nums">
-                            30ml {formatRM(price30)} · 50ml {formatRM(price50)}
+                            {isSelected
+                              ? 'Selected · Tap to remove'
+                              : `30ml ${formatRM(price30)} · 50ml ${formatRM(price50)}`}
                           </span>
                         </button>
                       );
@@ -593,7 +620,7 @@ export const CheckoutModal: React.FC = () => {
                             <div
                               key={item.id}
                               data-item-type="custom"
-                              className="p-4 rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 flex flex-col justify-between gap-3"
+                              className="interactive-box p-4 rounded-2xl border border-[#D4AF37]/35 flex flex-col justify-between gap-3"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div>
@@ -653,7 +680,7 @@ export const CheckoutModal: React.FC = () => {
                           <div
                             key={item.id}
                             data-item-type="standard"
-                            className="p-4 rounded-2xl bg-[#18040a] border border-[#D4AF37]/35 space-y-3"
+                            className="interactive-box p-4 rounded-2xl border border-[#D4AF37]/35 space-y-3"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
@@ -1038,10 +1065,10 @@ export const CheckoutModal: React.FC = () => {
                         return (
                           <label
                             key={hub.id}
-                            className={`min-h-[44px] p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-2.5 ${
+                            className={`interactive-box tactile-press min-h-[44px] p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-2.5 ${
                               isChecked
-                                ? 'bg-[#2a070f] border-[#D4AF37] shadow-md'
-                                : 'bg-[#18040a] border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+                                ? '!bg-gradient-to-br !from-[#3c0c1a] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_18px_rgba(212,175,55,0.2)]'
+                                : 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
                             }`}
                           >
                             <input
@@ -1204,7 +1231,7 @@ export const CheckoutModal: React.FC = () => {
                 {/* Right Column: Sticky Order Summary on Desktop */}
                 <aside
                   aria-label="Checkout order summary"
-                  className="lg:col-span-5 lg:sticky lg:top-0 rounded-2xl bg-[#160409] border border-[#D4AF37]/35 p-5 space-y-4"
+                  className="lg:col-span-5 lg:sticky lg:top-0 interactive-box rounded-2xl border border-[#D4AF37]/35 p-5 space-y-4"
                 >
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20">
                     <h3 className="font-cinzel text-base font-bold text-white">

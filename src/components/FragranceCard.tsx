@@ -112,7 +112,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
 
         <div className="space-y-3.5">
           {/* Live 30ml / 50ml Size Toggle + Dynamic RM Price */}
-          <div className="p-3 rounded-xl bg-[#140307] border border-[#D4AF37]/25 space-y-2.5">
+          <div className="interactive-box p-3 rounded-xl border border-[#D4AF37]/25 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] font-medium">
                 Size &amp; Concentration

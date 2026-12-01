@@ -109,7 +109,7 @@ export const TestimonialsSection: React.FC = () => {
       >
         {TESTIMONIAL_PLACEHOLDERS.map(item => (
           <SwiperSlide key={item.id} className="h-auto flex">
-            <article className="glass-panel rounded-2xl p-6 w-full h-full min-h-[250px] flex flex-col justify-between text-left border border-[#D4AF37]/25">
+            <article className="glass-panel glass-panel-hover rounded-2xl p-6 w-full h-full min-h-[250px] flex flex-col justify-between text-left border border-[#D4AF37]/25">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-1 text-[#D4AF37]" role="img" aria-label="5 out of 5 rating">

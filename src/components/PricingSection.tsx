@@ -53,10 +53,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className={`relative rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 ${
+                className={`relative rounded-2xl p-6 sm:p-8 flex flex-col justify-between glass-panel glass-panel-hover ${
                   isHero
-                    ? 'bg-gradient-to-b from-[#340a17] via-[#1b040c] to-[#120306] border-2 border-[#D4AF37] shadow-2xl shadow-[#D4AF37]/20 md:-translate-y-1.5'
-                    : 'glass-panel glass-panel-hover border border-[#D4AF37]/30'
+                    ? 'border-2 border-[#D4AF37] shadow-2xl shadow-[#D4AF37]/20 md:-translate-y-1.5'
+                    : 'border border-[#D4AF37]/30'
                 }`}
               >
                 {tier.badge && (
@@ -84,7 +84,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                   </p>
 
                   {/* Dynamic Per-Tier Scent Breakdown from Catalog */}
-                  <div className="p-4 rounded-xl bg-[#130306]/90 border border-[#D4AF37]/25 mb-5 space-y-2 text-xs">
+                  <div className="interactive-box p-4 rounded-xl border border-[#D4AF37]/25 mb-5 space-y-2 text-xs">
                     <span className="text-[10px] uppercase tracking-wider text-[#D4AF37] font-bold block">
                       Pricing By Fragrance Lineup ({tier.size})
                     </span>

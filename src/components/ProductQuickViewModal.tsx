@@ -133,7 +133,7 @@ const QuickViewBody: React.FC<{
           </Dialog.Description>
 
           {/* Longevity & Projection */}
-          <div className="grid grid-cols-2 gap-3 bg-[#140307] p-3.5 rounded-xl border border-[#D4AF37]/20">
+          <div className="interactive-box grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-[#D4AF37]/20">
             <div className="flex items-center gap-2.5">
               <Clock className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
               <div>
@@ -151,7 +151,7 @@ const QuickViewBody: React.FC<{
           </div>
 
           {/* Notes Pyramid */}
-          <div className="p-4 bg-[#140307] border border-[#D4AF37]/25 rounded-xl space-y-2 text-xs">
+          <div className="interactive-box p-4 border border-[#D4AF37]/25 rounded-xl space-y-2 text-xs">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F6E3B4] mb-1">
               <Layers className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
               <span>Olfactive Pyramid</span>
