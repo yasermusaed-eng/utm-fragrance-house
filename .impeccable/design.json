@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T21:11:00+08:00",
+  "title": "Design System: NUZA Fragrance House",
+  "extensions": {
+    "colorMeta": {
+      "maroon-base": {
+        "role": "neutral",
+        "displayName": "Obsidian Burgundy Base",
+        "canonical": "#0e0205",
+        "tonalRamp": ["#070103", "#0e0205", "#160408", "#1d050c", "#240710", "#380b18", "#4a0e18", "#6e1224"]
+      },
+      "maroon-surface": {
+        "role": "neutral",
+        "displayName": "Surface Maroon",
+        "canonical": "#1d050c",
+        "tonalRamp": ["#160408", "#1d050c", "#240710", "#2f0710", "#3c0c1a", "#4a0e18", "#5f1220", "#761829"]
+      },
+      "gold-primary": {
+        "role": "primary",
+        "displayName": "Champagne Gold",
+        "canonical": "#D4AF37",
+        "tonalRamp": ["#4a3309", "#6e4e10", "#996e14", "#a4771f", "#d4af37", "#e3c563", "#f6e3b4", "#fff1d0"]
+      },
+      "gold-light": {
+        "role": "primary",
+        "displayName": "Warm Pale Gold",
+        "canonical": "#F6E3B4",
+        "tonalRamp": ["#856218", "#a4771f", "#c99f2c", "#d4af37", "#e8cf86", "#f6e3b4", "#fff1d0", "#fff9ea"]
+      },
+      "maroon-royal": {
+        "role": "secondary",
+        "displayName": "Royal Maroon",
+        "canonical": "#4A0E18",
+        "tonalRamp": ["#140306", "#22070e", "#340b15", "#4a0e18", "#611321", "#78182a", "#922238", "#b4364e"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline above the fold with optical tightening (-0.025em)." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings across catalog, custom blend, and compounding craft." },
+      "title": { "displayName": "Title", "purpose": "Fragrance card titles, modal headers, and summary headings." },
+      "body": { "displayName": "Body", "purpose": "Direct factual descriptions and instructions with lining tabular numbers." },
+      "label": { "displayName": "Label", "purpose": "Uppercase compact labels, badges, and CTA text." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "press-detent", "value": "90ms ease-out", "purpose": "Immediate pointer-down feedback via scale(0.975)." },
+      { "name": "ease-fluid", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Symmetric panel transitions and compositor reveals on transform/opacity only." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Flat high-contrast solid champagne gold primary action button with pointer-down feedback.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Pre-Order Drop 01</button>",
+      "css": ".ds-btn-primary { min-height: 44px; background: #D4AF37; color: #140306; border: 1px solid rgba(255, 241, 208, 0.72); border-radius: 8px; padding: 12px 24px; font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 0.2s ease, transform 90ms ease-out; } .ds-btn-primary:hover { background: #F6E3B4; transform: translateY(-1px); } .ds-btn-primary:active { transform: scale(0.975); }"
+    },
+    {
+      "name": "Secondary Option Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Flat surface maroon choice button for selector options (max 3 per group).",
+      "html": "<button class=\"ds-btn-option\" type=\"button\">30ml · RM 49</button>",
+      "css": ".ds-btn-option { min-height: 44px; background: #1d050c; color: #F6E3B4; border: 1px solid rgba(212, 175, 55, 0.32); border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 13px; font-variant-numeric: lining-nums tabular-nums; cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease, transform 90ms ease-out; } .ds-btn-option:hover { border-color: #F6E3B4; color: #FFFFFF; } .ds-btn-option:active { transform: scale(0.975); }"
+    },
+    {
+      "name": "Recommended Pick Chip",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Selected or recommended best-pick choice within a max-3 option selector.",
+      "html": "<button class=\"ds-chip-best\" type=\"button\" aria-pressed=\"true\">50ml · Best Pick</button>",
+      "css": ".ds-chip-best { min-height: 44px; background: #D4AF37; color: #140306; border: 1px solid #FFF1D0; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; font-variant-numeric: lining-nums tabular-nums; cursor: pointer; }"
+    },
+    {
+      "name": "Product Card Surface",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Flat tonal surface container with small radius, crisp border, and zero shadows or glass blur.",
+      "html": "<article class=\"ds-card\"><h3>Dior Sauvage</h3><p>Calabrian Bergamot &amp; Ambroxan · From RM 49</p></article>",
+      "css": ".ds-card { background: #1d050c; color: #f5ede4; border: 1px solid rgba(212, 175, 55, 0.28); border-radius: 12px; padding: 24px; transition: border-color 0.2s ease; } .ds-card:hover { border-color: rgba(246, 227, 180, 0.65); } .ds-card h3 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 700; color: #FFFFFF; } .ds-card p { margin: 0; font-size: 0.875rem; color: #E2D4C6; font-variant-numeric: lining-nums tabular-nums; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "High-contrast deep maroon form field with small radius and clear focus border shift.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Full name\" />",
+      "css": ".ds-input { min-height: 44px; width: 100%; background: #160408; color: #FFFFFF; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; font-variant-numeric: lining-nums tabular-nums; } .ds-input::placeholder { color: #B8A79A; } .ds-input:focus-visible { outline: none; border-color: #F6E3B4; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Modern Campus Craft",
+    "overview": "NUZA Fragrance House pairs its deep burgundy-and-gold fragrance identity with disciplined, trustworthy mobile-first craft for UTM students and staff. Every interface favors direct utility over ornament: plain factual copy, transparent RM pricing, crisp Apple optical system typography, at most three choices shown per decision with one obvious best pick, and the fewest possible taps to reserve a bottle.",
+    "keyCharacteristics": [
+      "Mobile-first workflows engineered for minimal steps and thumb-friendly 44px+ controls.",
+      "Flat, restrained maroon surfaces framed by crisp gold hairlines with zero glows, decorative shadows, gradient text, or glassmorphism.",
+      "Maximum 3 choices per selector with one clear recommended pick.",
+      "Single-weight Phosphor Icons (@phosphor-icons/react) everywhere.",
+      "Apple optical typography and immediate pointer-down tactile feedback."
+    ],
+    "rules": [
+      {
+        "name": "The Restrained Gold Rule",
+        "body": "Reserve solid gold (#D4AF37) exclusively for primary actions and the single recommended option in a selector.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Gradient-Text Rule",
+        "body": "Render every headline and price in solid #FFFFFF, #F6E3B4, or #D4AF37 without gradient background-clip.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular RM Rule",
+        "body": "Enforce lining-nums and tabular-nums globally so RM prices, percentages, and serial numbers align cleanly.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do design mobile-first with >= 44px tap targets and fewest possible taps per flow.",
+      "Do limit selectors to at most 3 choices at once with one highlighted as best pick.",
+      "Do use @phosphor-icons/react exclusively at one consistent weight.",
+      "Do use small radii (8px/12px), flat maroon surfaces, preserved colors/logo, and Apple optical typography.",
+      "Do keep Custom Budget Blend strictly formatted as Custom Budget Blend: [Perfume] | RM [budget] with zero oil % or ml volume leaks."
+    ],
+    "donts": [
+      "Don't add glows, decorative shadows, gradient text, or backdrop-filter glassmorphism.",
+      "Don't invent prices, reviews, scarcity claims, or product facts.",
+      "Don't leave placeholder, TODO, or review-note text anywhere.",
+      "Don't modify existing order, promo, receipt, or WhatsApp logic."
+    ]
+  }
+}

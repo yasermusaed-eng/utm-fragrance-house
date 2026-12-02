@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Droplets, Eye, ShoppingBag } from 'lucide-react';
+import { Check, Drop, Eye, ShoppingBag } from '@phosphor-icons/react';
 import {
   SIZE_OPTIONS,
   getProductPrice,
@@ -18,14 +18,16 @@ import { ProductMedia } from './ProductMedia';
 interface FragranceCardProps {
   fragrance: Product;
   index?: number;
+  isRecommended?: boolean;
   onQuickView: (fragrance: Product, size: BottleSize) => void;
 }
 
 export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   fragrance,
+  isRecommended = false,
   onQuickView,
 }) => {
-  const [selectedSize, setSelectedSize] = useState<BottleSize>('30ml');
+  const [selectedSize, setSelectedSize] = useState<BottleSize>('50ml');
   const [selectedOil, setSelectedOil] = useState<ValidConcentration>(30);
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,10 +52,11 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   return (
     <article
       data-testid={`product-card-${fragrance.slug}`}
-      className="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col h-full relative group"
+      className={`surface-panel surface-panel-hover rounded-xl overflow-hidden flex flex-col h-full relative group ${
+        isRecommended ? 'border-2 border-[#D4AF37]' : ''
+      }`}
     >
-      {/* Top Banner Gradient Accent */}
-      <div className={`h-1.5 w-full bg-gradient-to-r ${fragrance.colorGradient}`} />
+      <div className="h-1 w-full bg-[#4A0E18]" />
 
       {/* Square Image Showcase (triggers Quick View) */}
       <div className="relative w-full aspect-square bg-[#100205] overflow-hidden border-b border-[#D4AF37]/25">
@@ -72,34 +75,37 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
             loading="lazy"
           />
 
-          {/* Hover Inspect Notes Hint Pill */}
-          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#120306]/90 border border-[#D4AF37]/45 text-[10px] font-semibold uppercase tracking-wider text-[#F6E3B4] group-hover:backdrop-blur-md group-focus-within:backdrop-blur-md opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-300 pointer-events-none">
-            <Eye className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-[#160408] border border-[#D4AF37]/45 text-xs font-semibold uppercase tracking-wider text-[#F6E3B4] opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200 pointer-events-none">
+            <Eye className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
             <span>Inspect Notes</span>
           </span>
         </button>
 
         {/* Top-Left Oil Badge */}
-        <div className="absolute top-3.5 left-3.5 z-20 pointer-events-none">
-          <span className="inline-flex items-center gap-1 text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#120306]/92 border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold shadow-md lining-nums">
-            <Droplets className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
+        <div className="absolute top-3 left-3 z-20 pointer-events-none">
+          <span className="inline-flex items-center gap-1 text-xs tracking-wider uppercase px-2.5 py-1 rounded-lg bg-[#160408] border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold lining-nums">
+            <Drop className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
             <span>{selectedOil}% oil</span>
           </span>
         </div>
 
-        {/* Top-Right Family Tag */}
-        <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
-          <span className="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#24070f]/92 border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold shadow-md">
+        {/* Top-Right Family / Recommended Tag */}
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 pointer-events-none">
+          {isRecommended && (
+            <span className="text-xs tracking-wider uppercase px-2.5 py-1 rounded-lg bg-[#D4AF37] text-[#140306] font-bold">
+              Top Pick
+            </span>
+          )}
+          <span className="text-xs tracking-wider uppercase px-2.5 py-1 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold">
             {fragrance.family}
           </span>
         </div>
       </div>
 
-      {/* Concise Card Body (Hick's Law) */}
-      <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-5">
+      {/* Concise Card Body */}
+      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
         <div>
-          {/* Name & House */}
-          <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#D4AF37] block mb-1">
+          <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#D4AF37] block mb-1">
             {fragrance.house}
           </span>
           <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] transition-colors leading-snug">
@@ -110,11 +116,11 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
           </p>
         </div>
 
-        <div className="space-y-3.5">
-          {/* Live 30ml / 50ml Size Toggle + Dynamic RM Price */}
-          <div className="interactive-box p-3 rounded-xl border border-[#D4AF37]/25 space-y-2.5">
+        <div className="space-y-3">
+          {/* Size & Concentration */}
+          <div className="surface-box p-3 rounded-lg border border-[#D4AF37]/25 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] font-medium">
+              <span className="text-xs uppercase tracking-wider text-[#B8A79A] font-medium">
                 Size &amp; Concentration
               </span>
               <span
@@ -140,14 +146,17 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedSize(opt.size)}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold transition-[transform,color,border-color,opacity] cursor-pointer flex items-center justify-between lining-nums tactile-press ${
+                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold cursor-pointer flex items-center justify-between lining-nums tactile-press ${
                       isSelected
-                        ? 'btn-gold-active gold-shimmer'
+                        ? 'btn-gold-active'
                         : 'btn-gold-option hover:text-white'
                     }`}
                   >
-                    <span>{opt.size}</span>
-                    <span className={isSelected ? 'text-[#140306]/85' : 'text-[#F6E3B4]'}>
+                    <span>
+                      {opt.size}
+                      {opt.badge ? ' *' : ''}
+                    </span>
+                    <span className={isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}>
                       {formatRM(optTotal)}
                     </span>
                   </button>
@@ -155,48 +164,44 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
               })}
             </div>
 
-            {/* Concentration Selector: 30% Standard vs 50% High-Oil Extrait */}
-            <div className="pt-1">
-              <div
-                role="group"
-                aria-label={`Oil concentration for ${fragrance.name}`}
-                className="grid grid-cols-2 gap-2"
+            <div
+              role="group"
+              aria-label={`Oil concentration for ${fragrance.name}`}
+              className="grid grid-cols-2 gap-2"
+            >
+              <button
+                type="button"
+                aria-pressed={selectedOil === 30}
+                onClick={() => setSelectedOil(30)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                  selectedOil === 30
+                    ? 'btn-gold-active'
+                    : 'btn-gold-option hover:text-white'
+                }`}
               >
-                <button
-                  type="button"
-                  aria-pressed={selectedOil === 30}
-                  onClick={() => setSelectedOil(30)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-[transform,color,border-color,opacity] cursor-pointer tactile-press ${
-                    selectedOil === 30
-                      ? 'btn-gold-active gold-shimmer'
-                      : 'btn-gold-option hover:text-white'
-                  }`}
-                >
-                  30% Oil
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={selectedOil === 50}
-                  onClick={() => setSelectedOil(50)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-[transform,color,border-color,opacity] cursor-pointer tactile-press ${
-                    selectedOil === 50
-                      ? 'btn-gold-active gold-shimmer'
-                      : 'btn-gold-option hover:text-white'
-                  }`}
-                >
-                  50% Oil (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})
-                </button>
-              </div>
+                30% Oil
+              </button>
+              <button
+                type="button"
+                aria-pressed={selectedOil === 50}
+                onClick={() => setSelectedOil(50)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                  selectedOil === 50
+                    ? 'btn-gold-active'
+                    : 'btn-gold-option hover:text-white'
+                }`}
+              >
+                50% Oil (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})
+              </button>
             </div>
           </div>
 
-          {/* Minimal Action Row: Quick View + Add to Cart */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onQuickView(fragrance, selectedSize)}
               aria-label={`Quick view details for ${fragrance.name}`}
-              className="min-h-[44px] px-3.5 py-2.5 rounded-xl btn-gold-outline tactile-press text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="min-h-[44px] px-3.5 py-2.5 rounded-lg btn-gold-outline tactile-press text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
               <Eye className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
               <span>Quick View</span>
@@ -205,10 +210,10 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
             <button
               type="button"
               onClick={handleAdd}
-              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press transition-[transform,opacity,background-color,border-color,color] ${
+              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-lg text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press ${
                 justAdded
-                  ? 'bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-bold shadow-md shadow-emerald-500/20'
-                  : 'btn-gold-primary gold-shimmer'
+                  ? 'bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-bold'
+                  : 'btn-gold-primary'
               }`}
             >
               {justAdded ? (

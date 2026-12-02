@@ -9,10 +9,9 @@
     "price30": 49,
     "price50": 69,
     "image": "/assets/perfumes/dior-sauvage.webp",
-    "shortDescription": "Electrifying Reggio Calabria bergamot fused with spicy Sichuan pepper over a bold, magnetic bed of ambroxan and Atlas cedar.",
-    "descriptionNeedsReview": false,
+    "shortDescription": "Calabrian bergamot and Sichuan pepper over crisp ambroxan and Atlas cedar.",
     "subtitle": "Calabrian Bergamot, Sichuan Pepper & Raw Ambroxan",
-    "badge": "Monster Projection",
+    "badge": "High Projection",
     "notes": {
       "top": [
         "Reggio Calabria Bergamot",
@@ -30,10 +29,9 @@
         "Atlas Cedar"
       ]
     },
-    "projection": "9.5/10 High Projection",
+    "projection": "High Projection",
     "longevity": "Strong All-Day Hold · Weather-Responsive",
-    "recommendedFor": "Evening hangouts, presentations, high-impact first impressions",
-    "colorGradient": "from-blue-600/20 via-indigo-950/20 to-transparent",
+    "recommendedFor": "Evening hangouts, presentations, versatile daily wear",
     "inStock": true
   },
   {
@@ -46,10 +44,9 @@
     "price30": 49,
     "price50": 69,
     "image": "/assets/perfumes/ysl-y.webp",
-    "shortDescription": "Crisp green apple and sharp bergamot cut cleanly through aromatic sage, geranium, and smooth amberwood for effortless campus versatility. [Needs owner review]",
-    "descriptionNeedsReview": true,
+    "shortDescription": "Green apple, ginger, and sage over clean amberwood and dark cedar.",
     "subtitle": "Crisp Green Apple, Aromatic Sage & Dark Cedarwood",
-    "badge": "All-Day Signature",
+    "badge": "Daily Versatile",
     "notes": {
       "top": [
         "Green Apple",
@@ -68,10 +65,9 @@
         "Olibanum"
       ]
     },
-    "projection": "8.5/10 Crisp & Magnetic",
-    "longevity": "Solid Daily Hold · Weather-Responsive",
-    "recommendedFor": "Daily classes, humid afternoon walks, clean semi-formal wear",
-    "colorGradient": "from-sky-500/20 via-slate-900/20 to-transparent",
+    "projection": "Moderate-to-High Projection",
+    "longevity": "Strong Daily Hold · Weather-Responsive",
+    "recommendedFor": "Daily classes, warm afternoons, semi-formal wear",
     "inStock": true
   },
   {
@@ -84,10 +80,9 @@
     "price30": 49,
     "price50": 69,
     "image": "/assets/perfumes/versace-eros.webp",
-    "shortDescription": "Sensual energy in a bottle. Crisp candied green apple paired with crushed Mediterranean mint leaves, enriched by creamy Venezuelan tonka and Madagascar vanilla.",
-    "descriptionNeedsReview": false,
+    "shortDescription": "Green apple, mint, and Italian lemon layered with Madagascar vanilla and tonka.",
     "subtitle": "Crisp Green Apple, Italian Mint & Tonka Bean",
-    "badge": "Campus Crowd-Pleaser",
+    "badge": "Sweet Mint",
     "notes": {
       "top": [
         "Italian Lemon Zest",
@@ -105,10 +100,9 @@
         "Oakmoss"
       ]
     },
-    "projection": "9/10 Room Filler",
+    "projection": "High Projection",
     "longevity": "Strong Daily Hold · Weather-Responsive",
-    "recommendedFor": "Weekend vibes, casual dining, gym evenings & nights out",
-    "colorGradient": "from-emerald-500/20 via-teal-950/20 to-transparent",
+    "recommendedFor": "Evenings out, casual dining, weekend hangouts",
     "inStock": true
   },
   {
@@ -121,10 +115,9 @@
     "price30": 49,
     "price50": 69,
     "image": "/assets/perfumes/jpg-le-male.webp",
-    "shortDescription": "An alluring contrast between cool crisp lavender-mint and intoxicating roasted vanilla honey. Smooth, deeply seductive, and comforting in air-conditioned rooms.",
-    "descriptionNeedsReview": false,
+    "shortDescription": "Lavender, fresh mint, and cardamom balanced by warm bourbon vanilla.",
     "subtitle": "French Lavender, Fresh Mint & Warm Bourbon Vanilla",
-    "badge": "Night & Date Favorite",
+    "badge": "Warm Vanilla",
     "notes": {
       "top": [
         "Cardamom",
@@ -144,10 +137,9 @@
         "Golden Amber"
       ]
     },
-    "projection": "8.5/10 Warm & Enveloping",
+    "projection": "Moderate-to-High Projection",
     "longevity": "Long-Lasting · Weather-Responsive",
-    "recommendedFor": "Study dates, library sessions, air-conditioned lecture halls",
-    "colorGradient": "from-amber-600/20 via-yellow-950/20 to-transparent",
+    "recommendedFor": "Evening study, library sessions, air-conditioned halls",
     "inStock": true
   },
   {
@@ -160,8 +152,7 @@
     "price30": 49,
     "price50": 69,
     "image": "/assets/perfumes/surrati-ehsas-al-arabia.webp",
-    "shortDescription": "Silky Arabian warmth blending golden citrus nuances, velvet white florals, gentle eastern spice, and lingering sweet white musk. [Needs owner review]",
-    "descriptionNeedsReview": true,
+    "shortDescription": "Golden amber, jasmine, eastern spices, and soft white musk.",
     "subtitle": "Golden Amber, Arabian Florals & Velvet White Musk",
     "badge": "Arabian Classic",
     "notes": {
@@ -180,10 +171,9 @@
         "Sandalwood"
       ]
     },
-    "projection": "8.5/10 Rich & Radiant",
-    "longevity": "Rich Extended Hold · Weather-Responsive",
-    "recommendedFor": "Friday prayers, festive gatherings, warm evening wear",
-    "colorGradient": "from-amber-500/20 via-rose-950/20 to-transparent",
+    "projection": "Moderate-to-High Projection",
+    "longevity": "Strong All-Day Hold · Weather-Responsive",
+    "recommendedFor": "Friday prayers, formal gatherings, evening wear",
     "inStock": true
   },
   {
@@ -196,14 +186,13 @@
     "price30": 55,
     "price50": 79,
     "image": "/assets/perfumes/creed-aventus.webp",
-    "shortDescription": "Commanding roasted pineapple and blackcurrant layered over dry smoky birch, oakmoss, and royal ambergris for an unmistakable executive signature. [Needs owner review]",
-    "descriptionNeedsReview": true,
-    "subtitle": "Smoky Birch, Charred Pineapple & Royal Oakmoss",
-    "badge": "Reserve Signature",
+    "shortDescription": "Pineapple and blackcurrant layered over smoky birch, oakmoss, and musk.",
+    "subtitle": "Smoky Birch, Pineapple & Oakmoss",
+    "badge": "Smoky Woody",
     "notes": {
       "top": [
         "Calabrian Bergamot",
-        "Grilled Pineapple",
+        "Pineapple",
         "Blackcurrant"
       ],
       "heart": [
@@ -218,10 +207,9 @@
         "Musk"
       ]
     },
-    "projection": "9/10 Commanding Trail",
+    "projection": "High Projection",
     "longevity": "Strong Daily Hold · Weather-Responsive",
-    "recommendedFor": "Presentations, formal events, leadership & confidence",
-    "colorGradient": "from-stone-400/20 via-amber-950/20 to-transparent",
+    "recommendedFor": "Presentations, formal events, daytime wear",
     "inStock": true
   },
   {
@@ -234,17 +222,16 @@
     "price30": 59,
     "price50": 85,
     "image": "/assets/perfumes/creed-silver-mountain-water.webp",
-    "shortDescription": "Glacial Alpine freshness balancing sparkling bergamot and mandarin with crisp green tea, tart blackcurrant, and mineral white musk. [Needs owner review]",
-    "descriptionNeedsReview": true,
-    "subtitle": "Chilled Green Tea, Bergamot & Crisp Mineral Musk",
-    "badge": "Prestige Fresh",
+    "shortDescription": "Bergamot, mandarin, and chilled green tea over crisp white musk.",
+    "subtitle": "Green Tea, Bergamot & Clean White Musk",
+    "badge": "Clean Tea",
     "notes": {
       "top": [
         "Bergamot",
         "Mandarin Orange"
       ],
       "heart": [
-        "Silver Green Tea",
+        "Green Tea",
         "Blackcurrant"
       ],
       "base": [
@@ -254,10 +241,9 @@
         "Petitgrain"
       ]
     },
-    "projection": "8/10 Clean & Airy",
+    "projection": "Moderate Projection",
     "longevity": "Clean All-Day Hold · Weather-Responsive",
-    "recommendedFor": "Peak midday tropical heat, library study, crisp white shirt wear",
-    "colorGradient": "from-cyan-400/20 via-slate-900/20 to-transparent",
+    "recommendedFor": "Midday heat, lectures, library study",
     "inStock": true
   },
   {
@@ -270,13 +256,12 @@
     "price30": 59,
     "price50": 85,
     "image": "/assets/perfumes/lv-ombre-nomade.webp",
-    "shortDescription": "Opulent smoky agarwood draped in swirling temple incense, velvet raspberry, leather-spiced saffron, and warm benzoin resin. [Needs owner review]",
-    "descriptionNeedsReview": true,
-    "subtitle": "Smoky Agarwood, Incense Tears & Dark Raspberry",
-    "badge": "Ultra-Luxury Oud",
+    "shortDescription": "Aged agarwood oud, incense, saffron, and dark raspberry.",
+    "subtitle": "Agarwood Oud, Incense & Dark Raspberry",
+    "badge": "Deep Oud",
     "notes": {
       "top": [
-        "Blackcurrant-Raspberry Accord",
+        "Raspberry Accord",
         "Saffron Threads"
       ],
       "heart": [
@@ -291,10 +276,9 @@
         "Amberwood"
       ]
     },
-    "projection": "10/10 Nuclear Sillage",
-    "longevity": "Deep Extended Hold · Weather-Responsive",
-    "recommendedFor": "Cool nights, upscale dinners, black-tie occasions",
-    "colorGradient": "from-amber-700/20 via-stone-950/20 to-transparent",
+    "projection": "High Projection",
+    "longevity": "Strong Extended Hold · Weather-Responsive",
+    "recommendedFor": "Cool nights, formal dinners, special events",
     "inStock": true
   },
   {
@@ -307,10 +291,9 @@
     "price30": 59,
     "price50": 85,
     "image": "/assets/perfumes/mfk-baccarat-rouge-540.webp",
-    "shortDescription": "Luminous spun-sugar saffron and airy grandiflorum jasmine floating over crystalline ambergris and warm resinous cedarwood. [Needs owner review]",
-    "descriptionNeedsReview": true,
-    "subtitle": "Radiant Saffron, Spun Amberwood & Cedar Resin",
-    "badge": "Iconic Elixir",
+    "shortDescription": "Crimson saffron and jasmine over sweet amberwood and Virginia cedar.",
+    "subtitle": "Saffron, Amberwood & Cedar Resin",
+    "badge": "Amber Floral",
     "notes": {
       "top": [
         "Egyptian Jasmine",
@@ -325,10 +308,9 @@
         "Virginia Cedarwood"
       ]
     },
-    "projection": "9.5/10 Radiant Halo",
-    "longevity": "Radiant Long Hold · Weather-Responsive",
-    "recommendedFor": "Special evenings, signature unisex trail, compliments magnet",
-    "colorGradient": "from-rose-600/20 via-amber-950/20 to-transparent",
+    "projection": "High Projection",
+    "longevity": "Strong Long Hold · Weather-Responsive",
+    "recommendedFor": "Special evenings, unisex signature wear",
     "inStock": true
   },
   {
@@ -341,10 +323,9 @@
     "price30": 59,
     "price50": 85,
     "image": "/assets/perfumes/surrati-black-oud.webp",
-    "shortDescription": "Dense, brooding Arabian oud wrapped in charred woods, dark velvet rose, warm nutmeg spice, and resinous labdanum depth. [Needs owner review]",
-    "descriptionNeedsReview": true,
-    "subtitle": "Dark Aged Oud, Spiced Velvet Rose & Labdanum",
-    "badge": "Deep Oriental Oud",
+    "shortDescription": "Dark agarwood oud, black pepper, nutmeg spice, and rose.",
+    "subtitle": "Black Agarwood Oud, Spices & Damask Rose",
+    "badge": "Spiced Oud",
     "notes": {
       "top": [
         "Black Pepper",
@@ -362,10 +343,9 @@
         "Patchouli"
       ]
     },
-    "projection": "9.5/10 Bold & Intoxicating",
-    "longevity": "Rich Extended Hold · Weather-Responsive",
-    "recommendedFor": "Nights out, formal traditional wear, heavy-oud lovers",
-    "colorGradient": "from-purple-900/25 via-stone-950/20 to-transparent",
+    "projection": "High Projection",
+    "longevity": "Strong Extended Hold · Weather-Responsive",
+    "recommendedFor": "Evening wear, traditional events, oud enthusiasts",
     "inStock": true
   },
   {
@@ -378,10 +358,9 @@
     "price30": 59,
     "price50": 85,
     "image": "/assets/perfumes/azzaro-the-most-wanted.webp",
-    "shortDescription": "Intoxicating spiced green cardamom igniting over decadent salted toffee caramel and smooth nocturnal amberwood warmth. [Needs owner review]",
-    "descriptionNeedsReview": true,
-    "subtitle": "Fiery Cardamom, Salted Toffee & Dark Amberwood",
-    "badge": "Date Night Magnet",
+    "shortDescription": "Green cardamom blended over warm toffee and smooth amberwood.",
+    "subtitle": "Cardamom, Toffee Accord & Amberwood",
+    "badge": "Spiced Sweet",
     "notes": {
       "top": [
         "Green Cardamom"
@@ -395,10 +374,9 @@
         "Dark Woody Base"
       ]
     },
-    "projection": "9/10 Seductive Trail",
+    "projection": "High Projection",
     "longevity": "Strong Evening Hold · Weather-Responsive",
-    "recommendedFor": "Night dates, hangouts, cool evening outings",
-    "colorGradient": "from-orange-600/20 via-amber-950/20 to-transparent",
+    "recommendedFor": "Night dates, hangouts, cool evenings",
     "inStock": true
   }
 ]

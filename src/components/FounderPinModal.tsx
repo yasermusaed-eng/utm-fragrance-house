@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AlertCircle, Lock, ShieldCheck, X } from 'lucide-react';
+import { Lock, ShieldCheck, WarningCircle, X } from '@phosphor-icons/react';
 
 interface FounderPinModalProps {
   isOpen: boolean;
@@ -44,25 +44,25 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
   return (
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#070103]/82 backdrop-blur-[4px]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80" />
         <Dialog.Content
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             inputRef.current?.focus();
           }}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl glass-modal border border-[#D4AF37]/40 p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.85)] focus:outline-none"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl surface-modal border border-[#D4AF37]/40 p-6 sm:p-7 focus:outline-none"
         >
           <Dialog.Close asChild>
             <button
               type="button"
               aria-label="Close founder access dialog"
-              className="absolute top-3.5 right-3.5 w-11 h-11 flex items-center justify-center text-[#B8A79A] hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute top-3.5 right-3.5 w-11 h-11 flex items-center justify-center text-[#B8A79A] hover:text-white rounded-lg hover:bg-[#240710] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </Dialog.Close>
 
-          <div className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#F6E3B4]">
+          <div className="mx-auto mb-4 w-12 h-12 rounded-lg bg-[#240710] border border-[#D4AF37]/40 flex items-center justify-center text-[#F6E3B4]">
             <Lock className="w-5 h-5" aria-hidden="true" />
           </div>
 
@@ -92,27 +92,27 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
                 }}
                 placeholder="••••"
                 aria-invalid={error}
-                className={`w-full min-h-[48px] bg-[#1e060d] border ${
+                className={`w-full min-h-[48px] bg-[#1d050c] border ${
                   error
-                    ? 'border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
+                    ? 'border-rose-500'
                     : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
-                } rounded-2xl py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none transition-colors placeholder-[#B8A79A]/60 placeholder:opacity-100`}
+                } rounded-lg py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none transition-colors placeholder-[#B8A79A]/60 placeholder:opacity-100`}
               />
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="flex items-center justify-center gap-2 text-xs font-medium text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-xl py-2.5 px-3"
+                className="flex items-center justify-center gap-2 text-xs font-medium text-rose-300 bg-rose-950/60 border border-rose-500/35 rounded-lg py-2.5 px-3"
               >
-                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <WarningCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Incorrect PIN. Please check and try again.</span>
               </div>
             )}
 
             <button
               type="submit"
-              className="btn-gold-primary w-full min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2"
+              className="btn-gold-primary w-full min-h-[44px] rounded-lg text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Unlock Dashboard</span>

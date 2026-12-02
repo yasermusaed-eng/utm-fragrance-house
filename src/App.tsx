@@ -1,21 +1,42 @@
-import React, { Suspense, lazy, useCallback, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { IconContext } from '@phosphor-icons/react';
 import { CartProvider, useCartActions, useCartHosts } from './context/CartContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { ValueCards } from './components/ValueCards';
-import { FragranceList } from './components/FragranceList';
-import { CustomBlendSection } from './components/CustomBlendSection';
-import { PricingSection } from './components/PricingSection';
-import { CompoundingCraft } from './components/CompoundingCraft';
-import { PickupStations } from './components/PickupStations';
-import { FAQ } from './components/FAQ';
-import { FinalCTA } from './components/FinalCTA';
+import { OptionsSection } from './components/OptionsSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
+import { TrustStripSection } from './components/TrustStripSection';
 import { Footer } from './components/Footer';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { CartToast } from './components/CartToast';
-import { useActiveSection } from './hooks/useActiveSection';
-import { useInteractiveSurfaces } from './hooks/useInteractiveSurfaces';
+import { SubpageShell } from './components/SubpageShell';
+import { getHashForPage, parsePageFromHash, type PageId } from './config/navigation';
 import type { BottleSize } from './data/fragrances';
+
+const FragranceList = lazy(() =>
+  import('./components/FragranceList').then((m) => ({ default: m.FragranceList }))
+);
+const PricingSection = lazy(() =>
+  import('./components/PricingSection').then((m) => ({ default: m.PricingSection }))
+);
+const CustomBlendSection = lazy(() =>
+  import('./components/CustomBlendSection').then((m) => ({ default: m.CustomBlendSection }))
+);
+const ValueCards = lazy(() =>
+  import('./components/ValueCards').then((m) => ({ default: m.ValueCards }))
+);
+const CompoundingCraft = lazy(() =>
+  import('./components/CompoundingCraft').then((m) => ({ default: m.CompoundingCraft }))
+);
+const PickupStations = lazy(() =>
+  import('./components/PickupStations').then((m) => ({ default: m.PickupStations }))
+);
+const FAQ = lazy(() =>
+  import('./components/FAQ').then((m) => ({ default: m.FAQ }))
+);
+const ContactPage = lazy(() =>
+  import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
 
 const CartDrawer = lazy(() =>
   import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
@@ -30,38 +51,42 @@ const FounderDashboardModal = lazy(() =>
   import('./components/FounderDashboardModal').then((m) => ({ default: m.FounderDashboardModal }))
 );
 
-const LazyCartDrawerHost: React.FC = () => {
+const LazyCartDrawerHost: React.FC<{ onBrowseCollection: () => void }> = ({ onBrowseCollection }) => {
   const { hasOpenedDrawer } = useCartHosts();
   if (!hasOpenedDrawer) return null;
   return (
     <Suspense fallback={null}>
-      <CartDrawer />
+      <CartDrawer onBrowseCollection={onBrowseCollection} />
     </Suspense>
   );
 };
 
-const LazyCheckoutHost: React.FC = () => {
+const LazyCheckoutHost: React.FC<{ onNavigatePage: (page: PageId) => void }> = ({
+  onNavigatePage,
+}) => {
   const { hasOpenedCheckout } = useCartHosts();
   if (!hasOpenedCheckout) return null;
   return (
     <Suspense fallback={null}>
-      <CheckoutModal />
+      <CheckoutModal onNavigatePage={onNavigatePage} />
     </Suspense>
   );
 };
 
 const StorefrontShell: React.FC = () => {
   const { openCheckoutAt } = useCartActions();
+  const { isDrawerOpen, isCheckoutOpen } = useCartHosts();
+
+  const [activePage, setActivePage] = useState<PageId>(() =>
+    typeof window !== 'undefined' ? parsePageFromHash(window.location.hash) : 'home'
+  );
+  const [isNavScrolled, setIsNavScrolled] = useState(false);
+  const [hasPassedFirstScreen, setHasPassedFirstScreen] = useState(false);
+
   const progressBarRef = useRef<HTMLDivElement>(null);
   const navSentinelRef = useRef<HTMLDivElement>(null);
-  const scrollSentinelRef = useRef<HTMLDivElement>(null);
-  const heroTopSentinelRef = useRef<HTMLDivElement>(null);
-  const { activeId, hasScrolled, isNavScrolled } = useActiveSection(progressBarRef, {
-    navSentinelRef,
-    scrollSentinelRef,
-    heroTopSentinelRef,
-  });
-  useInteractiveSurfaces();
+  const firstScreenSentinelRef = useRef<HTMLDivElement>(null);
+
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
 
@@ -85,6 +110,49 @@ const StorefrontShell: React.FC = () => {
     }, 2500);
   }, []);
 
+  const handleNavigatePage = useCallback((page: PageId) => {
+    setActivePage(page);
+    if (typeof window !== 'undefined') {
+      const nextHash = getHashForPage(page);
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', page === 'home' ? '#home' : nextHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(parsePageFromHash(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const navEl = navSentinelRef.current;
+    const screenEl = firstScreenSentinelRef.current;
+    if (typeof IntersectionObserver !== 'undefined' && navEl && screenEl) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === navEl) {
+              setIsNavScrolled(!entry.isIntersecting);
+            } else if (entry.target === screenEl) {
+              setHasPassedFirstScreen(!entry.isIntersecting);
+            }
+          }
+        },
+        { threshold: 0 }
+      );
+      io.observe(navEl);
+      io.observe(screenEl);
+      return () => io.disconnect();
+    }
+    return undefined;
+  }, [activePage]);
+
   const handleOpenOrder = useCallback(
     (size?: BottleSize) => {
       openCheckoutAt(1, size);
@@ -92,55 +160,114 @@ const StorefrontShell: React.FC = () => {
     [openCheckoutAt]
   );
 
+  const showMobileStickyOrder =
+    hasPassedFirstScreen && !isCheckoutOpen && !isDrawerOpen && !isPinModalOpen && !isDashboardOpen;
+
   return (
     <div className="min-h-screen bg-[#0e0205] text-[#f5ede4] font-sans relative selection:bg-[#d4af37]/30 selection:text-[#f6e3b4]">
-      {/* IntersectionObserver sentinels replacing raw window scroll thresholds */}
-      <div ref={navSentinelRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-px h-[20px]" />
-      <div ref={scrollSentinelRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-px h-[36px]" />
-      <div ref={heroTopSentinelRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-px h-[140px]" />
+      {/* IntersectionObserver sentinels for header border & post-first-screen Order CTA */}
+      <div
+        ref={navSentinelRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 w-px h-[20px]"
+      />
+      <div
+        ref={firstScreenSentinelRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 w-px h-[100svh]"
+      />
 
-      {/* Ambient soft radial gradients for depth */}
-      <div className="ambient-bg-glow" aria-hidden="true" />
+      <Navbar
+        activePage={activePage}
+        onNavigatePage={handleNavigatePage}
+        onOpenOrder={() => handleOpenOrder()}
+        onCrestClick={handleCrestClick}
+        isNavScrolled={isNavScrolled}
+        progressBarRef={progressBarRef}
+      />
 
-      {/* Sticky Frosted Header + Integrated Chapter Wayfinder */}
-      <div className="relative z-30">
-        <Navbar
-          onOpenOrder={handleOpenOrder}
-          onCrestClick={handleCrestClick}
-          activeSection={activeId}
-          hasScrolled={hasScrolled}
-          isNavScrolled={isNavScrolled}
-          progressBarRef={progressBarRef}
-        />
-      </div>
-
-      {/* Exact Page Section Order */}
       <main className="relative z-10">
-        <Hero onOpenOrder={handleOpenOrder} hasScrolled={hasScrolled} />
-        <ValueCards />
-        <FragranceList />
-        <CustomBlendSection />
-        <PricingSection onOpenOrder={handleOpenOrder} />
-        <CompoundingCraft />
-        <PickupStations />
-        <FAQ />
-        <FinalCTA onOpenOrder={handleOpenOrder} />
+        {activePage === 'home' ? (
+          <>
+            <Hero onOpenOrder={() => handleOpenOrder()} />
+            <OptionsSection
+              onOpenOrder={handleOpenOrder}
+              onOpenCustomBlend={() => handleNavigatePage('custom-blend')}
+              onOpenCollection={() => handleNavigatePage('collection')}
+            />
+            <HowItWorksSection />
+            <TrustStripSection onOpenDelivery={() => handleNavigatePage('delivery')} />
+          </>
+        ) : (
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
+            {activePage === 'collection' && (
+              <SubpageShell
+                title="Collection"
+                eyebrow="Scents & Bottle Pricing"
+                onBack={() => handleNavigatePage('home')}
+              >
+                <FragranceList />
+                <PricingSection onOpenOrder={handleOpenOrder} />
+              </SubpageShell>
+            )}
+            {activePage === 'custom-blend' && (
+              <SubpageShell
+                title="Custom Blend"
+                eyebrow="Tailored RM Budget"
+                onBack={() => handleNavigatePage('home')}
+              >
+                <CustomBlendSection />
+              </SubpageShell>
+            )}
+            {activePage === 'about' && (
+              <SubpageShell
+                title="About"
+                eyebrow="NUZA Craft & Specs"
+                onBack={() => handleNavigatePage('home')}
+              >
+                <ValueCards />
+                <CompoundingCraft />
+              </SubpageShell>
+            )}
+            {activePage === 'delivery' && (
+              <SubpageShell
+                title="Delivery & Policies"
+                eyebrow="Campus Pickup & Allocation"
+                onBack={() => handleNavigatePage('home')}
+              >
+                <PickupStations />
+              </SubpageShell>
+            )}
+            {activePage === 'faq' && (
+              <SubpageShell
+                title="FAQ"
+                eyebrow="Questions & Answers"
+                onBack={() => handleNavigatePage('home')}
+              >
+                <FAQ />
+              </SubpageShell>
+            )}
+            {activePage === 'contact' && (
+              <SubpageShell
+                title="Contact on WhatsApp"
+                eyebrow="Direct Founder Channels"
+                onBack={() => handleNavigatePage('home')}
+              >
+                <ContactPage onOpenOrder={() => handleOpenOrder()} />
+              </SubpageShell>
+            )}
+          </Suspense>
+        )}
       </main>
 
-      {/* Footer */}
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      <Footer onNavigatePage={handleNavigatePage} />
 
-      {/* Sticky Mobile Bottom CTA Bar */}
-      <MobileBottomBar onOpenOrder={handleOpenOrder} />
+      <MobileBottomBar visible={showMobileStickyOrder} onOpenOrder={() => handleOpenOrder()} />
 
-      {/* Lazy-Loaded Shopping Cart Drawer, Toast & 3-Tab Checkout Dialog */}
-      <LazyCartDrawerHost />
+      <LazyCartDrawerHost onBrowseCollection={() => handleNavigatePage('collection')} />
       <CartToast />
-      <LazyCheckoutHost />
+      <LazyCheckoutHost onNavigatePage={handleNavigatePage} />
 
-      {/* Lazy-Loaded Founder Modals */}
       {isPinModalOpen && (
         <Suspense fallback={null}>
           <FounderPinModal
@@ -165,9 +292,11 @@ const StorefrontShell: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <CartProvider>
-      <StorefrontShell />
-    </CartProvider>
+    <IconContext.Provider value={{ weight: 'regular' }}>
+      <CartProvider>
+        <StorefrontShell />
+      </CartProvider>
+    </IconContext.Provider>
   );
 };
 

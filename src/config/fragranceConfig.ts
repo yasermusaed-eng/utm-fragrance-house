@@ -42,7 +42,7 @@ export const DROP_CONFIG = {
   claimedBottles: DROP_CLAIMED_BOTTLES,
   targetIso: DROP_DATE,
   openStateLabel: 'Pre-orders open',
-  liveSubtext: 'Fresh Hand-Compounded Orders Open · Zero-Fee Campus Pickup',
+  liveSubtext: 'Pre-Orders Open · RM 0 Campus Pickup',
 } as const;
 
 export const DEFAULT_BOTTLE_SIZE: '30ml' | '50ml' = '50ml';
@@ -76,6 +76,7 @@ export function formatRM(amount: number): string {
   return `RM ${Math.round(amount)}`;
 }
 
-// Custom Budget Blend bounds (whole RM amounts, minimum RM 10 with no upper limit)
+// Custom Budget Blend bounds (whole RM amounts, minimum RM 10 with no upper limit; max 3 presets shown)
 export const MIN_BUDGET = 10;
-export const CUSTOM_BUDGET_PRESETS = [10, 30, 50, 100] as const;
+export const CUSTOM_BUDGET_PRESETS = [10, 50, 100] as const;
+export const RECOMMENDED_CUSTOM_BUDGET = 50 as const;

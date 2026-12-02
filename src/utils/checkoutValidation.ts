@@ -5,12 +5,15 @@ export interface PhoneValidationResult {
   error: string;
 }
 
+const DIRECTIONAL_MARKS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+const PHONE_SEPARATORS = /[\s\u00A0().\-\u2010-\u2015\u2212]/g;
+
 /**
- * Validates and normalizes Malaysian phone numbers to +60 format.
- * Accepts: +6012-345 6789, 60123456789, 012-3456789, 011-12345678, etc.
+ * Validates and normalizes Malaysian mobile numbers to +60 format.
+ * Strips directional formatting marks and handles +60, 0060, 60, and local 01X prefixes.
  */
 export function validateMalaysianPhone(rawInput: string): PhoneValidationResult {
-  const trimmed = rawInput.trim();
+  const trimmed = rawInput.replace(DIRECTIONAL_MARKS, '').trim();
   if (!trimmed) {
     return {
       isValid: false,
@@ -20,8 +23,17 @@ export function validateMalaysianPhone(rawInput: string): PhoneValidationResult 
     };
   }
 
-  const compact = trimmed.replace(/[\s()-]/g, '');
-  const match = compact.match(/^(?:\+?60|0)(1\d{8,9})$/);
+  if (trimmed.length > 32) {
+    return {
+      isValid: false,
+      normalized: '',
+      formatted: '',
+      error: 'Phone number is too long. Enter 10–11 digits starting with 01 or +60.',
+    };
+  }
+
+  const compact = trimmed.replace(PHONE_SEPARATORS, '');
+  const match = compact.match(/^(?:(?:\+?60|0060|0))(1\d{8,9})$/);
   if (!match) {
     return {
       isValid: false,
@@ -31,7 +43,7 @@ export function validateMalaysianPhone(rawInput: string): PhoneValidationResult 
     };
   }
 
-  const subscriber = match[1]; // e.g. 123456789 (9 digits) or 1112345678 (10 digits)
+  const subscriber = match[1];
   const normalized = `+60${subscriber}`;
   const formatted = `+60 ${subscriber.slice(0, 2)}-${subscriber.slice(2)}`;
 
@@ -44,9 +56,15 @@ export function validateMalaysianPhone(rawInput: string): PhoneValidationResult 
 }
 
 export function validateOptionalEmail(rawEmail: string): { isValid: boolean; error: string } {
-  const trimmed = rawEmail.trim();
+  const trimmed = rawEmail.replace(DIRECTIONAL_MARKS, '').trim();
   if (!trimmed) {
     return { isValid: true, error: '' };
+  }
+  if (trimmed.length > 254) {
+    return {
+      isValid: false,
+      error: 'Email address exceeds maximum length (254 characters).',
+    };
   }
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailPattern.test(trimmed)) {

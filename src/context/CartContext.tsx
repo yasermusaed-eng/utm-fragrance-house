@@ -60,7 +60,12 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 const CartToastContext = createContext<CartToastState | null>(null);
-const CartHostsContext = createContext<{ hasOpenedDrawer: boolean; hasOpenedCheckout: boolean } | null>(null);
+const CartHostsContext = createContext<{
+  hasOpenedDrawer: boolean;
+  hasOpenedCheckout: boolean;
+  isDrawerOpen: boolean;
+  isCheckoutOpen: boolean;
+} | null>(null);
 const CartBadgeContext = createContext<number>(0);
 
 export interface CartActionsValue {
@@ -494,8 +499,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const hostsValue = useMemo(
-    () => ({ hasOpenedDrawer, hasOpenedCheckout }),
-    [hasOpenedDrawer, hasOpenedCheckout]
+    () => ({ hasOpenedDrawer, hasOpenedCheckout, isDrawerOpen, isCheckoutOpen }),
+    [hasOpenedDrawer, hasOpenedCheckout, isDrawerOpen, isCheckoutOpen]
   );
 
   const contextValue = useMemo<CartContextValue>(
@@ -562,7 +567,12 @@ export function useCartToast(): CartToastState | null {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useCartHosts(): { hasOpenedDrawer: boolean; hasOpenedCheckout: boolean } {
+export function useCartHosts(): {
+  hasOpenedDrawer: boolean;
+  hasOpenedCheckout: boolean;
+  isDrawerOpen: boolean;
+  isCheckoutOpen: boolean;
+} {
   const ctx = useContext(CartHostsContext);
   if (!ctx) {
     throw new Error('useCartHosts must be used within a CartProvider');

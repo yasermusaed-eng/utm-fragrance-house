@@ -3,15 +3,15 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
+  CaretLeft,
+  CaretRight,
   Clock,
-  Droplets,
-  Layers,
+  Drop,
   ShoppingBag,
+  Stack,
   Wind,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import {
   SIZE_OPTIONS,
   getProductPrice,
@@ -76,12 +76,12 @@ const QuickViewBody: React.FC<{
           sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 46vw, 382px"
         />
 
-        <div className="absolute top-4 left-4 z-20 flex flex-wrap gap-2 pointer-events-none">
-          <span className="inline-flex items-center gap-1 text-[11px] tracking-wider uppercase px-3 py-1 rounded-full bg-[#120306]/92 border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold lining-nums">
-            <Droplets className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+        <div className="absolute top-3.5 left-3.5 z-20 flex flex-wrap gap-2 pointer-events-none">
+          <span className="inline-flex items-center gap-1 text-xs tracking-wider uppercase px-2.5 py-1 rounded-lg bg-[#160408] border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold lining-nums">
+            <Drop className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
             <span>{selectedOil}% oil</span>
           </span>
-          <span className="text-[11px] tracking-wider uppercase px-3 py-1 rounded-full bg-[#24070f]/92 border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold">
+          <span className="text-xs tracking-wider uppercase px-2.5 py-1 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold">
             {product.family}
           </span>
         </div>
@@ -89,35 +89,35 @@ const QuickViewBody: React.FC<{
 
       {/* Right: Product Details, Notes & Add to Cart */}
       <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
-        <div className="space-y-5 pr-8">
+        <div className="space-y-4 pr-8">
           <div className="space-y-2">
             {hasSiblings && (
               <div className="flex items-center gap-2 mb-1">
-                <div className="inline-flex items-center gap-1 bg-[#140307] border border-[#D4AF37]/30 rounded-full p-0.5">
+                <div className="inline-flex items-center gap-1 bg-[#1d050c] border border-[#D4AF37]/30 rounded-lg p-0.5">
                   <button
                     type="button"
                     onClick={onPrev}
                     aria-label="Previous fragrance"
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-[#E2D4C6] hover:text-[#140306] hover:bg-[#D4AF37] transition-colors cursor-pointer"
+                    className="w-11 h-11 rounded-lg flex items-center justify-center text-[#E2D4C6] hover:text-[#140306] hover:bg-[#D4AF37] transition-colors cursor-pointer"
                   >
-                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    <CaretLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
-                  <span className="text-[10px] font-mono tracking-wider text-[#F6E3B4] px-2 lining-nums">
+                  <span className="text-xs font-mono tracking-wider text-[#F6E3B4] px-2 lining-nums">
                     {indexLabel}
                   </span>
                   <button
                     type="button"
                     onClick={onNext}
                     aria-label="Next fragrance"
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-[#E2D4C6] hover:text-[#140306] hover:bg-[#D4AF37] transition-colors cursor-pointer"
+                    className="w-11 h-11 rounded-lg flex items-center justify-center text-[#E2D4C6] hover:text-[#140306] hover:bg-[#D4AF37] transition-colors cursor-pointer"
                   >
-                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    <CaretRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
             )}
             <div>
-              <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#D4AF37] block mb-1.5">
+              <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#D4AF37] block mb-1.5">
                 {product.house}
               </span>
               <Dialog.Title className="font-cinzel text-2xl sm:text-3xl font-bold text-white leading-tight">
@@ -134,13 +134,13 @@ const QuickViewBody: React.FC<{
           </Dialog.Description>
 
           {/* Longevity & Projection */}
-          <div className="interactive-box grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border border-[#D4AF37]/20">
+          <div className="surface-box grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-lg border border-[#D4AF37]/20">
             <div className="flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <div className="text-[10px] text-[#B8A79A] uppercase tracking-wider">Longevity</div>
+                <div className="text-xs text-[#B8A79A] uppercase tracking-wider">Longevity</div>
                 <div className="text-xs font-semibold text-white">{product.longevity}</div>
-                <div className="text-[10px] text-[#C5B3A3] mt-0.5 leading-snug">
+                <div className="text-xs text-[#C5B3A3] mt-0.5 leading-snug">
                   Strong extract hold; softens or shifts naturally in humid or rainy weather.
                 </div>
               </div>
@@ -148,16 +148,16 @@ const QuickViewBody: React.FC<{
             <div className="flex items-start gap-2.5">
               <Wind className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <div className="text-[10px] text-[#B8A79A] uppercase tracking-wider">Projection</div>
+                <div className="text-xs text-[#B8A79A] uppercase tracking-wider">Projection</div>
                 <div className="text-xs font-semibold text-white">{product.projection}</div>
               </div>
             </div>
           </div>
 
           {/* Notes Pyramid */}
-          <div className="interactive-box p-4 border border-[#D4AF37]/25 rounded-xl space-y-2 text-xs">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F6E3B4] mb-1">
-              <Layers className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+          <div className="surface-box p-4 border border-[#D4AF37]/25 rounded-lg space-y-2 text-xs">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1">
+              <Stack className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
               <span>Olfactive Pyramid</span>
             </div>
             <div>
@@ -204,16 +204,15 @@ const QuickViewBody: React.FC<{
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedSize(opt.size)}
-                  className={`min-h-[48px] px-4 py-2.5 rounded-xl text-left transition-[transform,opacity,border-color,color] cursor-pointer tactile-press ${isSelected
-                    ? 'btn-gold-active gold-shimmer'
-                    : 'btn-gold-option hover:text-white'
-                    }`}
+                  className={`min-h-[48px] px-4 py-2.5 rounded-lg text-left cursor-pointer tactile-press ${
+                    isSelected ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
+                  }`}
                 >
                   <div className="flex items-center justify-between text-xs font-bold lining-nums">
-                    <span>{opt.size}</span>
+                    <span>{opt.size}{opt.badge ? ' *' : ''}</span>
                     <span>{formatRM(optTotal)}</span>
                   </div>
-                  <div className={`text-[10px] mt-0.5 ${isSelected ? 'text-[#140306]/80 font-medium' : 'text-[#B8A79A]'}`}>
+                  <div className={`text-xs mt-0.5 ${isSelected ? 'text-[#140306] font-medium' : 'text-[#B8A79A]'}`}>
                     {opt.label}
                   </div>
                 </button>
@@ -221,14 +220,13 @@ const QuickViewBody: React.FC<{
             })}
           </div>
 
-          {/* Oil Concentration Selector: 30% Standard vs 50% Extrait */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="uppercase tracking-wider text-[#B8A79A] font-semibold">
                 Oil Concentration
               </span>
               {selectedOil === 50 && (
-                <span className="text-[11px] font-bold text-[#F6E3B4]">
+                <span className="text-xs font-bold text-[#F6E3B4]">
                   +RM {EXTRA_50_OIL_SURCHARGE[selectedSize]} Extrait Upgrade
                 </span>
               )}
@@ -242,10 +240,9 @@ const QuickViewBody: React.FC<{
                 type="button"
                 aria-pressed={selectedOil === 30}
                 onClick={() => setSelectedOil(30)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-[transform,opacity,border-color,color] cursor-pointer tactile-press ${selectedOil === 30
-                  ? 'btn-gold-active gold-shimmer'
-                  : 'btn-gold-option hover:text-white'
-                  }`}
+                className={`min-h-[44px] px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                  selectedOil === 30 ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
+                }`}
               >
                 30% Standard
               </button>
@@ -253,10 +250,9 @@ const QuickViewBody: React.FC<{
                 type="button"
                 aria-pressed={selectedOil === 50}
                 onClick={() => setSelectedOil(50)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-[transform,opacity,border-color,color] cursor-pointer tactile-press ${selectedOil === 50
-                  ? 'btn-gold-active gold-shimmer'
-                  : 'btn-gold-option hover:text-white'
-                  }`}
+                className={`min-h-[44px] px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                  selectedOil === 50 ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
+                }`}
               >
                 50% Extrait (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})
               </button>
@@ -267,7 +263,7 @@ const QuickViewBody: React.FC<{
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex-1 min-h-[48px] py-3.5 px-5 rounded-xl btn-gold-primary gold-shimmer tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer lining-nums"
+              className="flex-1 min-h-[48px] py-3.5 px-5 rounded-lg btn-gold-primary tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer lining-nums"
             >
               <ShoppingBag className="w-4 h-4" aria-hidden="true" />
               <span>Add to Cart · {formatRM(currentPrice)}</span>
@@ -275,7 +271,7 @@ const QuickViewBody: React.FC<{
             <button
               type="button"
               onClick={handleBuyNow}
-              className="sm:w-auto min-h-[48px] py-3.5 px-5 rounded-xl btn-gold-outline tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="sm:w-auto min-h-[48px] py-3.5 px-5 rounded-lg btn-gold-outline tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0"
             >
               <span>Order Now</span>
               <ArrowRight className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
@@ -332,68 +328,68 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
 
   return (
     <MotionConfig reducedMotion="user">
-    <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <AnimatePresence>
-        {product && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.22 }}
-                className="fixed inset-0 z-50 bg-[#070103]/85 backdrop-blur-[4px]"
-              />
-            </Dialog.Overlay>
+      <Dialog.Root
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
+      >
+        <AnimatePresence>
+          {product && (
+            <Dialog.Portal forceMount>
+              <Dialog.Overlay asChild>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="fixed inset-0 z-50 bg-black/82"
+                />
+              </Dialog.Overlay>
 
-            <Dialog.Content asChild>
-              <motion.div
-                initial={{ opacity: 0, scale: 1.028, y: 6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98, y: 8 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 glass-modal rounded-3xl border border-[#D4AF37]/40 shadow-[0_28px_80px_rgba(0,0,0,0.9)] overflow-hidden focus:outline-none"
-              >
-                <Dialog.Close asChild>
-                  <button
-                    type="button"
-                    aria-label="Close product quick view"
-                    className="tactile-press absolute top-3.5 right-3.5 z-30 w-11 h-11 rounded-full bg-[#1a040a]/90 border border-[#D4AF37]/35 text-[#B8A79A] hover:text-white hover:border-[#F6E3B4] flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <X className="w-5 h-5" aria-hidden="true" />
-                  </button>
-                </Dialog.Close>
+              <Dialog.Content asChild>
+                <motion.div
+                  initial={{ opacity: 0, scale: 1.02, y: 6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98, y: 8 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 surface-modal rounded-xl border border-[#D4AF37]/40 overflow-hidden focus:outline-none"
+                >
+                  <Dialog.Close asChild>
+                    <button
+                      type="button"
+                      aria-label="Close product quick view"
+                      className="tactile-press absolute top-3.5 right-3.5 z-30 w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/35 text-[#B8A79A] hover:text-white hover:border-[#F6E3B4] flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <X className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  </Dialog.Close>
 
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={product.id}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <QuickViewBody
-                      product={product}
-                      initialSize={initialSize}
-                      hasSiblings={hasSiblings}
-                      indexLabel={indexLabel}
-                      onPrev={handlePrev}
-                      onNext={handleNext}
-                      onClose={onClose}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={product.id}
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <QuickViewBody
+                        product={product}
+                        initialSize={initialSize}
+                        hasSiblings={hasSiblings}
+                        indexLabel={indexLabel}
+                        onPrev={handlePrev}
+                        onNext={handleNext}
+                        onClose={onClose}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          )}
+        </AnimatePresence>
+      </Dialog.Root>
     </MotionConfig>
   );
 };

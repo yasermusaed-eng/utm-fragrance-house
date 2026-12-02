@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Flame, CheckCircle2, Clock } from 'lucide-react';
+import { CheckCircle, Clock, Fire } from '@phosphor-icons/react';
 import { DROP_DATE, DROP_CONFIG, DROP_CLAIMED_BOTTLES } from '../config/fragranceConfig';
 import { getClaimedLocalBottlesCount, ORDERS_UPDATED_EVENT } from '../utils/orderSummaryLite';
 
@@ -55,14 +55,13 @@ export const DropCountdown: React.FC = () => {
 
   return (
     <div className="w-full">
-      <div className="relative overflow-hidden rounded-2xl glass-panel glass-panel-hover border border-[#D4AF37]/35 p-5 sm:p-6 shadow-2xl text-left">
-        <div className="flex flex-col gap-5 relative z-10">
-          
+      <div className="rounded-xl surface-panel border border-[#D4AF37]/35 p-5 sm:p-6 text-left">
+        <div className="flex flex-col gap-5">
           {/* Top: Scarcity Progress Bar (X / 70 bottles claimed) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
-                <Flame className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
+                <Fire className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
                 <span>{DROP_CONFIG.dropNumber} Batch Allocation</span>
               </span>
               <span className="text-xs font-bold text-[#F6E3B4] lining-nums">
@@ -70,9 +69,8 @@ export const DropCountdown: React.FC = () => {
               </span>
             </div>
 
-            {/* Scarcity Progress Bar */}
             <div
-              className="w-full h-3 rounded-full bg-[#120306] border border-[#D4AF37]/30 p-0.5 overflow-hidden"
+              className="w-full h-3 rounded-lg bg-[#0e0205] border border-[#D4AF37]/30 p-0.5 overflow-hidden"
               role="progressbar"
               aria-valuenow={claimedCount}
               aria-valuemin={0}
@@ -80,33 +78,33 @@ export const DropCountdown: React.FC = () => {
               aria-label={`${claimedCount} of ${DROP_CONFIG.maxBottles} Drop 01 bottles claimed`}
             >
               <div
-                className="w-full h-full rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F6E3B4] to-[#D4AF37] origin-left transition-transform duration-700"
+                className="w-full h-full rounded bg-[#D4AF37] origin-left transition-transform duration-700"
                 style={{ transform: `scaleX(${progressPercent / 100})` }}
               />
             </div>
 
-            <p className="text-[11px] sm:text-xs text-[#C9B7A7] lining-nums">
+            <p className="text-xs text-[#C9B7A7] lining-nums">
               Serial numbers <strong className="text-white">#01/{DROP_CONFIG.maxBottles}</strong> to{' '}
               <strong className="text-white">#{DROP_CONFIG.maxBottles}/{DROP_CONFIG.maxBottles}</strong> · Includes compounding certificate.
             </p>
           </div>
 
-          {/* Bottom: Countdown or "Pre-orders open" Status */}
+          {/* Bottom: Countdown or Pre-orders open */}
           <div className="border-t border-[#D4AF37]/20 pt-4 flex flex-col items-start justify-center">
             {timeLeft.isOpen ? (
-              <div className="w-full flex flex-col items-center md:items-end text-center md:text-right">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/75 border border-emerald-500/45 text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <div className="w-full flex flex-col items-start sm:items-end text-left sm:text-right">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/45 text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">
+                  <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
                   <span>{DROP_CONFIG.openStateLabel}</span>
                 </div>
-                <span className="text-[11px] text-[#C9B7A7] mt-2">
+                <span className="text-xs text-[#C9B7A7] mt-2">
                   {DROP_CONFIG.liveSubtext}
                 </span>
               </div>
             ) : (
-              <div className="w-full flex flex-col items-center md:items-end">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B4] mb-2">
-                  <Clock className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+              <div className="w-full flex flex-col items-start sm:items-end">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#F6E3B4] mb-2">
+                  <Clock className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
                   <span>Drop Countdown</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -118,11 +116,11 @@ export const DropCountdown: React.FC = () => {
                   ].map((unit, idx) => (
                     <React.Fragment key={unit.label}>
                       {idx > 0 && <span className="text-[#D4AF37] font-bold">:</span>}
-                      <div className="interactive-box flex flex-col items-center border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 min-w-[48px]">
+                      <div className="surface-box flex flex-col items-center border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 min-w-[48px]">
                         <span className="font-cinzel text-base sm:text-lg font-bold text-[#F6E3B4] lining-nums leading-none">
                           {String(unit.val).padStart(2, '0')}
                         </span>
-                        <span className="text-[9px] uppercase tracking-wider text-[#B8A79A] mt-0.5">
+                        <span className="text-xs uppercase tracking-wider text-[#B8A79A] mt-0.5">
                           {unit.label}
                         </span>
                       </div>
@@ -132,7 +130,6 @@ export const DropCountdown: React.FC = () => {
               </div>
             )}
           </div>
-
         </div>
       </div>
     </div>

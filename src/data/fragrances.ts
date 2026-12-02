@@ -20,14 +20,12 @@ export interface Product {
   price50: number;
   image: string;
   shortDescription: string;
-  descriptionNeedsReview?: boolean;
   subtitle: string;
   badge?: string;
   notes: ScentNotes;
   projection: string;
   longevity: string;
   recommendedFor: string;
-  colorGradient: string;
   inStock?: boolean;
 }
 
@@ -50,16 +48,16 @@ export const SIZE_OPTIONS: SizeOption[] = [
     size: '30ml',
     ml: 30,
     label: 'Pocket Edition',
-    description: 'Perfect for backpacks, gym lockers & on-the-go reapplication.',
-    sprayEstimate: '~360 ultra-fine sprays (2 months daily)'
+    description: 'Compact 30ml bottle built for backpacks, gym bags, and daily carry.',
+    sprayEstimate: '~360 sprays (~2 months daily)'
   },
   {
     size: '50ml',
     ml: 50,
     label: 'Daily Signature',
     badge: 'Most Popular',
-    description: 'Core hero bottle. Provides 3–4 months of daily luxury wear.',
-    sprayEstimate: '~600 ultra-fine sprays (4 months daily)'
+    description: 'Full 50ml bottle lasting 3–4 months of daily campus wear.',
+    sprayEstimate: '~600 sprays (3–4 months daily)'
   }
 ];
 
@@ -131,7 +129,7 @@ export const PICKUP_STATIONS: PickupStation[] = [
     location: 'Arked Meranti Outdoor Cafe Tables, UTM Skudai',
     hours: "Aligned with you via WhatsApp",
     detail: 'Outdoor cafe tables · Date & time aligned via WhatsApp',
-    desc: 'Central campus pickup station right beside main student dining.'
+    desc: 'Outdoor tables beside student dining at Arked Meranti.'
   },
   {
     id: 'psz',
@@ -139,7 +137,7 @@ export const PICKUP_STATIONS: PickupStation[] = [
     location: 'Perpustakaan Sultanah Zanariah (PSZ) Main Entrance Foyer',
     hours: "Aligned with you via WhatsApp",
     detail: 'Main entrance foyer · Date & time aligned via WhatsApp',
-    desc: 'Cool air-conditioned pickup spot right at the main library entrance.'
+    desc: 'Main entrance foyer inside PSZ Library.'
   },
   {
     id: 'melawis',
@@ -147,6 +145,6 @@ export const PICKUP_STATIONS: PickupStation[] = [
     location: 'Melawis Apartment, Taman Universiti, Skudai',
     hours: "Aligned with you via WhatsApp",
     detail: 'Melawis Apartment, Taman U · Date & time aligned via WhatsApp',
-    desc: 'Convenient pickup point at Melawis Apartment for Taman Universiti & UTM students.'
+    desc: 'Taman Universiti collection hub near UTM campus.'
   }
 ];

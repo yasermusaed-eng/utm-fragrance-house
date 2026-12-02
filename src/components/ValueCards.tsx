@@ -1,38 +1,44 @@
 import React from 'react';
-import { OIL_CONCENTRATION, formatRM } from '../config/fragranceConfig';
+import { OIL_CONCENTRATION, OIL_CONCENTRATION_LABEL, formatRM } from '../config/fragranceConfig';
 import { MIN_BOTTLE_PRICE, SIZE_OPTIONS } from '../data/fragrances';
 
 const SPEC_ITEMS = [
   {
     id: 'concentration',
     title: `${OIL_CONCENTRATION}% Oil`,
-    desc: 'High-potency European concentrate sealed with crimped metallic gold atomizers.',
+    desc: 'High-oil concentrate sealed with crimped metallic gold atomizers.',
+    featured: true,
   },
   {
     id: 'longevity',
-    title: 'All-Day Longevity',
-    desc: 'Strong all-day projection from high oil purity—naturally softens or adapts depending on humid or rainy weather.',
+    title: 'All-Day Hold',
+    desc: 'Strong all-day projection that shifts naturally in humid or rainy weather.',
+    featured: false,
   },
   {
     id: 'pricing',
-    title: `From ${formatRM(MIN_BOTTLE_PRICE)}`,
-    desc: `Student-conscious pricing across ${SIZE_OPTIONS.length} bottle sizes (30ml & 50ml).`,
-  },
-  {
-    id: 'pickup',
-    title: `${formatRM(0)} Pickup`,
-    desc: 'Zero delivery fees at Arked Meranti, PSZ Library & Melawis Apartment (Taman U).',
+    title: `From ${formatRM(MIN_BOTTLE_PRICE)} · ${formatRM(0)} Pickup`,
+    desc: `${SIZE_OPTIONS.length} bottle sizes (30ml & 50ml) with free pickup at Arked Meranti, PSZ Library & Melawis Apartment.`,
+    featured: false,
   },
 ];
 
 export const ValueCards: React.FC = React.memo(() => {
   return (
-    <section aria-label="Brand Highlights" className="py-8 sm:py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <section aria-label="Brand Highlights" className="py-8 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="surface-panel rounded-xl p-6 text-left">
+        <p className="text-sm text-[#E2D4C6] leading-relaxed">
+          Independent fragrance compounders at Universiti Teknologi Malaysia offering {OIL_CONCENTRATION_LABEL} at student prices.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {SPEC_ITEMS.map((item) => (
           <div
             key={item.id}
-            className="glass-panel glass-panel-hover rounded-2xl p-5 sm:p-6 text-left flex flex-col justify-between gap-2"
+            className={`surface-panel surface-panel-hover rounded-xl p-5 sm:p-6 text-left flex flex-col justify-between gap-2 ${
+              item.featured ? 'border-[#D4AF37]' : ''
+            }`}
           >
             <h2 className="text-lg sm:text-xl font-bold text-[#F6E3B4] font-cinzel lining-nums leading-snug">
               {item.title}

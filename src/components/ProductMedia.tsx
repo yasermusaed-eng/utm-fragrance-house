@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { PerfumePlaceholder } from './PerfumePlaceholder';
+import { PerfumeBottleFallback } from './PerfumeBottleFallback';
 
 interface ProductMediaProps {
   src?: string;
@@ -55,7 +55,7 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
   }, [src]);
 
   if (!src || status === 'error') {
-    return <PerfumePlaceholder name={name} family={family} compact={compact} />;
+    return <PerfumeBottleFallback name={name} family={family} compact={compact} />;
   }
 
   const responsive = getPerfumeResponsiveMeta(src);
@@ -83,12 +83,12 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         }
       }}
       onError={() => setStatus('error')}
-      className={`w-full h-full object-cover object-center transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`w-full h-full object-cover object-center transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         status === 'loaded'
           ? compact
-            ? 'opacity-100 scale-100'
-            : 'opacity-100 scale-100 group-hover:scale-[1.04]'
-          : 'opacity-0 scale-[1.03]'
+            ? 'opacity-100'
+            : 'opacity-100 group-hover:scale-[1.03]'
+          : 'opacity-0'
       }`}
     />
   );
@@ -118,11 +118,6 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
       ) : (
         imgElement
       )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#0e0205]/25 via-transparent to-[#0e0205]/35"
-      />
-      {!compact && <div aria-hidden="true" className="media-veil" />}
     </div>
   );
 };
