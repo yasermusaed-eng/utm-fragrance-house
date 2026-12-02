@@ -14,12 +14,24 @@
     "subtitle": "Calabrian Bergamot, Sichuan Pepper & Raw Ambroxan",
     "badge": "Monster Projection",
     "notes": {
-      "top": ["Reggio Calabria Bergamot", "Cracked Black Pepper"],
-      "heart": ["Sichuan Pepper", "Provence Lavender", "Star Anise", "Nutmeg"],
-      "base": ["Ambroxan", "Papua New Guinean Vanilla", "Atlas Cedar"]
+      "top": [
+        "Reggio Calabria Bergamot",
+        "Cracked Black Pepper"
+      ],
+      "heart": [
+        "Sichuan Pepper",
+        "Provence Lavender",
+        "Star Anise",
+        "Nutmeg"
+      ],
+      "base": [
+        "Ambroxan",
+        "Papua New Guinean Vanilla",
+        "Atlas Cedar"
+      ]
     },
     "projection": "9.5/10 High Projection",
-    "longevity": "9–11+ Hours",
+    "longevity": "Strong All-Day Hold · Weather-Responsive",
     "recommendedFor": "Evening hangouts, presentations, high-impact first impressions",
     "colorGradient": "from-blue-600/20 via-indigo-950/20 to-transparent",
     "inStock": true
@@ -39,12 +51,25 @@
     "subtitle": "Crisp Green Apple, Aromatic Sage & Dark Cedarwood",
     "badge": "All-Day Signature",
     "notes": {
-      "top": ["Green Apple", "Ginger", "Bergamot"],
-      "heart": ["French Sage", "Juniper Berries", "Geranium"],
-      "base": ["Amberwood", "Tonka Bean", "Cedarwood", "Olibanum"]
+      "top": [
+        "Green Apple",
+        "Ginger",
+        "Bergamot"
+      ],
+      "heart": [
+        "French Sage",
+        "Juniper Berries",
+        "Geranium"
+      ],
+      "base": [
+        "Amberwood",
+        "Tonka Bean",
+        "Cedarwood",
+        "Olibanum"
+      ]
     },
     "projection": "8.5/10 Crisp & Magnetic",
-    "longevity": "8–10 Hours",
+    "longevity": "Solid Daily Hold · Weather-Responsive",
     "recommendedFor": "Daily classes, humid afternoon walks, clean semi-formal wear",
     "colorGradient": "from-sky-500/20 via-slate-900/20 to-transparent",
     "inStock": true
@@ -64,12 +89,24 @@
     "subtitle": "Crisp Green Apple, Italian Mint & Tonka Bean",
     "badge": "Campus Crowd-Pleaser",
     "notes": {
-      "top": ["Italian Lemon Zest", "Crisp Green Apple", "Crushed Mint"],
-      "heart": ["Venezuelan Tonka Bean", "Ambroxan Crystals", "Geranium Flower"],
-      "base": ["Madagascar Vanilla", "Virginian Cedarwood", "Oakmoss"]
+      "top": [
+        "Italian Lemon Zest",
+        "Crisp Green Apple",
+        "Crushed Mint"
+      ],
+      "heart": [
+        "Venezuelan Tonka Bean",
+        "Ambroxan Crystals",
+        "Geranium Flower"
+      ],
+      "base": [
+        "Madagascar Vanilla",
+        "Virginian Cedarwood",
+        "Oakmoss"
+      ]
     },
     "projection": "9/10 Room Filler",
-    "longevity": "9–11 Hours",
+    "longevity": "Strong Daily Hold · Weather-Responsive",
     "recommendedFor": "Weekend vibes, casual dining, gym evenings & nights out",
     "colorGradient": "from-emerald-500/20 via-teal-950/20 to-transparent",
     "inStock": true
@@ -89,12 +126,26 @@
     "subtitle": "French Lavender, Fresh Mint & Warm Bourbon Vanilla",
     "badge": "Night & Date Favorite",
     "notes": {
-      "top": ["Cardamom", "Fresh Mint Leaves", "Bergamot", "Artemisia"],
-      "heart": ["Lavender", "Orange Blossom", "Cinnamon Bark"],
-      "base": ["Bourbon Vanilla", "Tonka Bean", "Sandalwood", "Golden Amber"]
+      "top": [
+        "Cardamom",
+        "Fresh Mint Leaves",
+        "Bergamot",
+        "Artemisia"
+      ],
+      "heart": [
+        "Lavender",
+        "Orange Blossom",
+        "Cinnamon Bark"
+      ],
+      "base": [
+        "Bourbon Vanilla",
+        "Tonka Bean",
+        "Sandalwood",
+        "Golden Amber"
+      ]
     },
     "projection": "8.5/10 Warm & Enveloping",
-    "longevity": "9–11 Hours",
+    "longevity": "Long-Lasting · Weather-Responsive",
     "recommendedFor": "Study dates, library sessions, air-conditioned lecture halls",
     "colorGradient": "from-amber-600/20 via-yellow-950/20 to-transparent",
     "inStock": true
@@ -114,12 +165,23 @@
     "subtitle": "Golden Amber, Arabian Florals & Velvet White Musk",
     "badge": "Arabian Classic",
     "notes": {
-      "top": ["Bergamot", "Warm Eastern Spices"],
-      "heart": ["Jasmine", "Rose Petals", "Creamy Honeyed Woods"],
-      "base": ["Golden Amber", "White Musk", "Sandalwood"]
+      "top": [
+        "Bergamot",
+        "Warm Eastern Spices"
+      ],
+      "heart": [
+        "Jasmine",
+        "Rose Petals",
+        "Creamy Honeyed Woods"
+      ],
+      "base": [
+        "Golden Amber",
+        "White Musk",
+        "Sandalwood"
+      ]
     },
     "projection": "8.5/10 Rich & Radiant",
-    "longevity": "10+ Hours",
+    "longevity": "Rich Extended Hold · Weather-Responsive",
     "recommendedFor": "Friday prayers, festive gatherings, warm evening wear",
     "colorGradient": "from-amber-500/20 via-rose-950/20 to-transparent",
     "inStock": true
@@ -139,12 +201,25 @@
     "subtitle": "Smoky Birch, Charred Pineapple & Royal Oakmoss",
     "badge": "Reserve Signature",
     "notes": {
-      "top": ["Calabrian Bergamot", "Grilled Pineapple", "Blackcurrant"],
-      "heart": ["Smoky Birch", "Moroccan Jasmine", "Patchouli"],
-      "base": ["Oakmoss", "Ambergris Accord", "Cedarwood", "Musk"]
+      "top": [
+        "Calabrian Bergamot",
+        "Grilled Pineapple",
+        "Blackcurrant"
+      ],
+      "heart": [
+        "Smoky Birch",
+        "Moroccan Jasmine",
+        "Patchouli"
+      ],
+      "base": [
+        "Oakmoss",
+        "Ambergris Accord",
+        "Cedarwood",
+        "Musk"
+      ]
     },
     "projection": "9/10 Commanding Trail",
-    "longevity": "10–12 Hours",
+    "longevity": "Strong Daily Hold · Weather-Responsive",
     "recommendedFor": "Presentations, formal events, leadership & confidence",
     "colorGradient": "from-stone-400/20 via-amber-950/20 to-transparent",
     "inStock": true
@@ -164,12 +239,23 @@
     "subtitle": "Chilled Green Tea, Bergamot & Crisp Mineral Musk",
     "badge": "Prestige Fresh",
     "notes": {
-      "top": ["Bergamot", "Mandarin Orange"],
-      "heart": ["Silver Green Tea", "Blackcurrant"],
-      "base": ["Galbanum", "White Musk", "Sandalwood", "Petitgrain"]
+      "top": [
+        "Bergamot",
+        "Mandarin Orange"
+      ],
+      "heart": [
+        "Silver Green Tea",
+        "Blackcurrant"
+      ],
+      "base": [
+        "Galbanum",
+        "White Musk",
+        "Sandalwood",
+        "Petitgrain"
+      ]
     },
     "projection": "8/10 Clean & Airy",
-    "longevity": "8–10 Hours",
+    "longevity": "Clean All-Day Hold · Weather-Responsive",
     "recommendedFor": "Peak midday tropical heat, library study, crisp white shirt wear",
     "colorGradient": "from-cyan-400/20 via-slate-900/20 to-transparent",
     "inStock": true
@@ -189,12 +275,24 @@
     "subtitle": "Smoky Agarwood, Incense Tears & Dark Raspberry",
     "badge": "Ultra-Luxury Oud",
     "notes": {
-      "top": ["Blackcurrant-Raspberry Accord", "Saffron Threads"],
-      "heart": ["Rose Petals", "Geranium", "Smoky Birch"],
-      "base": ["Aged Agarwood (Oud)", "Incense", "Benzoin Resin", "Amberwood"]
+      "top": [
+        "Blackcurrant-Raspberry Accord",
+        "Saffron Threads"
+      ],
+      "heart": [
+        "Rose Petals",
+        "Geranium",
+        "Smoky Birch"
+      ],
+      "base": [
+        "Aged Agarwood (Oud)",
+        "Incense",
+        "Benzoin Resin",
+        "Amberwood"
+      ]
     },
     "projection": "10/10 Nuclear Sillage",
-    "longevity": "12–16+ Hours",
+    "longevity": "Deep Extended Hold · Weather-Responsive",
     "recommendedFor": "Cool nights, upscale dinners, black-tie occasions",
     "colorGradient": "from-amber-700/20 via-stone-950/20 to-transparent",
     "inStock": true
@@ -214,12 +312,21 @@
     "subtitle": "Radiant Saffron, Spun Amberwood & Cedar Resin",
     "badge": "Iconic Elixir",
     "notes": {
-      "top": ["Egyptian Jasmine", "Crimson Saffron"],
-      "heart": ["Amberwood", "Mineral Ambergris Accord"],
-      "base": ["Fir Resin", "Virginia Cedarwood"]
+      "top": [
+        "Egyptian Jasmine",
+        "Crimson Saffron"
+      ],
+      "heart": [
+        "Amberwood",
+        "Mineral Ambergris Accord"
+      ],
+      "base": [
+        "Fir Resin",
+        "Virginia Cedarwood"
+      ]
     },
     "projection": "9.5/10 Radiant Halo",
-    "longevity": "12+ Hours",
+    "longevity": "Radiant Long Hold · Weather-Responsive",
     "recommendedFor": "Special evenings, signature unisex trail, compliments magnet",
     "colorGradient": "from-rose-600/20 via-amber-950/20 to-transparent",
     "inStock": true
@@ -239,12 +346,24 @@
     "subtitle": "Dark Aged Oud, Spiced Velvet Rose & Labdanum",
     "badge": "Deep Oriental Oud",
     "notes": {
-      "top": ["Black Pepper", "Nutmeg", "Saffron"],
-      "heart": ["Dark Damask Rose", "Guaiac Wood"],
-      "base": ["Black Agarwood (Oud)", "Labdanum", "Smoky Amber", "Patchouli"]
+      "top": [
+        "Black Pepper",
+        "Nutmeg",
+        "Saffron"
+      ],
+      "heart": [
+        "Dark Damask Rose",
+        "Guaiac Wood"
+      ],
+      "base": [
+        "Black Agarwood (Oud)",
+        "Labdanum",
+        "Smoky Amber",
+        "Patchouli"
+      ]
     },
     "projection": "9.5/10 Bold & Intoxicating",
-    "longevity": "12–14+ Hours",
+    "longevity": "Rich Extended Hold · Weather-Responsive",
     "recommendedFor": "Nights out, formal traditional wear, heavy-oud lovers",
     "colorGradient": "from-purple-900/25 via-stone-950/20 to-transparent",
     "inStock": true
@@ -264,12 +383,20 @@
     "subtitle": "Fiery Cardamom, Salted Toffee & Dark Amberwood",
     "badge": "Date Night Magnet",
     "notes": {
-      "top": ["Green Cardamom"],
-      "heart": ["Warm Toffee Accord", "Caramelized Sugar"],
-      "base": ["Amberwood", "Dark Woody Base"]
+      "top": [
+        "Green Cardamom"
+      ],
+      "heart": [
+        "Warm Toffee Accord",
+        "Caramelized Sugar"
+      ],
+      "base": [
+        "Amberwood",
+        "Dark Woody Base"
+      ]
     },
     "projection": "9/10 Seductive Trail",
-    "longevity": "10–12 Hours",
+    "longevity": "Strong Evening Hold · Weather-Responsive",
     "recommendedFor": "Night dates, hangouts, cool evening outings",
     "colorGradient": "from-orange-600/20 via-amber-950/20 to-transparent",
     "inStock": true

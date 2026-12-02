@@ -9,7 +9,6 @@ import { CustomBlendSection } from './components/CustomBlendSection';
 import { PricingSection } from './components/PricingSection';
 import { CompoundingCraft } from './components/CompoundingCraft';
 import { PickupStations } from './components/PickupStations';
-import { TestimonialsSection } from './components/TestimonialsSection';
 import { FAQ } from './components/FAQ';
 import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
@@ -96,7 +95,6 @@ const StorefrontShell: React.FC = () => {
         <PricingSection onOpenOrder={handleOpenOrder} />
         <CompoundingCraft />
         <PickupStations />
-        <TestimonialsSection />
         <FAQ />
         <FinalCTA onOpenOrder={() => handleOpenOrder()} />
       </main>

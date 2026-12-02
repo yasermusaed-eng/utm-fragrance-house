@@ -10,8 +10,8 @@ const SPEC_ITEMS = [
   },
   {
     id: 'longevity',
-    title: '8–12+ Hrs',
-    desc: 'Verified tropical projection through back-to-back lectures & nights out.',
+    title: 'All-Day Longevity',
+    desc: 'Strong all-day projection from high oil purity—naturally softens or adapts depending on humid or rainy weather.',
   },
   {
     id: 'pricing',

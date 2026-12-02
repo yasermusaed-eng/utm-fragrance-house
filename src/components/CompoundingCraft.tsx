@@ -44,7 +44,7 @@ export const CompoundingCraft: React.FC = () => {
           </h2>
           
           <p className="text-sm sm:text-base text-[#D8C7B8] leading-relaxed mb-7">
-            Commercial clone sprays dilute down to 5%–10% to cut costs, vanishing within 90 minutes in Johor’s humidity. Every NUZA Fragrance House bottle follows a strict three-step lab standard:
+            Commercial clone sprays water down oil to cut costs and vanish fast. Every NUZA Fragrance House bottle follows a strict three-step lab standard—keeping longevity and projection genuinely strong, while naturally adjusting in humid or rainy weather:
           </p>
 
           {/* Numbered 3 Steps */}
@@ -114,10 +114,10 @@ export const CompoundingCraft: React.FC = () => {
                       type="button"
                       onClick={() => setSelectedSize(opt.size)}
                       aria-pressed={isSelected}
-                      className={`min-h-[48px] py-2.5 px-3 rounded-xl text-center border text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-[48px] py-2.5 px-3 rounded-xl text-center border text-xs font-bold transition-all cursor-pointer tactile-press ${
                         isSelected
-                          ? 'bg-gradient-to-r from-[#F6E3B4] to-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/30'
-                          : 'bg-[#150408] text-[#E0D0C2] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                          ? 'btn-gold-active gold-shimmer'
+                          : 'btn-gold-option hover:text-white'
                       }`}
                     >
                       <div className="lining-nums text-sm font-extrabold">{opt.size}</div>
@@ -155,9 +155,11 @@ export const CompoundingCraft: React.FC = () => {
             {/* Technical Metric Cards */}
             <div className="grid grid-cols-2 gap-3 mb-6">
               <div className="interactive-box p-3.5 rounded-xl border border-white/10">
-                <span className="text-[10px] text-[#B8A79A] uppercase block font-semibold">Longevity Test</span>
-                <span className="font-cinzel text-base font-bold text-white block mt-0.5 lining-nums">8–12+ Hours</span>
-                <span className="text-[11px] text-emerald-300">Tested in 32°C lecture halls</span>
+                <span className="text-[10px] text-[#B8A79A] uppercase block font-semibold">Longevity &amp; Climate</span>
+                <span className="font-cinzel text-base font-bold text-white block mt-0.5">Strong All-Day Hold</span>
+                <span className="text-[11px] text-[#E2D4C6] block mt-0.5 leading-snug">
+                  Varies naturally in humid or rainy weather
+                </span>
               </div>
 
               <div className="interactive-box p-3.5 rounded-xl border border-white/10">

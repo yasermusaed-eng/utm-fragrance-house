@@ -19,9 +19,9 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     id: 'faq-0',
-    question: 'How long does the fragrance last in Malaysian humidity?',
+    question: 'How long do the perfumes last, and does weather affect them?',
     answer:
-      `Because every bottle is compounded at a verified ${OIL_CONCENTRATION_LABEL} with pure fine fragrance oils, it delivers 8–12+ hours on skin and lingers on clothing all day. Fresh blends (like YSL Y & Creed Silver Mountain Water) stay crisp for 8–10 hours, while richer Amber & Oud creations (like MFK Baccarat Rouge 540, LV Ombre Nomade & Surrati Black Oud) project well past 12+ hours.`
+      `Because every bottle is compounded at verified ${OIL_CONCENTRATION_LABEL} with pure fine fragrance oils, longevity and projection stay strong throughout the day. Like any oil-rich fine extrait, scent projection naturally depends on climate—heavy rain or humid heat can soften diffusion slightly faster, while dry or air-conditioned rooms extend linger time.`
   },
   {
     id: 'faq-1',

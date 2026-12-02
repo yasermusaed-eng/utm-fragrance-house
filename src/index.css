@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+
 @layer base {
   :root {
     /* Apple Platform Optical System Fonts (SF Pro Display / SF Pro Text / system-ui) */
@@ -72,12 +78,15 @@
   input,
   select,
   textarea,
+  [role="dialog"],
   .lining-nums {
+    font-family: var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
     font-feature-settings: "lnum" 1, "tnum" 1;
   }
 
-  body {
+  body,
+  [role="dialog"] {
     background-color: var(--color-maroon-base);
     color: #f5ede4;
     font-family: var(--font-sans);
@@ -86,6 +95,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  body {
     overflow-x: hidden;
   }
 }
@@ -94,7 +106,6 @@
 .font-luxury {
   font-family: var(--font-luxury);
   font-optical-sizing: auto;
-  letter-spacing: -0.015em;
 }
 
 .font-sans {
@@ -371,44 +382,153 @@
   animation: gold-shimmer-sweep 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.btn-gold-active {
+  background: linear-gradient(135deg, #FFF1D0 0%, #F6E3B4 22%, #D4AF37 62%, #A4771F 100%);
+  background-size: 160% 160%;
+  background-position: 0% 0%;
+  color: #140306;
+  border: 1px solid rgba(255, 241, 208, 0.72);
+  font-weight: 700;
+  box-shadow:
+    0 6px 18px -4px rgba(212, 175, 55, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 0.42s ease,
+    filter 0.22s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn-gold-active:hover:not(:disabled) {
+  background-position: 100% 100%;
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 24px -4px rgba(212, 175, 55, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.btn-gold-active:active:not(:disabled) {
+  transform: scale(0.975);
+  filter: brightness(0.96);
+  transition: transform 90ms ease-out, filter 90ms ease-out;
+}
+
+.btn-gold-option {
+  position: relative;
+  background: linear-gradient(150deg, rgba(44, 10, 20, 0.88) 0%, rgba(22, 5, 10, 0.94) 55%, rgba(14, 3, 6, 0.98) 100%);
+  background-size: 150% 150%;
+  background-position: 0% 0%;
+  color: #E2D4C6;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 0.42s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn-gold-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 15%),
+    rgba(246, 227, 180, 0.14),
+    rgba(138, 22, 44, 0.08) 45%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold-option:hover::before {
+    opacity: 1;
+  }
+
+  .btn-gold-option:hover:not(:disabled) {
+    background-position: 100% 100%;
+    border-color: rgba(246, 227, 180, 0.65);
+    color: #FFFFFF;
+    box-shadow: 0 8px 18px -6px rgba(212, 175, 55, 0.2);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-gold-option:active:not(:disabled) {
+  transform: scale(0.975);
+  border-color: rgba(246, 227, 180, 0.72);
+  filter: brightness(1.06);
+  transition: transform 90ms ease-out, filter 90ms ease-out;
+}
+
 /* Consistent Button Hierarchy (minimum 44px tap targets) */
 .btn-gold-primary {
   min-height: 44px;
-  background: linear-gradient(135deg, #F6E3B4 0%, #D4AF37 50%, #A4771F 100%);
+  background: linear-gradient(135deg, #FFF1D0 0%, #F6E3B4 22%, #D4AF37 62%, #A4771F 100%);
+  background-size: 160% 160%;
+  background-position: 0% 0%;
   color: #140306;
   font-weight: 700;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease, box-shadow 0.22s ease;
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 0.42s ease,
+    filter 0.22s ease,
+    box-shadow 0.25s ease;
+  box-shadow:
+    0 6px 18px -4px rgba(212, 175, 55, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .btn-gold-primary:hover:not(:disabled) {
-  filter: brightness(1.07);
-  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.42);
+  background-position: 100% 100%;
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 24px -4px rgba(212, 175, 55, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52);
   transform: translateY(-1px);
 }
 
 .btn-gold-primary:active:not(:disabled) {
   filter: brightness(0.96);
-  transform: translateY(1px);
+  transform: scale(0.975);
+  transition: transform 90ms ease-out, filter 90ms ease-out;
 }
 
 .btn-gold-outline {
   min-height: 44px;
-  background: rgba(34, 7, 14, 0.85);
+  background: linear-gradient(150deg, rgba(46, 10, 21, 0.9) 0%, rgba(24, 5, 11, 0.95) 55%, rgba(14, 3, 6, 0.98) 100%);
+  background-size: 150% 150%;
+  background-position: 0% 0%;
   color: #F6E3B4;
   border: 1px solid rgba(212, 175, 55, 0.45);
   font-weight: 600;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, border-color 0.22s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 208, 0.1);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 0.42s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease;
 }
 
 .btn-gold-outline:hover:not(:disabled) {
-  background: rgba(58, 12, 24, 0.95);
+  background-position: 100% 100%;
   border-color: rgba(246, 227, 180, 0.72);
   color: #FFFFFF;
+  box-shadow:
+    0 10px 22px -8px rgba(212, 175, 55, 0.24),
+    inset 0 1px 0 rgba(255, 241, 208, 0.2);
+  transform: translateY(-1px);
 }
 
 .btn-gold-outline:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.975);
+  transition: transform 90ms ease-out;
 }
 
 .btn-ghost {
@@ -462,48 +582,6 @@ textarea:focus-visible {
 /* Safe area helper for sticky mobile CTA bar */
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-}
-
-/* Swiper custom dark luxury pagination (44x44px hit target around pill) & equal-height slides */
-.testimonial-swiper .swiper-wrapper {
-  align-items: stretch;
-}
-
-.testimonial-swiper .swiper-slide {
-  height: auto;
-  display: flex;
-}
-
-.testimonial-swiper .swiper-pagination-bullet {
-  position: relative;
-  background: transparent;
-  opacity: 1;
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 !important;
-  transition: all 0.25s ease;
-}
-
-.testimonial-swiper .swiper-pagination-bullet::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(212, 175, 55, 0.35);
-  transition: all 0.25s ease;
-}
-
-.testimonial-swiper .swiper-pagination-bullet-active {
-  background: transparent;
-  width: 44px;
-}
-
-.testimonial-swiper .swiper-pagination-bullet-active::after {
-  background: #D4AF37;
-  width: 24px;
 }
 
 /* Respect Reduced Motion Preferences */

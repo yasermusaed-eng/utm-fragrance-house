@@ -355,10 +355,10 @@ export const CustomBlendSection: React.FC = () => {
                           aria-pressed={isActive}
                           onClick={() => handleSelectPreset(preset)}
                           data-testid={`budget-chip-${preset}`}
-                          className={`interactive-box tactile-press min-h-[44px] px-4 py-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer lining-nums ${
+                          className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer lining-nums tactile-press ${
                             isActive
-                              ? '!bg-gradient-to-br !from-[#F6E3B4] !to-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/25'
-                              : 'text-[#E2D4C6] border-[#D4AF37]/30 hover:border-[#F6E3B4] hover:text-white'
+                              ? 'btn-gold-active gold-shimmer'
+                              : 'btn-gold-option hover:text-white'
                           }`}
                         >
                           {formatRM(preset)}
@@ -497,7 +497,7 @@ export const CustomBlendSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={openDrawer}
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#D4AF37] text-[#140306] text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
+                        className="min-h-[44px] px-4 py-2 rounded-xl btn-gold-active gold-shimmer tactile-press text-xs font-bold cursor-pointer"
                       >
                         View Cart
                       </button>

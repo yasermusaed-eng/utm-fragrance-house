@@ -704,10 +704,10 @@ export const CheckoutModal: React.FC = () => {
                                   type="button"
                                   onClick={() => updateStandardSize(item.id, opt.size)}
                                   aria-pressed={item.size === opt.size}
-                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer lining-nums transition-colors ${
+                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer lining-nums transition-all tactile-press ${
                                     item.size === opt.size
-                                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
-                                      : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                      ? 'btn-gold-active gold-shimmer'
+                                      : 'btn-gold-option hover:text-white'
                                   }`}
                                 >
                                   {opt.size}
@@ -723,10 +723,10 @@ export const CheckoutModal: React.FC = () => {
                                   type="button"
                                   onClick={() => updateStandardOilPercent(item.id, conc)}
                                   aria-pressed={item.oilPercent === conc}
-                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer lining-nums transition-colors ${
+                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer lining-nums transition-all tactile-press ${
                                     item.oilPercent === conc
-                                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
-                                      : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                      ? 'btn-gold-active gold-shimmer'
+                                      : 'btn-gold-option hover:text-white'
                                   }`}
                                 >
                                   {conc === OIL_CONCENTRATION_HIGH
@@ -1304,10 +1304,10 @@ export const CheckoutModal: React.FC = () => {
                               type="button"
                               onClick={() => updateStandardOilPercent(item.id, 30)}
                               aria-pressed={item.oilPercent === 30}
-                              className={`min-h-[36px] px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                              className={`min-h-[36px] px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-all tactile-press ${
                                 item.oilPercent === 30
-                                  ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
-                                  : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                  ? 'btn-gold-active gold-shimmer'
+                                  : 'btn-gold-option hover:text-white'
                               }`}
                             >
                               30% Oil
@@ -1316,10 +1316,10 @@ export const CheckoutModal: React.FC = () => {
                               type="button"
                               onClick={() => updateStandardOilPercent(item.id, OIL_CONCENTRATION_HIGH)}
                               aria-pressed={item.oilPercent === OIL_CONCENTRATION_HIGH}
-                              className={`min-h-[36px] px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors lining-nums ${
+                              className={`min-h-[36px] px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-all tactile-press lining-nums ${
                                 item.oilPercent === OIL_CONCENTRATION_HIGH
-                                  ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4]'
-                                  : 'bg-[#120306] text-[#C9B7A7] border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                                  ? 'btn-gold-active gold-shimmer'
+                                  : 'btn-gold-option hover:text-white'
                               }`}
                             >
                               50% Oil (+{formatRM(surcharge50)})

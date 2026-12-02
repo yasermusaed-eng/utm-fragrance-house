@@ -133,16 +133,19 @@ const QuickViewBody: React.FC<{
           </Dialog.Description>
 
           {/* Longevity & Projection */}
-          <div className="interactive-box grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-[#D4AF37]/20">
-            <div className="flex items-center gap-2.5">
-              <Clock className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
+          <div className="interactive-box grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border border-[#D4AF37]/20">
+            <div className="flex items-start gap-2.5">
+              <Clock className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <div className="text-[10px] text-[#B8A79A] uppercase tracking-wider">Longevity</div>
                 <div className="text-xs font-semibold text-white">{product.longevity}</div>
+                <div className="text-[10px] text-[#C5B3A3] mt-0.5 leading-snug">
+                  Strong extract hold; softens or shifts naturally in humid or rainy weather.
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Wind className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
+            <div className="flex items-start gap-2.5">
+              <Wind className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <div className="text-[10px] text-[#B8A79A] uppercase tracking-wider">Projection</div>
                 <div className="text-xs font-semibold text-white">{product.projection}</div>
@@ -200,10 +203,10 @@ const QuickViewBody: React.FC<{
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedSize(opt.size)}
-                  className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`min-h-[48px] px-4 py-2.5 rounded-xl text-left transition-all cursor-pointer tactile-press ${
                     isSelected
-                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/25'
-                      : 'bg-[#18040a] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+                      ? 'btn-gold-active gold-shimmer'
+                      : 'btn-gold-option hover:text-white'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-bold lining-nums">
@@ -239,10 +242,10 @@ const QuickViewBody: React.FC<{
                 type="button"
                 aria-pressed={selectedOil === 30}
                 onClick={() => setSelectedOil(30)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer tactile-press ${
                   selectedOil === 30
-                    ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/25'
-                    : 'bg-[#18040a] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+                    ? 'btn-gold-active gold-shimmer'
+                    : 'btn-gold-option hover:text-white'
                 }`}
               >
                 30% Standard
@@ -251,10 +254,10 @@ const QuickViewBody: React.FC<{
                 type="button"
                 aria-pressed={selectedOil === 50}
                 onClick={() => setSelectedOil(50)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer tactile-press ${
                   selectedOil === 50
-                    ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-md shadow-[#D4AF37]/25'
-                    : 'bg-[#18040a] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+                    ? 'btn-gold-active gold-shimmer'
+                    : 'btn-gold-option hover:text-white'
                 }`}
               >
                 50% Extrait (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})

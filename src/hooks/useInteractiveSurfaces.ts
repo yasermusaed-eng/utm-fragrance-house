@@ -28,7 +28,9 @@ export function useInteractiveSurfaces(): void {
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const target = e.target as HTMLElement | null;
-      const card = target?.closest('.glass-panel, .interactive-box') as HTMLElement | null;
+      const card = target?.closest(
+        '.glass-panel, .interactive-box, .btn-gold-option'
+      ) as HTMLElement | null;
 
       if (!card) {
         activeEl = null;

@@ -140,10 +140,10 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedSize(opt.size)}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer flex items-center justify-between lining-nums ${
+                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between lining-nums tactile-press ${
                       isSelected
-                        ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-sm shadow-[#D4AF37]/25'
-                        : 'bg-[#1c050b] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60 hover:text-white'
+                        ? 'btn-gold-active gold-shimmer'
+                        : 'btn-gold-option hover:text-white'
                     }`}
                   >
                     <span>{opt.size}</span>
@@ -166,10 +166,10 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
                   type="button"
                   aria-pressed={selectedOil === 30}
                   onClick={() => setSelectedOil(30)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer tactile-press ${
                     selectedOil === 30
-                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-sm shadow-[#D4AF37]/25'
-                      : 'bg-[#1c050b] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60 hover:text-white'
+                      ? 'btn-gold-active gold-shimmer'
+                      : 'btn-gold-option hover:text-white'
                   }`}
                 >
                   30% Oil
@@ -178,10 +178,10 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
                   type="button"
                   aria-pressed={selectedOil === 50}
                   onClick={() => setSelectedOil(50)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer tactile-press ${
                     selectedOil === 50
-                      ? 'bg-[#D4AF37] text-[#140306] border-[#F6E3B4] shadow-sm shadow-[#D4AF37]/25'
-                      : 'bg-[#1c050b] text-[#D8C7B8] border-[#D4AF37]/30 hover:border-[#D4AF37]/60 hover:text-white'
+                      ? 'btn-gold-active gold-shimmer'
+                      : 'btn-gold-option hover:text-white'
                   }`}
                 >
                   50% Oil (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})

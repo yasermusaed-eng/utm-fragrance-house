@@ -106,10 +106,10 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
                 type="button"
                 onClick={() => setActiveFilter(tab.id)}
                 aria-pressed={isActive}
-                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-all cursor-pointer tactile-press ${
                   isActive
-                    ? 'bg-[#D4AF37] text-[#140306] shadow-md shadow-[#D4AF37]/30'
-                    : 'bg-[#1b050b] text-[#E2D4C6] border border-[#D4AF37]/30 hover:border-[#F6E3B4]'
+                    ? 'btn-gold-active gold-shimmer'
+                    : 'btn-gold-option hover:text-white'
                 }`}
               >
                 {tab.label}
