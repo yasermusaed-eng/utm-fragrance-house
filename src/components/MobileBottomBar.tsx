@@ -6,7 +6,7 @@ interface MobileBottomBarProps {
   onOpenOrder: () => void;
 }
 
-export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ onOpenOrder }) => {
+export const MobileBottomBar: React.FC<MobileBottomBarProps> = React.memo(({ onOpenOrder }) => {
   return (
     <div
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-floating border-t border-[#D4AF37]/30 px-4 pt-2.5 pb-safe shadow-[0_-10px_30px_rgba(0,0,0,0.75)]"
@@ -33,4 +33,4 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ onOpenOrder })
       </div>
     </div>
   );
-};
+});

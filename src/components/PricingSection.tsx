@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import {
   SIZE_OPTIONS,
   getMinPriceForSize,
@@ -13,13 +12,17 @@ import {
   OIL_CONCENTRATION_LABEL,
   formatRM,
 } from '../config/fragranceConfig';
+import { useInViewReveal } from '../hooks/useInViewReveal';
 
 interface PricingSectionProps {
   onOpenOrder: (preselectedSize?: BottleSize) => void;
 }
 
-export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) => {
+export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpenOrder }) => {
   const priceTiers = getPriceTiersSummary();
+  const { ref: gridRevealRef, isVisible: isGridVisible } = useInViewReveal<HTMLDivElement>({
+    amount: 0.15,
+  });
 
   return (
     <section id="pricing" className="py-16 sm:py-20 bg-gradient-to-b from-transparent via-[#140307] to-transparent">
@@ -39,7 +42,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
         </div>
 
         {/* 2 Size Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-4xl mx-auto">
+        <div ref={gridRevealRef} className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-4xl mx-auto">
           
           {SIZE_OPTIONS.map((tier, index) => {
             const isHero = tier.size === '50ml';
@@ -47,13 +50,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
             const maxPrice = getMaxPriceForSize(tier.size);
 
             return (
-              <motion.div
+              <div
                 key={tier.size}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className={`relative rounded-2xl p-6 sm:p-8 flex flex-col justify-between glass-panel glass-panel-hover ${
+                style={{ transitionDelay: `${index * 80}ms` }}
+                className={`relative rounded-2xl p-6 sm:p-8 flex flex-col justify-between glass-panel glass-panel-hover transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  isGridVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                } ${
                   isHero
                     ? 'border-2 border-[#D4AF37] shadow-2xl shadow-[#D4AF37]/20 md:-translate-y-1.5'
                     : 'border border-[#D4AF37]/30'
@@ -142,7 +144,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Choose {tier.size} (From {formatRM(minPrice)})</span>
                 </button>
-              </motion.div>
+              </div>
             );
           })}
 
@@ -151,4 +153,4 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenOrder }) =
       </div>
     </section>
   );
-};
+});

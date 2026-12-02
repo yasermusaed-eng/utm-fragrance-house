@@ -12,21 +12,40 @@ export function useInteractiveSurfaces(): void {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     let activeEl: HTMLElement | null = null;
+    let cachedRect: DOMRect | null = null;
+    let cachedScrollX = -1;
+    let cachedScrollY = -1;
     let rafId = 0;
     let pendingX = 0;
     let pendingY = 0;
+    let lastX = -1;
+    let lastY = -1;
+
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
 
     const applySpotlight = () => {
       rafId = 0;
       if (!activeEl) return;
-      const rect = activeEl.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      activeEl.style.setProperty('--mx', `${pendingX - rect.left}px`);
-      activeEl.style.setProperty('--my', `${pendingY - rect.top}px`);
+      const sx = window.scrollX;
+      const sy = window.scrollY;
+      if (!cachedRect || sx !== cachedScrollX || sy !== cachedScrollY) {
+        cachedRect = activeEl.getBoundingClientRect();
+        cachedScrollX = sx;
+        cachedScrollY = sy;
+      }
+      if (cachedRect.width === 0 || cachedRect.height === 0) return;
+      activeEl.style.setProperty('--mx', `${pendingX - cachedRect.left}px`);
+      activeEl.style.setProperty('--my', `${pendingY - cachedRect.top}px`);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      if (e.clientX === lastX && e.clientY === lastY) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
       const target = e.target as HTMLElement | null;
       const card = target?.closest(
         '.glass-panel, .interactive-box, .btn-gold-option'
@@ -34,10 +53,14 @@ export function useInteractiveSurfaces(): void {
 
       if (!card) {
         activeEl = null;
+        cachedRect = null;
         return;
       }
 
-      activeEl = card;
+      if (card !== activeEl) {
+        activeEl = card;
+        cachedRect = null;
+      }
       pendingX = e.clientX;
       pendingY = e.clientY;
       if (!rafId) {
@@ -46,8 +69,10 @@ export function useInteractiveSurfaces(): void {
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('resize', invalidateRect);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);

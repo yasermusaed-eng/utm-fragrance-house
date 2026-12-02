@@ -19,8 +19,9 @@ import {
   type BottleSize
 } from '../data/fragrances';
 import type { CartLineItem } from '../types/cart';
+import { ORDERS_UPDATED_EVENT } from './orderSummaryLite';
 
-export const ORDERS_UPDATED_EVENT = 'utm-orders-updated';
+export { ORDERS_UPDATED_EVENT };
 
 function emitOrdersUpdated() {
   if (typeof window !== 'undefined') {
@@ -148,7 +149,7 @@ export const DEFAULT_LAB_STOCK: LabInventoryStock = {
   initialAtomizers: DEFAULT_BATCH_CAPACITY,
 };
 
-export function getLabStock(): LabInventoryStock {
+function getLabStock(): LabInventoryStock {
   try {
     const raw =
       localStorage.getItem(STOCK_STORAGE_KEY) ||

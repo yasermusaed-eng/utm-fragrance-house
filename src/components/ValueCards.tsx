@@ -25,7 +25,7 @@ const SPEC_ITEMS = [
   },
 ];
 
-export const ValueCards: React.FC = () => {
+export const ValueCards: React.FC = React.memo(() => {
   return (
     <section aria-label="Brand Highlights" className="py-8 sm:py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -45,4 +45,4 @@ export const ValueCards: React.FC = () => {
       </div>
     </section>
   );
-};
+});

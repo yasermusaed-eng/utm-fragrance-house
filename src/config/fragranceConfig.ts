@@ -52,11 +52,6 @@ export const WHATSAPP_ORDER_PHONE = WHATSAPP_NUMBER;
 export const SURVEY_DISCOUNT_PERCENT = 20;
 export const NET_MARGIN_RATIO = 0.659;
 
-// Standardized concentration display text
-export function getConcentrationLabel(percent: number = OIL_CONCENTRATION): string {
-  return `${clampConcentration(percent)}% Oil Concentration`;
-}
-
 // Clamp any concentration to 30 or 50
 export function clampConcentration(val?: number): ValidConcentration {
   if (val && val >= 45) return 50;

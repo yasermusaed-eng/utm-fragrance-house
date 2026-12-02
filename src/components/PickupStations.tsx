@@ -3,7 +3,7 @@ import { PICKUP_STATIONS } from '../data/fragrances';
 import { MapPin, Clock, ShieldCheck, Check } from 'lucide-react';
 import { formatRM } from '../config/fragranceConfig';
 
-export const PickupStations: React.FC = () => {
+export const PickupStations: React.FC = React.memo(() => {
   return (
     <section id="pickup" className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -96,4 +96,4 @@ export const PickupStations: React.FC = () => {
 
     </section>
   );
-};
+});

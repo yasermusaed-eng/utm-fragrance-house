@@ -21,7 +21,7 @@ const CRAFT_STEPS = [
   },
 ];
 
-export const CompoundingCraft: React.FC = () => {
+export const CompoundingCraft: React.FC = React.memo(() => {
   const [selectedSize, setSelectedSize] = useState<BottleSize>(DEFAULT_BOTTLE_SIZE);
 
   const activeSizeOption = SIZE_OPTIONS.find(s => s.size === selectedSize) || SIZE_OPTIONS[1];
@@ -73,7 +73,7 @@ export const CompoundingCraft: React.FC = () => {
         {/* Right: Interactive Volumetric Laboratory Card */}
         <div className="relative">
           <div className="glass-panel glass-panel-hover p-6 sm:p-8 rounded-3xl border border-[#D4AF37]/35 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[#D4AF37]/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
+            <div className="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.1)_0%,rgba(212,175,55,0.04)_42%,transparent_72%)] pointer-events-none" aria-hidden="true" />
 
             {/* Formulation Header */}
             <div className="flex items-center justify-between gap-2 pb-5 border-b border-white/10 mb-5 flex-wrap">
@@ -114,7 +114,7 @@ export const CompoundingCraft: React.FC = () => {
                       type="button"
                       onClick={() => setSelectedSize(opt.size)}
                       aria-pressed={isSelected}
-                      className={`min-h-[48px] py-2.5 px-3 rounded-xl text-center border text-xs font-bold transition-all cursor-pointer tactile-press ${
+                      className={`min-h-[48px] py-2.5 px-3 rounded-xl text-center border text-xs font-bold transition-[transform,color,border-color,opacity] cursor-pointer tactile-press ${
                         isSelected
                           ? 'btn-gold-active gold-shimmer'
                           : 'btn-gold-option hover:text-white'
@@ -136,15 +136,13 @@ export const CompoundingCraft: React.FC = () => {
                 <span className="text-[#F6E3B4] lining-nums">{OIL_CONCENTRATION}% Pure Oil ({oilMl} ml)</span>
                 <span className="text-[#C9B7A7] lining-nums">{100 - OIL_CONCENTRATION}% Carrier ({alcoholMl} ml)</span>
               </div>
-              <div className="w-full h-4 rounded-full bg-[#0e0205] p-0.5 border border-[#D4AF37]/35 flex overflow-hidden">
-                <div
-                  className="h-full rounded-l-full bg-gradient-to-r from-[#F6E3B4] to-[#D4AF37] shadow-[0_0_10px_#D4AF37] transition-all duration-500"
-                  style={{ width: `${OIL_CONCENTRATION}%` }}
-                />
-                <div
-                  className="h-full rounded-r-full bg-[#340b15] transition-all duration-500"
-                  style={{ width: `${100 - OIL_CONCENTRATION}%` }}
-                />
+              <div className="w-full h-4 rounded-full bg-[#0e0205] p-0.5 border border-[#D4AF37]/35 overflow-hidden">
+                <div className="w-full h-full rounded-full bg-[#340b15] overflow-hidden">
+                  <div
+                    className="w-full h-full rounded-full bg-gradient-to-r from-[#F6E3B4] to-[#D4AF37] shadow-[0_0_10px_#D4AF37] origin-left transition-transform duration-500"
+                    style={{ transform: `scaleX(${OIL_CONCENTRATION / 100})` }}
+                  />
+                </div>
               </div>
               <div className="flex justify-between text-[11px] text-[#B8A79A] mt-2">
                 <span>Concentrated Projection Core</span>
@@ -187,4 +185,4 @@ export const CompoundingCraft: React.FC = () => {
 
     </section>
   );
-};
+});

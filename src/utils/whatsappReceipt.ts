@@ -1,7 +1,7 @@
 import { DROP_CONFIG, WHATSAPP_NUMBER, formatRM } from '../config/fragranceConfig';
 import { isCustomOrderItem, type OrderRecord } from './orderTracker';
 
-export function buildOrderWhatsAppMessage(order: OrderRecord): string {
+function buildOrderWhatsAppMessage(order: OrderRecord): string {
   const formattedLines = order.items
     .map((item, idx) => {
       const lineTotal = formatRM(item.price * item.quantity);

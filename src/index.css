@@ -72,6 +72,14 @@
     scroll-margin-top: 5.25rem;
   }
 
+  main>section {
+    contain: layout style;
+  }
+
+  main>section {
+    contain: layout style;
+  }
+
   html,
   body,
   button,
@@ -139,12 +147,14 @@
   letter-spacing: -0.004em;
 }
 
-/* Ambient Radial Background Glows */
+/* Ambient Radial Background Glows (isolated onto dedicated compositor layer) */
 .ambient-bg-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  contain: strict;
+  transform: translateZ(0);
   background-image:
     radial-gradient(circle at 22% 14%, rgba(74, 14, 24, 0.5) 0%, transparent 48%),
     radial-gradient(circle at 80% 62%, rgba(212, 175, 55, 0.08) 0%, transparent 42%),
@@ -168,16 +178,15 @@
 /* Alive Gradient Card Surface + Cursor Spotlight + Touch Detent */
 .glass-panel {
   position: relative;
+  contain: layout style;
   background: linear-gradient(155deg, rgba(54, 12, 23, 0.94) 0%, rgba(26, 5, 12, 0.96) 52%, rgba(14, 2, 5, 0.98) 100%);
   background-size: 140% 140%;
   background-position: 0% 0%;
   border: 1px solid rgba(212, 175, 55, 0.3);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 241, 208, 0.14);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 241, 208, 0.14);
   transition:
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease,
-    box-shadow 0.32s ease,
-    background-position 0.5s ease;
+    border-color 0.28s ease;
 }
 
 .glass-panel::before,
@@ -187,31 +196,30 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
+  contain: layout paint style;
   z-index: 1;
-  background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 12%),
-    rgba(246, 227, 180, 0.13),
-    rgba(138, 22, 44, 0.1) 42%,
-    transparent 74%
-  );
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 12%),
+      rgba(246, 227, 180, 0.13),
+      rgba(138, 22, 44, 0.1) 42%,
+      transparent 74%);
   opacity: 0.35;
   transition: opacity 0.32s ease;
 }
 
 .interactive-box {
   position: relative;
+  contain: layout style;
   background: linear-gradient(150deg, rgba(44, 10, 20, 0.88) 0%, rgba(22, 5, 10, 0.94) 55%, rgba(14, 3, 6, 0.98) 100%);
   background-size: 150% 150%;
   background-position: 0% 0%;
   box-shadow: inset 0 1px 0 rgba(255, 241, 208, 0.08);
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.24s ease,
-    box-shadow 0.28s ease,
-    background-position 0.45s ease;
+    border-color 0.24s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .glass-panel:hover::before,
   .glass-panel:focus-within::before,
   .interactive-box:hover::before,
@@ -220,7 +228,6 @@
   }
 
   .interactive-box:hover {
-    background-position: 100% 100%;
     border-color: rgba(246, 227, 180, 0.58);
     box-shadow:
       0 14px 30px -12px rgba(212, 175, 55, 0.2),
@@ -233,23 +240,25 @@
 .glass-panel-hover:active:not(:disabled) {
   transform: scale(0.982);
   border-color: rgba(246, 227, 180, 0.7);
-  filter: brightness(1.06);
-  transition: transform 90ms ease-out, filter 90ms ease-out;
+  opacity: 0.96;
+  transition: transform 90ms ease-out, opacity 90ms ease-out;
 }
 
-/* Floating Blurred Chrome (Header, Bottom Bar, Drawers, Modals) */
+/* Floating Blurred Chrome (isolated, lighter single-pass blur) */
 .glass-floating {
+  contain: layout style;
   background: rgba(14, 2, 5, 0.94);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .glass-modal {
+  contain: layout style;
   background: linear-gradient(180deg, rgba(28, 6, 13, 0.96) 0%, rgba(18, 3, 8, 0.98) 100%);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border: 1px solid rgba(212, 175, 55, 0.36);
-  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.9), 0 0 42px rgba(212, 175, 55, 0.12), inset 0 1px 0 rgba(255, 241, 208, 0.12);
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 241, 208, 0.12);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
@@ -263,18 +272,14 @@
 .glass-panel-hover {
   transition:
     transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease,
-    box-shadow 0.34s ease,
-    background-position 0.5s ease;
+    border-color 0.3s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .glass-panel-hover:hover {
-    background-position: 100% 100%;
     border-color: rgba(246, 227, 180, 0.68);
     box-shadow:
-      0 22px 46px -14px rgba(212, 175, 55, 0.28),
-      0 0 36px rgba(74, 14, 24, 0.6),
+      0 18px 34px -12px rgba(212, 175, 55, 0.28),
       inset 0 1px 0 rgba(255, 241, 208, 0.22);
     transform: translateY(-4px) scale(1.005);
   }
@@ -294,18 +299,17 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(246, 227, 180, 0.08) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(246, 227, 180, 0.08) 50%,
+      transparent 100%);
   transform: translateY(-100%);
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .group:hover .media-veil,
 .group:focus-within .media-veil {
+  will-change: transform;
   transform: translateY(100%);
 }
 
@@ -316,11 +320,13 @@
     transform-origin: top;
     opacity: 0.4;
   }
+
   55% {
     transform: scaleY(1);
     transform-origin: top;
     opacity: 1;
   }
+
   100% {
     transform: scaleY(0);
     transform-origin: bottom;
@@ -329,7 +335,108 @@
 }
 
 .animate-scroll-hairline {
+  will-change: transform, opacity;
   animation: scroll-hairline 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Compositor-driven top scroll progress bar (zero JS scroll listener on supported browsers) */
+@keyframes scroll-progress-scale {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-hairline {
+    transform: scaleX(0);
+    animation: scroll-progress-scale linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-enter {
+  animation: hero-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes panel-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-enter {
+  animation: panel-fade-up 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(1.28);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-badge-pop {
+  animation: badge-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast-enter {
+  animation: toast-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Compositor-driven top scroll progress bar (zero JS scroll listener on supported browsers) */
+@keyframes scroll-progress-scale {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-hairline {
+    transform: scaleX(0);
+    animation: scroll-progress-scale linear both;
+    animation-timeline: scroll(root block);
+  }
 }
 
 /* Subtle Gold Shimmer Effect */
@@ -343,24 +450,38 @@
   }
 }
 
-/* Maroon/Gold Skeleton Loading Shimmer */
+/* Maroon/Gold Skeleton Loading Shimmer (GPU-composited sweep) */
 @keyframes skeleton-sweep {
   0% {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
 
   100% {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
 .skeleton-shimmer {
+  overflow: hidden;
+  background-color: rgba(36, 7, 15, 0.92);
+}
+
+.skeleton-shimmer:not(.absolute):not(.fixed) {
+  position: relative;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: linear-gradient(90deg,
-      rgba(36, 7, 15, 0.92) 25%,
+      transparent 0%,
       rgba(212, 175, 55, 0.14) 50%,
-      rgba(36, 7, 15, 0.92) 75%);
-  background-size: 200% 100%;
+      transparent 100%);
+  transform: translateX(-100%);
+  will-change: transform;
   animation: skeleton-sweep 1.6s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .gold-shimmer {
@@ -379,10 +500,13 @@
 }
 
 .gold-shimmer:hover::after {
+  will-change: transform;
   animation: gold-shimmer-sweep 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-gold-active {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, #FFF1D0 0%, #F6E3B4 22%, #D4AF37 62%, #A4771F 100%);
   background-size: 160% 160%;
   background-position: 0% 0%;
@@ -392,16 +516,27 @@
   box-shadow:
     0 6px 18px -4px rgba(212, 175, 55, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-position 0.42s ease,
-    filter 0.22s ease,
-    box-shadow 0.25s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.btn-gold-active::before,
+.btn-gold-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 241, 208, 0.08) 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.btn-gold-active:hover:not(:disabled)::before,
+.btn-gold-primary:hover:not(:disabled)::before {
+  opacity: 1;
 }
 
 .btn-gold-active:hover:not(:disabled) {
-  background-position: 100% 100%;
-  filter: brightness(1.06);
   box-shadow:
     0 10px 24px -4px rgba(212, 175, 55, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
@@ -410,8 +545,8 @@
 
 .btn-gold-active:active:not(:disabled) {
   transform: scale(0.975);
-  filter: brightness(0.96);
-  transition: transform 90ms ease-out, filter 90ms ease-out;
+  opacity: 0.92;
+  transition: transform 90ms ease-out, opacity 90ms ease-out;
 }
 
 .btn-gold-option {
@@ -423,10 +558,9 @@
   border: 1px solid rgba(212, 175, 55, 0.3);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-position 0.42s ease,
     border-color 0.22s ease,
     color 0.22s ease,
-    box-shadow 0.25s ease;
+    opacity 0.22s ease;
 }
 
 .btn-gold-option::before {
@@ -435,12 +569,10 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(
-    220px circle at var(--mx, 50%) var(--my, 15%),
-    rgba(246, 227, 180, 0.14),
-    rgba(138, 22, 44, 0.08) 45%,
-    transparent 74%
-  );
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 15%),
+      rgba(246, 227, 180, 0.14),
+      rgba(138, 22, 44, 0.08) 45%,
+      transparent 74%);
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -451,7 +583,6 @@
   }
 
   .btn-gold-option:hover:not(:disabled) {
-    background-position: 100% 100%;
     border-color: rgba(246, 227, 180, 0.65);
     color: #FFFFFF;
     box-shadow: 0 8px 18px -6px rgba(212, 175, 55, 0.2);
@@ -462,31 +593,27 @@
 .btn-gold-option:active:not(:disabled) {
   transform: scale(0.975);
   border-color: rgba(246, 227, 180, 0.72);
-  filter: brightness(1.06);
-  transition: transform 90ms ease-out, filter 90ms ease-out;
+  opacity: 0.94;
+  transition: transform 90ms ease-out, opacity 90ms ease-out;
 }
 
 /* Consistent Button Hierarchy (minimum 44px tap targets) */
 .btn-gold-primary {
+  position: relative;
+  overflow: hidden;
   min-height: 44px;
   background: linear-gradient(135deg, #FFF1D0 0%, #F6E3B4 22%, #D4AF37 62%, #A4771F 100%);
   background-size: 160% 160%;
   background-position: 0% 0%;
   color: #140306;
   font-weight: 700;
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-position 0.42s ease,
-    filter 0.22s ease,
-    box-shadow 0.25s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   box-shadow:
     0 6px 18px -4px rgba(212, 175, 55, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .btn-gold-primary:hover:not(:disabled) {
-  background-position: 100% 100%;
-  filter: brightness(1.06);
   box-shadow:
     0 10px 24px -4px rgba(212, 175, 55, 0.46),
     inset 0 1px 0 rgba(255, 255, 255, 0.52);
@@ -494,9 +621,9 @@
 }
 
 .btn-gold-primary:active:not(:disabled) {
-  filter: brightness(0.96);
+  opacity: 0.92;
   transform: scale(0.975);
-  transition: transform 90ms ease-out, filter 90ms ease-out;
+  transition: transform 90ms ease-out, opacity 90ms ease-out;
 }
 
 .btn-gold-outline {
@@ -510,14 +637,12 @@
   box-shadow: inset 0 1px 0 rgba(255, 241, 208, 0.1);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-position 0.42s ease,
     border-color 0.22s ease,
     color 0.22s ease,
-    box-shadow 0.25s ease;
+    opacity 0.22s ease;
 }
 
 .btn-gold-outline:hover:not(:disabled) {
-  background-position: 100% 100%;
   border-color: rgba(246, 227, 180, 0.72);
   color: #FFFFFF;
   box-shadow:
@@ -597,7 +722,8 @@ textarea:focus-visible {
   }
 
   .gold-shimmer:hover::after,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .skeleton-shimmer::after {
     animation: none;
   }
 }

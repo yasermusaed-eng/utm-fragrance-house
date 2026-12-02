@@ -1,5 +1,4 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeft,
@@ -15,7 +14,7 @@ import {
   MIN_BUDGET,
   formatRM,
 } from '../config/fragranceConfig';
-import { useCart } from '../context/CartContext';
+import { useCartActions } from '../context/CartContext';
 import { formatCustomBlendTitle } from '../types/cart';
 
 type StepNumber = 1 | 2 | 3;
@@ -66,7 +65,7 @@ function validateBudgetInput(rawValue: string): {
   };
 }
 
-export const CustomBlendSection: React.FC = () => {
+export const CustomBlendSection: React.FC = React.memo(() => {
   const [step, setStep] = useState<StepNumber>(1);
   const [selectedProductId, setSelectedProductId] = useState<string>(PRODUCTS[0].id);
   const [budgetRaw, setBudgetRaw] = useState<string>('50');
@@ -74,7 +73,7 @@ export const CustomBlendSection: React.FC = () => {
   const [justAddedSummary, setJustAddedSummary] = useState<string | null>(null);
 
   const budgetInputRef = useRef<HTMLInputElement>(null);
-  const { addCustomBlendItem, openDrawer } = useCart();
+  const { addCustomBlendItem, openDrawer } = useCartActions();
 
   const selectedProduct: Product = useMemo(
     () => PRODUCTS.find((p) => p.id === selectedProductId) || PRODUCTS[0],
@@ -141,7 +140,7 @@ export const CustomBlendSection: React.FC = () => {
     >
       <div className="glass-panel glass-panel-hover relative overflow-hidden rounded-3xl border border-[#D4AF37]/35 p-6 sm:p-10 shadow-2xl">
         <div
-          className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl pointer-events-none"
+          className="absolute -top-36 -right-36 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.1)_0%,rgba(212,175,55,0.04)_42%,transparent_72%)] pointer-events-none"
           aria-hidden="true"
         />
 
@@ -182,29 +181,27 @@ export const CustomBlendSection: React.FC = () => {
                       }
                     }}
                     aria-current={isCurrent ? 'step' : undefined}
-                    className={`interactive-box tactile-press relative overflow-hidden w-full min-h-[48px] px-2 sm:px-4 py-2.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 transition-all duration-300 ${
+                    className={`interactive-box tactile-press relative overflow-hidden w-full min-h-[48px] px-2 sm:px-4 py-2.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 transition-[transform,opacity,border-color,color] duration-300 ${
                       isCurrent
                         ? '!bg-gradient-to-br !from-[#380b18] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_24px_rgba(212,175,55,0.22)] cursor-default'
                         : isCompleted
-                        ? 'border-[#D4AF37]/45 hover:border-[#F6E3B4] cursor-pointer'
-                        : 'border-[#D4AF37]/20 text-[#B8A79A] opacity-75 cursor-not-allowed'
+                          ? 'border-[#D4AF37]/45 hover:border-[#F6E3B4] cursor-pointer'
+                          : 'border-[#D4AF37]/20 text-[#B8A79A] opacity-75 cursor-not-allowed'
                     }`}
                   >
                     {isCurrent && (
-                      <motion.span
-                        layoutId="custom-blend-active-step"
-                        transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                      <span
                         aria-hidden="true"
-                        className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F6E3B4] to-transparent"
+                        className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F6E3B4] to-transparent animate-panel-enter"
                       />
                     )}
                     <span
-                      className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 lining-nums transition-all duration-300 ${
+                      className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 lining-nums transition-[background-color,border-color,color] duration-300 ${
                         isCompleted
                           ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
                           : isCurrent
-                          ? 'bg-[#D4AF37] text-[#140306] shadow-[0_0_14px_rgba(212,175,55,0.75)]'
-                          : 'bg-[#25070f] border border-[#D4AF37]/30 text-[#F6E3B4]'
+                            ? 'bg-[#D4AF37] text-[#140306] shadow-[0_0_14px_rgba(212,175,55,0.75)]'
+                            : 'bg-[#25070f] border border-[#D4AF37]/30 text-[#F6E3B4]'
                       }`}
                     >
                       {isCompleted ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : s.num}
@@ -229,316 +226,293 @@ export const CustomBlendSection: React.FC = () => {
 
         {/* Step Panels */}
         <div className="interactive-box relative z-10 max-w-4xl mx-auto rounded-2xl border border-[#D4AF37]/25 p-5 sm:p-7">
-          <AnimatePresence mode="wait">
-            {step === 1 && (
-              <motion.div
-                key="custom-step-1"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-6"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-cinzel text-lg font-bold text-white">
-                      1. Choose Your Base Perfume
-                    </h3>
-                    <p className="text-xs text-[#C5B3A3] mt-0.5">
-                      Pick any of our {PRODUCTS.length} signature inspirations as your starting accord.
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold text-[#F6E3B4]">
-                    Selected: {selectedProduct.name}
-                  </span>
+          {step === 1 && (
+            <div key="custom-step-1" className="animate-panel-enter space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-cinzel text-lg font-bold text-white">
+                    1. Choose Your Base Perfume
+                  </h3>
+                  <p className="text-xs text-[#C5B3A3] mt-0.5">
+                    Pick any of our {PRODUCTS.length} signature inspirations as your starting accord.
+                  </p>
                 </div>
+                <span className="text-xs font-semibold text-[#F6E3B4]">
+                  Selected: {selectedProduct.name}
+                </span>
+              </div>
 
+              <div
+                role="group"
+                aria-label="Choose perfume for custom budget blend"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+              >
+                {PRODUCTS.map((product) => {
+                  const isSelected = product.id === selectedProductId;
+                  return (
+                    <button
+                      key={product.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setSelectedProductId(product.id);
+                        setJustAddedSummary(null);
+                      }}
+                      data-testid={`custom-perfume-${product.slug}`}
+                      className={`interactive-box tactile-press min-h-[68px] p-3.5 rounded-xl border text-left transition-[transform,opacity,border-color,color] cursor-pointer flex flex-col justify-between ${
+                        isSelected
+                          ? '!bg-gradient-to-br !from-[#3c0c1a] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.18)]'
+                          : 'border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                          {product.house}
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#24070f] border border-[#D4AF37]/30 text-[#F6E3B4]">
+                          {product.family}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 mt-1.5">
+                        <strong className="font-cinzel text-sm font-bold text-white line-clamp-1">
+                          {product.name}
+                        </strong>
+                        {isSelected && (
+                          <span className="w-5 h-5 rounded-full bg-[#D4AF37] text-[#140306] flex items-center justify-center shrink-0">
+                            <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="btn-gold-primary gold-shimmer min-h-[44px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Next: Enter Budget</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div key="custom-step-2" className="animate-panel-enter space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D4AF37]/20">
+                <div>
+                  <h3 className="font-cinzel text-lg font-bold text-white">
+                    2. Enter Your Budget (RM)
+                  </h3>
+                  <p className="text-xs text-[#C5B3A3] mt-0.5">
+                    Tell us your budget and we are here to help YOU. Oil percentage is based on your budget, and you will get the exact{' '}
+                    <strong className="text-[#F6E3B4]">{selectedProduct.name}</strong> perfume you&apos;ve picked.
+                  </p>
+                </div>
+                <span className="text-xs px-3 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/35 text-[#F6E3B4] font-semibold">
+                  {selectedProduct.name}
+                </span>
+              </div>
+
+              {/* Quick-Select RM Chips */}
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4] block mb-2.5">
+                  Quick-Select Budget
+                </span>
                 <div
                   role="group"
-                  aria-label="Choose perfume for custom budget blend"
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+                  aria-label="Quick select RM budget presets"
+                  className="grid grid-cols-2 sm:grid-cols-4 gap-2.5"
                 >
-                  {PRODUCTS.map((product) => {
-                    const isSelected = product.id === selectedProductId;
+                  {CUSTOM_BUDGET_PRESETS.map((preset) => {
+                    const isActive = budgetRaw.trim() === String(preset);
                     return (
                       <button
-                        key={product.id}
+                        key={preset}
                         type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => {
-                          setSelectedProductId(product.id);
-                          setJustAddedSummary(null);
-                        }}
-                        data-testid={`custom-perfume-${product.slug}`}
-                        className={`interactive-box tactile-press min-h-[68px] p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                          isSelected
-                            ? '!bg-gradient-to-br !from-[#3c0c1a] !to-[#1a040a] border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.18)]'
-                            : 'border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                        aria-pressed={isActive}
+                        onClick={() => handleSelectPreset(preset)}
+                        data-testid={`budget-chip-${preset}`}
+                        className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold transition-[transform,opacity,border-color,color] cursor-pointer lining-nums tactile-press ${
+                          isActive
+                            ? 'btn-gold-active gold-shimmer'
+                            : 'btn-gold-option hover:text-white'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
-                            {product.house}
-                          </span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#24070f] border border-[#D4AF37]/30 text-[#F6E3B4]">
-                            {product.family}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 mt-1.5">
-                          <strong className="font-cinzel text-sm font-bold text-white line-clamp-1">
-                            {product.name}
-                          </strong>
-                          {isSelected && (
-                            <span className="w-5 h-5 rounded-full bg-[#D4AF37] text-[#140306] flex items-center justify-center shrink-0">
-                              <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />
-                            </span>
-                          )}
-                        </div>
+                        {formatRM(preset)}
                       </button>
                     );
                   })}
                 </div>
+              </div>
 
-                <div className="flex justify-end pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="btn-gold-primary gold-shimmer min-h-[44px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+              {/* Custom Whole-Number RM Input (min RM 10, no max limit) */}
+              <div>
+                <label
+                  htmlFor="custom-budget-input"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2"
+                >
+                  Or Enter Custom Budget (Whole RM Only)
+                </label>
+                <div className="relative max-w-sm">
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 font-cinzel text-sm font-bold text-[#D4AF37] pointer-events-none"
                   >
-                    <span>Next: Enter Budget</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {step === 2 && (
-              <motion.div
-                key="custom-step-2"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D4AF37]/20">
-                  <div>
-                    <h3 className="font-cinzel text-lg font-bold text-white">
-                      2. Enter Your Budget (RM)
-                    </h3>
-                    <p className="text-xs text-[#C5B3A3] mt-0.5">
-                      Tell us your budget and we are here to help YOU. Oil percentage is based on your budget, and you will get the exact{' '}
-                      <strong className="text-[#F6E3B4]">{selectedProduct.name}</strong> perfume you&apos;ve picked.
-                    </p>
-                  </div>
-                  <span className="text-xs px-3 py-1 rounded-full bg-[#24070f] border border-[#D4AF37]/35 text-[#F6E3B4] font-semibold">
-                    {selectedProduct.name}
+                    RM
                   </span>
+                  <input
+                    ref={budgetInputRef}
+                    id="custom-budget-input"
+                    type="number"
+                    inputMode="numeric"
+                    step={1}
+                    min={MIN_BUDGET}
+                    value={budgetRaw}
+                    onChange={handleBudgetChange}
+                    onBlur={() => setBudgetTouched(true)}
+                    aria-invalid={showBudgetError}
+                    aria-describedby={showBudgetError ? 'custom-budget-error' : 'custom-budget-hint'}
+                    placeholder={`${MIN_BUDGET}+`}
+                    className={`w-full min-h-[48px] pl-12 pr-4 py-2.5 bg-[#1b050b] border rounded-xl text-base font-bold text-white lining-nums placeholder-[#B8A79A]/70 placeholder:opacity-100 focus:outline-none transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
+                      showBudgetError
+                        ? 'border-rose-500 focus:border-rose-400'
+                        : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
+                    }`}
+                  />
                 </div>
 
-                {/* Quick-Select RM Chips */}
+                {showBudgetError ? (
+                  <p
+                    id="custom-budget-error"
+                    role="alert"
+                    className="mt-2 text-xs font-medium text-rose-300 flex items-center gap-1.5"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{budgetValidation.error}</span>
+                  </p>
+                ) : (
+                  <p id="custom-budget-hint" className="mt-2 text-xs text-[#B8A79A] lining-nums">
+                    Enter a whole RM amount (minimum {formatRM(MIN_BUDGET)}).
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="btn-gold-outline min-h-[44px] px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleContinueToReview}
+                  className="btn-gold-primary gold-shimmer min-h-[44px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Next: Review &amp; Add</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div key="custom-step-3" className="animate-panel-enter space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D4AF37]/20">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4] block mb-2.5">
-                    Quick-Select Budget
-                  </span>
-                  <div
-                    role="group"
-                    aria-label="Quick select RM budget presets"
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-2.5"
-                  >
-                    {CUSTOM_BUDGET_PRESETS.map((preset) => {
-                      const isActive = budgetRaw.trim() === String(preset);
-                      return (
-                        <button
-                          key={preset}
-                          type="button"
-                          aria-pressed={isActive}
-                          onClick={() => handleSelectPreset(preset)}
-                          data-testid={`budget-chip-${preset}`}
-                          className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer lining-nums tactile-press ${
-                            isActive
-                              ? 'btn-gold-active gold-shimmer'
-                              : 'btn-gold-option hover:text-white'
-                          }`}
-                        >
-                          {formatRM(preset)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Custom Whole-Number RM Input (min RM 10, no max limit) */}
-                <div>
-                  <label
-                    htmlFor="custom-budget-input"
-                    className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2"
-                  >
-                    Or Enter Custom Budget (Whole RM Only)
-                  </label>
-                  <div className="relative max-w-sm">
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-4 top-1/2 -translate-y-1/2 font-cinzel text-sm font-bold text-[#D4AF37] pointer-events-none"
-                    >
-                      RM
-                    </span>
-                    <input
-                      ref={budgetInputRef}
-                      id="custom-budget-input"
-                      type="number"
-                      inputMode="numeric"
-                      step={1}
-                      min={MIN_BUDGET}
-                      value={budgetRaw}
-                      onChange={handleBudgetChange}
-                      onBlur={() => setBudgetTouched(true)}
-                      aria-invalid={showBudgetError}
-                      aria-describedby={showBudgetError ? 'custom-budget-error' : 'custom-budget-hint'}
-                      placeholder={`${MIN_BUDGET}+`}
-                      className={`w-full min-h-[48px] pl-12 pr-4 py-2.5 bg-[#1b050b] border rounded-xl text-base font-bold text-white lining-nums placeholder-[#B8A79A]/70 placeholder:opacity-100 focus:outline-none transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
-                        showBudgetError
-                          ? 'border-rose-500 focus:border-rose-400'
-                          : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
-                      }`}
-                    />
-                  </div>
-
-                  {showBudgetError ? (
-                    <p
-                      id="custom-budget-error"
-                      role="alert"
-                      className="mt-2 text-xs font-medium text-rose-300 flex items-center gap-1.5"
-                    >
-                      <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{budgetValidation.error}</span>
-                    </p>
-                  ) : (
-                    <p id="custom-budget-hint" className="mt-2 text-xs text-[#B8A79A] lining-nums">
-                      Enter a whole RM amount (minimum {formatRM(MIN_BUDGET)}).
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="btn-gold-outline min-h-[44px] px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleContinueToReview}
-                    className="btn-gold-primary gold-shimmer min-h-[44px] px-6 py-3 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
-                  >
-                    <span>Next: Review &amp; Add</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {step === 3 && (
-              <motion.div
-                key="custom-step-3"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D4AF37]/20">
-                  <div>
-                    <h3 className="font-cinzel text-lg font-bold text-white">
-                      3. Review &amp; Add to Cart
-                    </h3>
-                    <p className="text-xs text-[#C5B3A3] mt-0.5">
-                      Tell us your budget and we are here to help YOU. Oil percentage is based on your budget — you will get the exact perfume you&apos;ve picked.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Custom Line Review Box */}
-                <div className="interactive-box p-4 sm:p-5 rounded-2xl border border-[#D4AF37]/40 space-y-2.5">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] block">
-                    Review Custom Order Line
-                  </span>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <strong
-                      data-testid="custom-blend-preview-line"
-                      className="font-cinzel text-base sm:text-lg font-bold text-white lining-nums"
-                    >
-                      {formatCustomBlendTitle(selectedProduct.name, budgetValidation.value ?? MIN_BUDGET)}
-                    </strong>
-                    <span className="font-cinzel text-xl font-bold text-[#F6E3B4] lining-nums">
-                      {formatRM(budgetValidation.value ?? MIN_BUDGET)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#B8A79A]">
-                    Freshly compounded house blend tailored to your RM budget.
+                  <h3 className="font-cinzel text-lg font-bold text-white">
+                    3. Review &amp; Add to Cart
+                  </h3>
+                  <p className="text-xs text-[#C5B3A3] mt-0.5">
+                    Tell us your budget and we are here to help YOU. Oil percentage is based on your budget — you will get the exact perfume you&apos;ve picked.
                   </p>
                 </div>
+              </div>
 
-                {justAddedSummary && (
-                  <div
-                    role="status"
-                    data-testid="custom-blend-added-banner"
-                    className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3"
+              {/* Custom Line Review Box */}
+              <div className="interactive-box p-4 sm:p-5 rounded-2xl border border-[#D4AF37]/40 space-y-2.5">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] block">
+                  Review Custom Order Line
+                </span>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <strong
+                    data-testid="custom-blend-preview-line"
+                    className="font-cinzel text-base sm:text-lg font-bold text-white lining-nums"
                   >
-                    <div className="flex items-center gap-2.5 text-xs text-emerald-200">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-                      <span>Added to cart: <strong>{justAddedSummary}</strong></span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={openDrawer}
-                        className="min-h-[44px] px-4 py-2 rounded-xl btn-gold-active gold-shimmer tactile-press text-xs font-bold cursor-pointer"
-                      >
-                        View Cart
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleResetBuilder}
-                        className="min-h-[44px] px-4 py-2 rounded-xl border border-[#D4AF37]/40 text-[#F6E3B4] text-xs font-semibold hover:bg-white/5 transition-colors cursor-pointer"
-                      >
-                        Create Another
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="btn-gold-outline min-h-[44px] px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleAddCustomToCart}
-                    data-testid="custom-blend-add-to-cart"
-                    className="btn-gold-primary gold-shimmer min-h-[48px] px-7 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer lining-nums"
-                  >
-                    <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                    <span>
-                      Add to Cart · {formatRM(budgetValidation.value ?? MIN_BUDGET)}
-                    </span>
-                  </button>
+                    {formatCustomBlendTitle(selectedProduct.name, budgetValidation.value ?? MIN_BUDGET)}
+                  </strong>
+                  <span className="font-cinzel text-xl font-bold text-[#F6E3B4] lining-nums">
+                    {formatRM(budgetValidation.value ?? MIN_BUDGET)}
+                  </span>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                <p className="text-xs text-[#B8A79A]">
+                  Freshly compounded house blend tailored to your RM budget.
+                </p>
+              </div>
+
+              {justAddedSummary && (
+                <div
+                  role="status"
+                  data-testid="custom-blend-added-banner"
+                  className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2.5 text-xs text-emerald-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span>Added to cart: <strong>{justAddedSummary}</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={openDrawer}
+                      className="min-h-[44px] px-4 py-2 rounded-xl btn-gold-active gold-shimmer tactile-press text-xs font-bold cursor-pointer"
+                    >
+                      View Cart
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetBuilder}
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-[#D4AF37]/40 text-[#F6E3B4] text-xs font-semibold hover:bg-white/5 transition-colors cursor-pointer"
+                    >
+                      Create Another
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="btn-gold-outline min-h-[44px] px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleAddCustomToCart}
+                  data-testid="custom-blend-add-to-cart"
+                  className="btn-gold-primary gold-shimmer min-h-[48px] px-7 py-3 rounded-xl text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer lining-nums"
+                >
+                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    Add to Cart · {formatRM(budgetValidation.value ?? MIN_BUDGET)}
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
   );
-};
+});

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
   ChevronLeft,
@@ -73,6 +73,7 @@ const QuickViewBody: React.FC<{
           family={product.family}
           oilPercent={product.oilPercent}
           loading="eager"
+          sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 46vw, 382px"
         />
 
         <div className="absolute top-4 left-4 z-20 flex flex-wrap gap-2 pointer-events-none">
@@ -203,11 +204,10 @@ const QuickViewBody: React.FC<{
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedSize(opt.size)}
-                  className={`min-h-[48px] px-4 py-2.5 rounded-xl text-left transition-all cursor-pointer tactile-press ${
-                    isSelected
-                      ? 'btn-gold-active gold-shimmer'
-                      : 'btn-gold-option hover:text-white'
-                  }`}
+                  className={`min-h-[48px] px-4 py-2.5 rounded-xl text-left transition-[transform,opacity,border-color,color] cursor-pointer tactile-press ${isSelected
+                    ? 'btn-gold-active gold-shimmer'
+                    : 'btn-gold-option hover:text-white'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-xs font-bold lining-nums">
                     <span>{opt.size}</span>
@@ -242,11 +242,10 @@ const QuickViewBody: React.FC<{
                 type="button"
                 aria-pressed={selectedOil === 30}
                 onClick={() => setSelectedOil(30)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer tactile-press ${
-                  selectedOil === 30
-                    ? 'btn-gold-active gold-shimmer'
-                    : 'btn-gold-option hover:text-white'
-                }`}
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-[transform,opacity,border-color,color] cursor-pointer tactile-press ${selectedOil === 30
+                  ? 'btn-gold-active gold-shimmer'
+                  : 'btn-gold-option hover:text-white'
+                  }`}
               >
                 30% Standard
               </button>
@@ -254,11 +253,10 @@ const QuickViewBody: React.FC<{
                 type="button"
                 aria-pressed={selectedOil === 50}
                 onClick={() => setSelectedOil(50)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer tactile-press ${
-                  selectedOil === 50
-                    ? 'btn-gold-active gold-shimmer'
-                    : 'btn-gold-option hover:text-white'
-                }`}
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold transition-[transform,opacity,border-color,color] cursor-pointer tactile-press ${selectedOil === 50
+                  ? 'btn-gold-active gold-shimmer'
+                  : 'btn-gold-option hover:text-white'
+                  }`}
               >
                 50% Extrait (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})
               </button>
@@ -333,6 +331,7 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
       : '01 / 01';
 
   return (
+    <MotionConfig reducedMotion="user">
     <Dialog.Root
       open={isOpen}
       onOpenChange={(open) => {
@@ -348,7 +347,7 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="fixed inset-0 z-50 bg-[#070103]/85 backdrop-blur-md"
+                className="fixed inset-0 z-50 bg-[#070103]/85 backdrop-blur-[4px]"
               />
             </Dialog.Overlay>
 
@@ -395,5 +394,6 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
         )}
       </AnimatePresence>
     </Dialog.Root>
+    </MotionConfig>
   );
 };

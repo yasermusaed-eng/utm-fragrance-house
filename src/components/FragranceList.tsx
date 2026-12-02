@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import { ArrowUpDown, Search, X } from 'lucide-react';
+import { useInViewReveal } from '../hooks/useInViewReveal';
 import {
   PRODUCTS,
   type BottleSize,
@@ -30,7 +30,7 @@ interface FragranceListProps {
   isLoading?: boolean;
 }
 
-export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false }) => {
+export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoading = false }) => {
   const [activeFilter, setActiveFilter] = useState<'all' | FragranceFamily>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -40,10 +40,10 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
     initialSize: BottleSize;
   } | null>(null);
 
-  const handleOpenQuickView = (product: Product, initialSize: BottleSize) => {
+  const handleOpenQuickView = useCallback((product: Product, initialSize: BottleSize) => {
     setHasLoadedQuickView(true);
     setQuickViewState({ product, initialSize });
-  };
+  }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -69,15 +69,18 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
     return matches;
   }, [activeFilter, normalizedQuery, sortBy]);
 
+  const { ref: headerRevealRef, isVisible: isHeaderVisible } = useInViewReveal<HTMLDivElement>({
+    amount: 0.15,
+  });
+
   return (
     <section id="scents" className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center max-w-3xl mx-auto mb-10"
+      <div
+        ref={headerRevealRef}
+        className={`text-center max-w-3xl mx-auto mb-10 transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isHeaderVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[18px]'
+        }`}
       >
         <span className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] uppercase block mb-3">
           The Curated Lineup
@@ -88,7 +91,7 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
         <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
           Compounded at verified {OIL_CONCENTRATION_LABEL}. Toggle sizes to preview RM pricing or open quick view for full notes.
         </p>
-      </motion.div>
+      </div>
 
       {/* Minimal Filter, Sort & Search Controls (Hick's Law) */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
@@ -106,7 +109,7 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
                 type="button"
                 onClick={() => setActiveFilter(tab.id)}
                 aria-pressed={isActive}
-                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-all cursor-pointer tactile-press ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-[transform,color,border-color,opacity] cursor-pointer tactile-press ${
                   isActive
                     ? 'btn-gold-active gold-shimmer'
                     : 'btn-gold-option hover:text-white'
@@ -259,4 +262,4 @@ export const FragranceList: React.FC<FragranceListProps> = ({ isLoading = false 
       )}
     </section>
   );
-};
+});

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 export interface StoreSectionItem {
   id: string;
@@ -35,66 +35,178 @@ export function scrollToStoreSection(id: string): void {
   }
 }
 
-export function useActiveSection() {
+export interface ScrollSentinels {
+  navSentinelRef?: RefObject<HTMLDivElement | null>;
+  scrollSentinelRef?: RefObject<HTMLDivElement | null>;
+  heroTopSentinelRef?: RefObject<HTMLDivElement | null>;
+}
+
+export function useActiveSection(
+  progressBarRef?: RefObject<HTMLDivElement | null>,
+  sentinels?: ScrollSentinels
+) {
   const [activeId, setActiveId] = useState<string>('hero');
   const [hasScrolled, setHasScrolled] = useState<boolean>(false);
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [isNavScrolled, setIsNavScrolled] = useState<boolean>(false);
+
+  const navSentinelRef = sentinels?.navSentinelRef;
+  const scrollSentinelRef = sentinels?.scrollSentinelRef;
+  const heroTopSentinelRef = sentinels?.heroTopSentinelRef;
 
   useEffect(() => {
     const elements = STORE_SECTIONS.map((s) => document.getElementById(s.id)).filter(
       (el): el is HTMLElement => el !== null
     );
 
+    const hasAllSentinels = Boolean(
+      navSentinelRef?.current &&
+        scrollSentinelRef?.current &&
+        heroTopSentinelRef?.current &&
+        typeof IntersectionObserver !== 'undefined'
+    );
+    const supportsScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline', 'scroll()');
+
+    let isHeroAtTop = window.scrollY < 140;
+    let maxScroll = 0;
     let rafPending = false;
-    const updateScrollState = () => {
-      rafPending = false;
-      const y = window.scrollY;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
-      setHasScrolled(y > 36);
-      setScrollProgress(progress);
-      if (y < 140) {
+    const intersectingRatios = new Map<string, number>();
+
+    const pickActiveFromMap = () => {
+      if (isHeroAtTop || window.scrollY < 140) {
         setActiveId('hero');
+        return;
+      }
+      let bestId: string | null = null;
+      let bestScore = -1;
+      for (const s of STORE_SECTIONS) {
+        const ratio = intersectingRatios.get(s.id);
+        if (ratio !== undefined) {
+          // Prefer non-zero ratio, break ties by DOM section order when tall sections fill band
+          const score = ratio > 0 ? ratio : 0.001;
+          if (score > bestScore) {
+            bestScore = score;
+            bestId = s.id;
+          }
+        }
+      }
+      if (bestId) {
+        setActiveId(bestId);
       }
     };
 
-    const handleScroll = () => {
+    const refreshMaxScroll = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
+    const updateScrollState = () => {
+      rafPending = false;
+      if (!supportsScrollTimeline) {
+        if (maxScroll === 0) {
+          refreshMaxScroll();
+        }
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        if (progressBarRef?.current) {
+          progressBarRef.current.style.setProperty('--scroll-progress', String(progress));
+        }
+      }
+
+      if (!hasAllSentinels) {
+        const y = window.scrollY;
+        isHeroAtTop = y < 140;
+        setIsNavScrolled(y > 20);
+        setHasScrolled(y > 36);
+        pickActiveFromMap();
+      }
+    };
+
+    const scheduleUpdate = () => {
       if (!rafPending) {
         rafPending = true;
         requestAnimationFrame(updateScrollState);
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+    const handleResize = () => {
+      refreshMaxScroll();
+      scheduleUpdate();
+    };
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (!supportsScrollTimeline && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        refreshMaxScroll();
+        scheduleUpdate();
+      });
+      resizeObserver.observe(document.documentElement);
+    }
+
+    const needScrollListener = !supportsScrollTimeline || !hasAllSentinels;
+    if (needScrollListener) {
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', handleResize, { passive: true });
+      scheduleUpdate();
+    }
+
+    let sentinelObserver: IntersectionObserver | null = null;
+    if (hasAllSentinels) {
+      sentinelObserver = new IntersectionObserver(
+        (entries) => {
+          let topChanged = false;
+          for (const entry of entries) {
+            if (entry.target === navSentinelRef?.current) {
+              setIsNavScrolled(!entry.isIntersecting);
+            } else if (entry.target === scrollSentinelRef?.current) {
+              setHasScrolled(!entry.isIntersecting);
+            } else if (entry.target === heroTopSentinelRef?.current) {
+              isHeroAtTop = entry.isIntersecting;
+              topChanged = true;
+            }
+          }
+          if (topChanged) {
+            pickActiveFromMap();
+          }
+        },
+        { threshold: 0 }
+      );
+      if (navSentinelRef?.current) sentinelObserver.observe(navSentinelRef.current);
+      if (scrollSentinelRef?.current) sentinelObserver.observe(scrollSentinelRef.current);
+      if (heroTopSentinelRef?.current) sentinelObserver.observe(heroTopSentinelRef.current);
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (window.scrollY < 140) {
-          setActiveId('hero');
-          return;
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (!id) continue;
+          if (entry.isIntersecting) {
+            intersectingRatios.set(id, entry.intersectionRatio);
+          } else {
+            intersectingRatios.delete(id);
+          }
         }
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0 && visible[0].target.id) {
-          setActiveId(visible[0].target.id);
-        }
+        pickActiveFromMap();
       },
       {
         rootMargin: '-24% 0px -50% 0px',
-        threshold: [0.08, 0.25, 0.5],
+        threshold: [0, 0.1, 0.25, 0.5],
       }
     );
 
     elements.forEach((el) => observer.observe(el));
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      if (needScrollListener) {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', handleResize);
+      }
+      resizeObserver?.disconnect();
+      sentinelObserver?.disconnect();
       observer.disconnect();
     };
-  }, []);
+  }, [progressBarRef, navSentinelRef, scrollSentinelRef, heroTopSentinelRef]);
 
-  return { activeId, hasScrolled, scrollProgress };
+  return { activeId, hasScrolled, isNavScrolled };
 }

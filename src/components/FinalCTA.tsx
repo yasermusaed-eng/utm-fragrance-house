@@ -1,15 +1,16 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { DROP_CONFIG, OIL_CONCENTRATION_LABEL, WHATSAPP_ORDER_PHONE, formatRM } from '../config/fragranceConfig';
 import { MIN_BOTTLE_PRICE } from '../data/fragrances';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { useInViewReveal } from '../hooks/useInViewReveal';
 
 interface FinalCTAProps {
   onOpenOrder: () => void;
 }
 
-export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
+export const FinalCTA: React.FC<FinalCTAProps> = React.memo(({ onOpenOrder }) => {
+  const { ref: cardRevealRef, isVisible } = useInViewReveal<HTMLDivElement>({ amount: 0.2 });
   const remaining = Math.max(0, DROP_CONFIG.maxBottles - DROP_CONFIG.claimedBottles);
   const directWhatsappUrl = `https://wa.me/${WHATSAPP_ORDER_PHONE}?text=${encodeURIComponent(
     `Hi NUZA Fragrance House! I have a question about ${DROP_CONFIG.dropNumber} before placing my order.`
@@ -17,15 +18,14 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
 
   return (
     <section aria-label="Final Call to Action" className="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-panel glass-panel-hover relative overflow-hidden rounded-3xl border border-[#D4AF37]/45 p-8 sm:p-12 text-center shadow-2xl"
+      <div
+        ref={cardRevealRef}
+        className={`glass-panel glass-panel-hover relative overflow-hidden rounded-3xl border border-[#D4AF37]/45 p-8 sm:p-12 text-center shadow-2xl transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+        }`}
       >
         <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[220px] bg-[#D4AF37]/15 blur-3xl pointer-events-none"
+          className="absolute -top-14 left-1/2 -translate-x-1/2 w-[680px] h-[340px] bg-[radial-gradient(ellipse_at_50%_46%,rgba(212,175,55,0.14)_0%,rgba(212,175,55,0.05)_46%,transparent_74%)] pointer-events-none"
           aria-hidden="true"
         />
 
@@ -64,7 +64,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
             </a>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
-};
+});

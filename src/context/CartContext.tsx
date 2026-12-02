@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   getProductById,
   getProductPrice,
@@ -40,7 +40,6 @@ interface CartContextValue {
   hasOpenedCheckout: boolean;
   checkoutStep: CheckoutStep;
   checkoutPreferredSize: BottleSize;
-  toast: CartToastState | null;
   openDrawer: () => void;
   closeDrawer: () => void;
   setDrawerOpen: (open: boolean) => void;
@@ -60,6 +59,30 @@ interface CartContextValue {
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
+const CartToastContext = createContext<CartToastState | null>(null);
+const CartHostsContext = createContext<{ hasOpenedDrawer: boolean; hasOpenedCheckout: boolean } | null>(null);
+const CartBadgeContext = createContext<number>(0);
+
+export interface CartActionsValue {
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  setDrawerOpen: (open: boolean) => void;
+  openCheckout: () => void;
+  openCheckoutAt: (step: CheckoutStep, preferredSize?: BottleSize) => void;
+  setCheckoutStep: (step: CheckoutStep) => void;
+  closeCheckout: () => void;
+  setCheckoutOpen: (open: boolean) => void;
+  addStandardItem: (product: Product, size: BottleSize, quantity?: number, oilPercent?: number) => void;
+  addCustomBlendItem: (input: CustomBlendCartInput) => void;
+  updateQuantity: (lineId: string, delta: number) => void;
+  updateStandardSize: (lineId: string, size: BottleSize) => void;
+  updateStandardOilPercent: (lineId: string, oilPercent: ValidConcentration) => void;
+  removeItem: (lineId: string) => void;
+  clearCart: () => void;
+  dismissToast: () => void;
+}
+
+const CartActionsContext = createContext<CartActionsValue | null>(null);
 
 function isValidBottleSize(val: unknown): val is BottleSize {
   return val === '30ml' || val === '50ml';
@@ -165,6 +188,7 @@ function hydrateCartFromStorage(): CartLineItem[] {
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartLineItem[]>(() => hydrateCartFromStorage());
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [hasOpenedCheckout, setHasOpenedCheckout] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>(2);
@@ -202,8 +226,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const openDrawer = useCallback(() => {
     dismissToast();
+    setHasOpenedDrawer(true);
     setIsDrawerOpen(true);
   }, [dismissToast]);
+
+  const handleSetDrawerOpen = useCallback((open: boolean) => {
+    if (open) {
+      setHasOpenedDrawer(true);
+    }
+    setIsDrawerOpen(open);
+  }, []);
 
   const closeDrawer = useCallback(() => {
     setIsDrawerOpen(false);
@@ -414,41 +446,95 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setItems([]);
   }, []);
 
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const totalItems = useMemo(
+    () => items.reduce((sum, item) => sum + item.quantity, 0),
+    [items]
+  );
+  const subtotal = useMemo(
+    () => items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    [items]
+  );
+
+  const actionsValue = useMemo<CartActionsValue>(
+    () => ({
+      openDrawer,
+      closeDrawer,
+      setDrawerOpen: handleSetDrawerOpen,
+      openCheckout,
+      openCheckoutAt,
+      setCheckoutStep,
+      closeCheckout,
+      setCheckoutOpen: handleSetCheckoutOpen,
+      addStandardItem,
+      addCustomBlendItem,
+      updateQuantity,
+      updateStandardSize,
+      updateStandardOilPercent,
+      removeItem,
+      clearCart,
+      dismissToast,
+    }),
+    [
+      openDrawer,
+      closeDrawer,
+      handleSetDrawerOpen,
+      openCheckout,
+      openCheckoutAt,
+      closeCheckout,
+      handleSetCheckoutOpen,
+      addStandardItem,
+      addCustomBlendItem,
+      updateQuantity,
+      updateStandardSize,
+      updateStandardOilPercent,
+      removeItem,
+      clearCart,
+      dismissToast,
+    ]
+  );
+
+  const hostsValue = useMemo(
+    () => ({ hasOpenedDrawer, hasOpenedCheckout }),
+    [hasOpenedDrawer, hasOpenedCheckout]
+  );
+
+  const contextValue = useMemo<CartContextValue>(
+    () => ({
+      items,
+      totalItems,
+      subtotal,
+      isDrawerOpen,
+      isCheckoutOpen,
+      hasOpenedCheckout,
+      checkoutStep,
+      checkoutPreferredSize,
+      ...actionsValue,
+    }),
+    [
+      items,
+      totalItems,
+      subtotal,
+      isDrawerOpen,
+      isCheckoutOpen,
+      hasOpenedCheckout,
+      checkoutStep,
+      checkoutPreferredSize,
+      actionsValue,
+    ]
+  );
 
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        totalItems,
-        subtotal,
-        isDrawerOpen,
-        isCheckoutOpen,
-        hasOpenedCheckout,
-        checkoutStep,
-        checkoutPreferredSize,
-        toast,
-        openDrawer,
-        closeDrawer,
-        setDrawerOpen: setIsDrawerOpen,
-        openCheckout,
-        openCheckoutAt,
-        setCheckoutStep,
-        closeCheckout,
-        setCheckoutOpen: handleSetCheckoutOpen,
-        addStandardItem,
-        addCustomBlendItem,
-        updateQuantity,
-        updateStandardSize,
-        updateStandardOilPercent,
-        removeItem,
-        clearCart,
-        dismissToast,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+    <CartActionsContext.Provider value={actionsValue}>
+      <CartHostsContext.Provider value={hostsValue}>
+        <CartBadgeContext.Provider value={totalItems}>
+          <CartToastContext.Provider value={toast}>
+            <CartContext.Provider value={contextValue}>
+              {children}
+            </CartContext.Provider>
+          </CartToastContext.Provider>
+        </CartBadgeContext.Provider>
+      </CartHostsContext.Provider>
+    </CartActionsContext.Provider>
   );
 };
 
@@ -459,4 +545,32 @@ export function useCart(): CartContextValue {
     throw new Error('useCart must be used within a CartProvider');
   }
   return ctx;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCartActions(): CartActionsValue {
+  const ctx = useContext(CartActionsContext);
+  if (!ctx) {
+    throw new Error('useCartActions must be used within a CartProvider');
+  }
+  return ctx;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCartToast(): CartToastState | null {
+  return useContext(CartToastContext);
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCartHosts(): { hasOpenedDrawer: boolean; hasOpenedCheckout: boolean } {
+  const ctx = useContext(CartHostsContext);
+  if (!ctx) {
+    throw new Error('useCartHosts must be used within a CartProvider');
+  }
+  return ctx;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCartBadge(): number {
+  return useContext(CartBadgeContext);
 }

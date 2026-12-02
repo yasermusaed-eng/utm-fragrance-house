@@ -4,7 +4,7 @@ import { PRODUCTS } from '../data/fragrances';
 import { OIL_CONCENTRATION_LABEL, WHATSAPP_ORDER_PHONE } from '../config/fragranceConfig';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC = React.memo(() => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -19,18 +19,30 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-2 text-left">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
-                <img
-                  src="/logo-128.webp"
-                  onError={(e) => {
-                    e.currentTarget.src = '/logo.jpg';
-                  }}
-                  alt="NUZA Fragrance House"
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover rounded-full"
-                />
+                <picture className="block w-full h-full">
+                  <source
+                    type="image/avif"
+                    srcSet="/logo-88.avif 88w, /logo-128.avif 128w, /logo-256.avif 256w"
+                    sizes="40px"
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet="/logo-88.webp 88w, /logo-128.webp 128w, /logo-256.webp 256w"
+                    sizes="40px"
+                  />
+                  <img
+                    src="/logo-128.webp"
+                    onError={(e) => {
+                      e.currentTarget.src = '/logo.jpg';
+                    }}
+                    alt="NUZA Fragrance House"
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                </picture>
               </div>
               <div>
                 <span className="font-cinzel text-base font-bold text-[#F6E3B4] block tracking-wider">
@@ -52,7 +64,7 @@ export const Footer: React.FC = () => {
                 href="https://www.instagram.com/utm.fragrance?vrfl=M2lzYzV2MGs5dmxk&utm_source=qr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] group flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#20060d] border border-[#D4AF37]/40 hover:border-[#F6E3B4] hover:bg-[#340b15] transition-all shadow-md"
+                className="min-h-[44px] group flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#20060d] border border-[#D4AF37]/40 hover:border-[#F6E3B4] hover:bg-[#340b15] transition-[background-color,border-color,color] shadow-md"
                 title="Instagram @utm.fragrance"
               >
                 <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center p-1 text-white shadow-sm">
@@ -71,7 +83,7 @@ export const Footer: React.FC = () => {
                 href="https://chat.whatsapp.com/LEKvUz1JPeC3hlmNBKosi3"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] group flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#20060d] border border-[#25D366]/45 hover:border-[#25D366] hover:bg-[#0c2414] transition-all shadow-md"
+                className="min-h-[44px] group flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#20060d] border border-[#25D366]/45 hover:border-[#25D366] hover:bg-[#0c2414] transition-[background-color,border-color,color] shadow-md"
                 title="Official WhatsApp Community Channel"
               >
                 <div className="w-6 h-6 rounded-lg bg-[#25D366] flex items-center justify-center text-[#140306]">
@@ -166,4 +178,4 @@ export const Footer: React.FC = () => {
       </div>
     </footer>
   );
-};
+});

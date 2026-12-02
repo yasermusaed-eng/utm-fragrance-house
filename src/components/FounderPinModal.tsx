@@ -44,7 +44,7 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
   return (
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#070103]/80 backdrop-blur-md" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#070103]/82 backdrop-blur-[4px]" />
         <Dialog.Content
           onOpenAutoFocus={(e) => {
             e.preventDefault();
@@ -96,7 +96,7 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
                   error
                     ? 'border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
                     : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
-                } rounded-2xl py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none transition-all placeholder-[#B8A79A]/60 placeholder:opacity-100`}
+                } rounded-2xl py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-white focus:outline-none transition-colors placeholder-[#B8A79A]/60 placeholder:opacity-100`}
               />
             </div>
 

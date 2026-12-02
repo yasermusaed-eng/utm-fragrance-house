@@ -12,7 +12,7 @@ import {
   EXTRA_50_OIL_SURCHARGE,
   type ValidConcentration,
 } from '../config/fragranceConfig';
-import { useCart } from '../context/CartContext';
+import { useCartActions } from '../context/CartContext';
 import { ProductMedia } from './ProductMedia';
 
 interface FragranceCardProps {
@@ -21,7 +21,7 @@ interface FragranceCardProps {
   onQuickView: (fragrance: Product, size: BottleSize) => void;
 }
 
-export const FragranceCard: React.FC<FragranceCardProps> = ({
+export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   fragrance,
   onQuickView,
 }) => {
@@ -29,7 +29,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
   const [selectedOil, setSelectedOil] = useState<ValidConcentration>(30);
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { addStandardItem } = useCart();
+  const { addStandardItem } = useCartActions();
 
   useEffect(() => {
     return () => {
@@ -73,7 +73,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
           />
 
           {/* Hover Inspect Notes Hint Pill */}
-          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#120306]/90 border border-[#D4AF37]/45 text-[10px] font-semibold uppercase tracking-wider text-[#F6E3B4] backdrop-blur-md opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">
+          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#120306]/90 border border-[#D4AF37]/45 text-[10px] font-semibold uppercase tracking-wider text-[#F6E3B4] group-hover:backdrop-blur-md group-focus-within:backdrop-blur-md opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-300 pointer-events-none">
             <Eye className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
             <span>Inspect Notes</span>
           </span>
@@ -81,7 +81,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
 
         {/* Top-Left Oil Badge */}
         <div className="absolute top-3.5 left-3.5 z-20 pointer-events-none">
-          <span className="inline-flex items-center gap-1 text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#120306]/92 border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold shadow-xl lining-nums">
+          <span className="inline-flex items-center gap-1 text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#120306]/92 border border-[#D4AF37]/45 text-[#F6E3B4] font-semibold shadow-md lining-nums">
             <Droplets className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
             <span>{selectedOil}% oil</span>
           </span>
@@ -89,7 +89,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
 
         {/* Top-Right Family Tag */}
         <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
-          <span className="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#24070f]/92 border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold shadow-xl">
+          <span className="text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#24070f]/92 border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold shadow-md">
             {fragrance.family}
           </span>
         </div>
@@ -140,7 +140,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedSize(opt.size)}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between lining-nums tactile-press ${
+                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold transition-[transform,color,border-color,opacity] cursor-pointer flex items-center justify-between lining-nums tactile-press ${
                       isSelected
                         ? 'btn-gold-active gold-shimmer'
                         : 'btn-gold-option hover:text-white'
@@ -166,7 +166,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
                   type="button"
                   aria-pressed={selectedOil === 30}
                   onClick={() => setSelectedOil(30)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer tactile-press ${
+                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-[transform,color,border-color,opacity] cursor-pointer tactile-press ${
                     selectedOil === 30
                       ? 'btn-gold-active gold-shimmer'
                       : 'btn-gold-option hover:text-white'
@@ -178,7 +178,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
                   type="button"
                   aria-pressed={selectedOil === 50}
                   onClick={() => setSelectedOil(50)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer tactile-press ${
+                  className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] font-bold transition-[transform,color,border-color,opacity] cursor-pointer tactile-press ${
                     selectedOil === 50
                       ? 'btn-gold-active gold-shimmer'
                       : 'btn-gold-option hover:text-white'
@@ -205,7 +205,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
             <button
               type="button"
               onClick={handleAdd}
-              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press transition-all ${
+              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press transition-[transform,opacity,background-color,border-color,color] ${
                 justAdded
                   ? 'bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-bold shadow-md shadow-emerald-500/20'
                   : 'btn-gold-primary gold-shimmer'
@@ -228,4 +228,4 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
       </div>
     </article>
   );
-};
+});

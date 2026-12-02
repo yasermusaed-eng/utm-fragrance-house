@@ -27,7 +27,7 @@ export const PerfumePlaceholder: React.FC<PerfumePlaceholderProps> = ({
     >
       {/* Ambient gold radial halo behind bottle */}
       <div
-        className={`${compact ? 'w-12 h-12 blur-md' : 'w-44 h-44 blur-2xl'} rounded-full bg-[#D4AF37]/12 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none`}
+        className={`${compact ? 'w-16 h-16' : 'w-60 h-60'} rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.14)_0%,rgba(212,175,55,0.05)_42%,transparent_72%)] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none`}
         aria-hidden="true"
       />
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Flame, CheckCircle2, Clock } from 'lucide-react';
 import { DROP_DATE, DROP_CONFIG, DROP_CLAIMED_BOTTLES } from '../config/fragranceConfig';
-import { getOperationsSummary, ORDERS_UPDATED_EVENT } from '../utils/orderTracker';
+import { getClaimedLocalBottlesCount, ORDERS_UPDATED_EVENT } from '../utils/orderSummaryLite';
 
 const TARGET_TIMESTAMP = new Date(DROP_DATE).getTime();
 
@@ -21,21 +21,30 @@ function computeTimeLeft(targetMs: number) {
 
 export const DropCountdown: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(TARGET_TIMESTAMP));
-  const [localSold, setLocalSold] = useState(() => getOperationsSummary().totalBottlesSold);
+  const [localSold, setLocalSold] = useState(() => getClaimedLocalBottlesCount());
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTimeLeft(computeTimeLeft(TARGET_TIMESTAMP));
-    }, 1000);
+    let interval: ReturnType<typeof setInterval> | null = null;
+
+    if (TARGET_TIMESTAMP > Date.now()) {
+      interval = setInterval(() => {
+        const next = computeTimeLeft(TARGET_TIMESTAMP);
+        setTimeLeft(next);
+        if (next.isOpen && interval) {
+          clearInterval(interval);
+          interval = null;
+        }
+      }, 1000);
+    }
 
     const handleOrdersUpdated = () => {
-      setLocalSold(getOperationsSummary().totalBottlesSold);
+      setLocalSold(getClaimedLocalBottlesCount());
     };
     window.addEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdated);
     window.addEventListener('storage', handleOrdersUpdated);
 
     return () => {
-      clearInterval(interval);
+      if (interval) clearInterval(interval);
       window.removeEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdated);
       window.removeEventListener('storage', handleOrdersUpdated);
     };
@@ -71,8 +80,8 @@ export const DropCountdown: React.FC = () => {
               aria-label={`${claimedCount} of ${DROP_CONFIG.maxBottles} Drop 01 bottles claimed`}
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F6E3B4] to-[#D4AF37] transition-all duration-700"
-                style={{ width: `${progressPercent}%` }}
+                className="w-full h-full rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F6E3B4] to-[#D4AF37] origin-left transition-transform duration-700"
+                style={{ transform: `scaleX(${progressPercent / 100})` }}
               />
             </div>
 

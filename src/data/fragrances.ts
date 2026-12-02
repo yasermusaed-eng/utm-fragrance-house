@@ -34,7 +34,7 @@ export interface Product {
 export type Fragrance = Product;
 
 export const PRODUCTS: Product[] = productsData as Product[];
-export const FRAGRANCES: Product[] = PRODUCTS;
+const PRODUCT_BY_ID = new Map<string, Product>(PRODUCTS.map((p) => [p.id, p]));
 
 export interface SizeOption {
   size: BottleSize;
@@ -63,32 +63,35 @@ export const SIZE_OPTIONS: SizeOption[] = [
   }
 ];
 
-export const BOTTLE_SIZES: BottleSize[] = SIZE_OPTIONS.map(s => s.size);
-
 export function getProductById(id: string): Product | undefined {
-  return PRODUCTS.find(p => p.id === id);
+  return PRODUCT_BY_ID.get(id);
 }
 
 export function getProductPrice(product: Product, size: BottleSize): number {
   return size === '30ml' ? product.price30 : product.price50;
 }
 
+const MIN_PRICE_BY_SIZE: Record<BottleSize, number> = {
+  '30ml': Math.min(...PRODUCTS.map((p) => p.price30)),
+  '50ml': Math.min(...PRODUCTS.map((p) => p.price50)),
+};
+
+const MAX_PRICE_BY_SIZE: Record<BottleSize, number> = {
+  '30ml': Math.max(...PRODUCTS.map((p) => p.price30)),
+  '50ml': Math.max(...PRODUCTS.map((p) => p.price50)),
+};
+
 export function getMinPriceForSize(size: BottleSize): number {
-  return Math.min(...PRODUCTS.map(p => getProductPrice(p, size)));
+  return MIN_PRICE_BY_SIZE[size];
 }
 
 export function getMaxPriceForSize(size: BottleSize): number {
-  return Math.max(...PRODUCTS.map(p => getProductPrice(p, size)));
+  return MAX_PRICE_BY_SIZE[size];
 }
 
-export const MIN_BOTTLE_PRICE = getMinPriceForSize('30ml');
+export const MIN_BOTTLE_PRICE = MIN_PRICE_BY_SIZE['30ml'];
 
-export function getPriceTiersSummary(): Array<{
-  price30: number;
-  price50: number;
-  count: number;
-  productNames: string[];
-}> {
+const PRICE_TIERS_SUMMARY = (() => {
   const groups = new Map<string, { price30: number; price50: number; count: number; productNames: string[] }>();
   for (const p of PRODUCTS) {
     const key = `${p.price30}-${p.price50}`;
@@ -101,6 +104,15 @@ export function getPriceTiersSummary(): Array<{
     }
   }
   return Array.from(groups.values()).sort((a, b) => a.price30 - b.price30);
+})();
+
+export function getPriceTiersSummary(): Array<{
+  price30: number;
+  price50: number;
+  count: number;
+  productNames: string[];
+}> {
+  return PRICE_TIERS_SUMMARY;
 }
 
 export interface PickupStation {

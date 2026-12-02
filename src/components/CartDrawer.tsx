@@ -1,6 +1,6 @@
 import React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowRight, Minus, Plus, ShoppingBag, Sliders, Sparkles, Trash2, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { formatRM } from '../config/fragranceConfig';
@@ -28,6 +28,7 @@ export const CartDrawer: React.FC = () => {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <Dialog.Root open={isDrawerOpen} onOpenChange={setDrawerOpen}>
       <AnimatePresence>
         {isDrawerOpen && (
@@ -38,7 +39,7 @@ export const CartDrawer: React.FC = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="fixed inset-0 z-50 bg-[#070103]/80 backdrop-blur-sm"
+                className="fixed inset-0 z-50 bg-[#070103]/82 backdrop-blur-[4px]"
               />
             </Dialog.Overlay>
 
@@ -112,7 +113,7 @@ export const CartDrawer: React.FC = () => {
 
                         return (
                           <motion.li
-                            layout
+                            layout="position"
                             initial={{ opacity: 0, x: 16 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -18 }}
@@ -304,5 +305,6 @@ export const CartDrawer: React.FC = () => {
         )}
       </AnimatePresence>
     </Dialog.Root>
+    </MotionConfig>
   );
 };

@@ -1,5 +1,4 @@
-import React from 'react';
-import * as Accordion from '@radix-ui/react-accordion';
+import React, { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
   OIL_CONCENTRATION_LABEL,
@@ -55,7 +54,31 @@ const FAQS: FAQItem[] = [
   }
 ];
 
-export const FAQ: React.FC = () => {
+export const FAQ: React.FC = React.memo(() => {
+  const [openId, setOpenId] = useState<string | null>('faq-0');
+  const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleToggle = (id: string) => {
+    setOpenId((prev) => (prev === id ? null : id));
+  };
+
+  const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowDown') {
+      nextIndex = (index + 1) % FAQS.length;
+    } else if (e.key === 'ArrowUp') {
+      nextIndex = (index - 1 + FAQS.length) % FAQS.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = FAQS.length - 1;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      triggerRefs.current[nextIndex]?.focus();
+    }
+  };
+
   return (
     <section id="faq" className="py-16 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -72,40 +95,62 @@ export const FAQ: React.FC = () => {
         </p>
       </div>
 
-      {/* Accessible WAI-ARIA Radix Accordion */}
-      <Accordion.Root
-        type="single"
-        collapsible
-        defaultValue="faq-0"
-        className="space-y-3.5"
-      >
-        {FAQS.map(faq => (
-          <Accordion.Item
-            key={faq.id}
-            value={faq.id}
-            className="glass-panel glass-panel-hover rounded-2xl overflow-hidden border border-[#D4AF37]/25 data-[state=open]:border-[#D4AF37]/50"
-          >
-            <Accordion.Header className="m-0">
-              <Accordion.Trigger className="group w-full min-h-[54px] px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors">
-                <span className="font-cinzel text-sm sm:text-base font-bold text-white group-hover:text-[#F6E3B4] transition-colors">
-                  {faq.question}
-                </span>
-                <span className="w-8 h-8 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#D4AF37] flex items-center justify-center flex-shrink-0">
-                  <ChevronDown
-                    className="w-4 h-4 transition-transform duration-200 group-data-[state=open]:rotate-180"
-                    aria-hidden="true"
-                  />
-                </span>
-              </Accordion.Trigger>
-            </Accordion.Header>
+      {/* Accessible WAI-ARIA Accordion (zero initial getComputedStyle sync flush) */}
+      <div className="space-y-3.5">
+        {FAQS.map((faq, index) => {
+          const isOpen = openId === faq.id;
+          const state = isOpen ? 'open' : 'closed';
+          const triggerId = `faq-trigger-${faq.id}`;
+          const panelId = `faq-panel-${faq.id}`;
 
-            <Accordion.Content className="px-5 pb-5 pt-2 text-xs sm:text-sm text-[#D8C7B8] leading-relaxed border-t border-white/10">
-              {faq.answer}
-            </Accordion.Content>
-          </Accordion.Item>
-        ))}
-      </Accordion.Root>
+          return (
+            <div
+              key={faq.id}
+              data-state={state}
+              className="glass-panel glass-panel-hover rounded-2xl overflow-hidden border border-[#D4AF37]/25 data-[state=open]:border-[#D4AF37]/50"
+            >
+              <h3 className="m-0">
+                <button
+                  ref={(el) => {
+                    triggerRefs.current[index] = el;
+                  }}
+                  id={triggerId}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  data-state={state}
+                  onClick={() => handleToggle(faq.id)}
+                  onKeyDown={(e) => handleTriggerKeyDown(e, index)}
+                  className="group w-full min-h-[54px] px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors"
+                >
+                  <span className="font-cinzel text-sm sm:text-base font-bold text-white group-hover:text-[#F6E3B4] transition-colors">
+                    {faq.question}
+                  </span>
+                  <span className="w-8 h-8 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#D4AF37] flex items-center justify-center flex-shrink-0">
+                    <ChevronDown
+                      className="w-4 h-4 transition-transform duration-200 group-data-[state=open]:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
+              </h3>
+
+              {isOpen && (
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  data-state={state}
+                  className="px-5 pb-5 pt-2 text-xs sm:text-sm text-[#D8C7B8] leading-relaxed border-t border-white/10"
+                >
+                  {faq.answer}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
     </section>
   );
-};
+});
