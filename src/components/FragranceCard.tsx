@@ -65,14 +65,14 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   return (
     <article
       data-testid={`product-card-${fragrance.slug}`}
-      className={`surface-panel surface-panel-hover rounded-[10px] overflow-hidden flex flex-col h-full relative group ${
+      className={`product-card-cv surface-panel surface-panel-hover rounded-[10px] overflow-hidden flex flex-col h-full relative group ${
         isRecommended ? 'surface-panel-featured' : ''
       }`}
     >
       <div className="h-1 w-full bg-gradient-to-r from-[#4A0E18] via-[#D4AF37]/70 to-[#4A0E18]" />
 
-      {/* Square Image Showcase (triggers Quick View) */}
-      <div className="relative w-full aspect-square bg-[#100205] overflow-hidden border-b border-[#D4AF37]/25">
+      {/* Product Image Showcase (shorter 16:10 crop on mobile, square on desktop) */}
+      <div className="relative w-full aspect-[16/10] md:aspect-square bg-[#100205] overflow-hidden border-b border-[#D4AF37]/25">
         <button
           type="button"
           onClick={() => onQuickView(fragrance, selectedSize)}
@@ -116,7 +116,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
       </div>
 
       {/* Concise Card Body */}
-      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
+      <div className="p-3.5 sm:p-5 flex flex-col flex-1 justify-between gap-3 sm:gap-4">
         <div>
           <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#D4AF37] block mb-1">
             {fragrance.house}
@@ -124,14 +124,14 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
           <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] leading-snug">
             {fragrance.name}
           </h3>
-          <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed mt-2 line-clamp-2">
+          <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed mt-1.5 sm:mt-2 line-clamp-2">
             {fragrance.shortDescription}
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5 sm:space-y-3">
           {/* Size & Concentration */}
-          <div className="surface-box p-3 rounded-lg border border-[#D4AF37]/25 space-y-2.5">
+          <div className="surface-box p-2.5 sm:p-3 rounded-lg border border-[#D4AF37]/25 space-y-2 sm:space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs uppercase tracking-wider text-[#B8A79A] font-medium">
                 Size &amp; Concentration
@@ -166,11 +166,21 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                         : 'btn-gold-option hover:text-white'
                     }`}
                   >
-                    <span className="text-left leading-tight">
-                      {opt.size} · {opt.sprayEstimate}
-                      {opt.badge && !isSizeSoldOut ? ' *' : ''}
+                    <span className="flex flex-col items-start text-left leading-tight">
+                      <span>{opt.size}</span>
+                      <span
+                        className={`text-[11px] font-medium ${
+                          isSizeSoldOut
+                            ? 'opacity-70'
+                            : isSelected
+                              ? 'text-[#140306]/80'
+                              : 'text-[#B8A79A]'
+                        }`}
+                      >
+                        {opt.sprayEstimate}
+                      </span>
                     </span>
-                    <span className={isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}>
+                    <span className={`whitespace-nowrap shrink-0 ${isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}`}>
                       {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
                     </span>
                   </button>

@@ -576,6 +576,11 @@ textarea:focus-visible {
   background: #D4AF37;
 }
 
+.product-card-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 540px;
+}
+
 @media print {
   @page {
     size: A4 portrait;

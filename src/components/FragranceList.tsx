@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
-import { ArrowsDownUp, CaretLeft, CaretRight, MagnifyingGlass, X } from '@phosphor-icons/react';
+import React, { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import { ArrowsDownUp, MagnifyingGlass, X } from '@phosphor-icons/react';
 import {
   PRODUCTS,
   type BottleSize,
@@ -26,8 +26,6 @@ const FILTER_TABS: Array<{ id: FilterGroup; label: string; recommended?: boolean
   { id: 'warm-oud', label: 'Sweet, Oriental & Oud' },
 ];
 
-const CARDS_PER_PAGE = 3;
-
 interface FragranceListProps {
   isLoading?: boolean;
 }
@@ -36,21 +34,6 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
   const [activeFilter, setActiveFilter] = useState<FilterGroup>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [currentPage, setCurrentPage] = useState<number>(0);
-  const gridTopRef = useRef<HTMLDivElement>(null);
-
-  const handlePageChange = useCallback((nextPage: number) => {
-    setCurrentPage(nextPage);
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => {
-      gridTopRef.current?.scrollIntoView({
-        behavior: prefersReduced ? 'auto' : 'smooth',
-        block: 'start',
-      });
-    });
-  }, []);
   const [hasLoadedQuickView, setHasLoadedQuickView] = useState<boolean>(false);
   const [quickViewState, setQuickViewState] = useState<{
     product: Product;
@@ -92,16 +75,13 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
     return matches;
   }, [activeFilter, normalizedQuery, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / CARDS_PER_PAGE));
-  const safePage = Math.min(currentPage, totalPages - 1);
-  const pageStart = safePage * CARDS_PER_PAGE;
-  const visibleProducts = filteredProducts.slice(pageStart, pageStart + CARDS_PER_PAGE);
+  const hasActiveFilterOrSearch = activeFilter !== 'all' || Boolean(normalizedQuery);
+  const hasAnyModification = hasActiveFilterOrSearch || sortBy !== 'featured';
 
   const handleResetFilters = () => {
     setSearchQuery('');
     setActiveFilter('all');
     setSortBy('featured');
-    setCurrentPage(0);
   };
 
   return (
@@ -139,7 +119,6 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
                 type="button"
                 onClick={() => {
                   setActiveFilter(tab.id);
-                  setCurrentPage(0);
                 }}
                 aria-pressed={isActive}
                 className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold tracking-wide cursor-pointer tactile-press ${
@@ -168,7 +147,6 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value as SortOption);
-                setCurrentPage(0);
               }}
               className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-10 pr-4 py-2 text-xs text-white focus:border-[#F6E3B4] cursor-pointer"
             >
@@ -199,7 +177,6 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setCurrentPage(0);
               }}
               className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-10 pr-11 py-2 text-xs text-white placeholder-[#B8A79A] placeholder:opacity-100 focus:border-[#F6E3B4]"
             />
@@ -208,7 +185,6 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
-                  setCurrentPage(0);
                 }}
                 aria-label="Clear search query"
                 className="w-11 h-11 absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#B8A79A] hover:text-white cursor-pointer"
@@ -220,10 +196,10 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
         </div>
       </div>
 
-      {/* Product Grid (Max 3 cards at once) */}
+      {/* Product Grid */}
       {isLoading ? (
         <div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch"
           aria-busy="true"
           aria-label="Loading fragrance collection"
         >
@@ -231,13 +207,21 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
             <FragranceCardSkeleton key={idx} />
           ))}
         </div>
-      ) : visibleProducts.length > 0 ? (
-        <div ref={gridTopRef} className="space-y-6 scroll-mt-24">
+      ) : filteredProducts.length > 0 ? (
+        <div className="space-y-4 sm:space-y-6">
           <div className="flex items-center justify-between text-xs px-1 text-[#C5B3A3] flex-wrap gap-2">
-            <span className="lining-nums">
-              Showing <strong className="text-[#F6E3B4]">{pageStart + 1}–{pageStart + visibleProducts.length}</strong> of {filteredProducts.length} fragrances
+            <span data-testid="collection-count" className="lining-nums">
+              {hasActiveFilterOrSearch ? (
+                <>
+                  Showing <strong className="text-[#F6E3B4]">{filteredProducts.length}</strong> of {PRODUCTS.length} fragrances
+                </>
+              ) : (
+                <>
+                  <strong className="text-[#F6E3B4]">{PRODUCTS.length}</strong> fragrances
+                </>
+              )}
             </span>
-            {(activeFilter !== 'all' || normalizedQuery || sortBy !== 'featured') && (
+            {hasAnyModification && (
               <button
                 type="button"
                 onClick={handleResetFilters}
@@ -248,8 +232,8 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {visibleProducts.map((product, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch">
+            {filteredProducts.map((product, index) => (
               <FragranceCard
                 key={product.id}
                 fragrance={product}
@@ -259,34 +243,6 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
               />
             ))}
           </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#D4AF37]/20">
-              <button
-                type="button"
-                disabled={safePage === 0}
-                onClick={() => handlePageChange(Math.max(0, safePage - 1))}
-                className="btn-gold-outline tactile-press px-4 py-2.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <CaretLeft className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                <span>Previous 3</span>
-              </button>
-
-              <span className="text-xs font-semibold text-[#F6E3B4] lining-nums">
-                Page {safePage + 1} of {totalPages}
-              </span>
-
-              <button
-                type="button"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => handlePageChange(Math.min(totalPages - 1, safePage + 1))}
-                className="btn-gold-outline tactile-press px-4 py-2.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <span>Next 3</span>
-                <CaretRight className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-              </button>
-            </div>
-          )}
         </div>
       ) : (
         <div className="surface-panel text-center py-12 px-6 rounded-[10px]">
@@ -298,7 +254,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
             onClick={handleResetFilters}
             className="mt-4 min-h-[44px] px-5 py-2.5 rounded-lg btn-gold-outline text-xs cursor-pointer"
           >
-            Reset filters
+            Show all {PRODUCTS.length}
           </button>
         </div>
       )}
