@@ -101,7 +101,7 @@ export const ContactPage: React.FC<ContactPageProps> = React.memo(({ onOpenOrder
         </a>
 
         <a
-          href="https://www.instagram.com/utm.fragrance?vrfl=M2lzYzV2MGs5dmxk&utm_source=qr"
+          href="https://www.instagram.com/nuzafh"
           target="_blank"
           rel="noopener noreferrer"
           className="surface-panel surface-panel-hover rounded-[10px] p-5 flex flex-col justify-between gap-2"
@@ -111,7 +111,7 @@ export const ContactPage: React.FC<ContactPageProps> = React.memo(({ onOpenOrder
             <span>Instagram</span>
           </div>
           <span className="text-sm font-bold text-[#F6E3B4]">
-            @utm.fragrance
+            @nuzafh
           </span>
         </a>
       </div>

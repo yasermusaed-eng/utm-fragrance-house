@@ -28,7 +28,7 @@ function buildOrderWhatsAppMessage(order: OrderRecord): string {
 
   const discountLine =
     (order.discountAmount ?? 0) > 0
-      ? `VIP Voucher${order.discountCode ? ` (${order.discountCode})` : ''}: -${formatRM(order.discountAmount!)}\n`
+      ? `Survey Discount${order.discountCode ? ` (${order.discountCode})` : ''}: -${formatRM(order.discountAmount!)}\n`
       : '';
 
   const isFreeArea = isFreeDeliveryArea(order.deliveryArea);

@@ -316,7 +316,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
     setPromoError('');
     setPromoSuccess('');
     if (!promoInput.trim()) {
-      setPromoError('Please enter a VIP code.');
+      setPromoError('Please enter a survey discount code.');
       return;
     }
     const result = validatePromoCode(promoInput);

@@ -219,7 +219,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     setPromoError('');
     setPromoSuccess('');
     if (!promoInput.trim()) {
-      setPromoError('Please enter a VIP code.');
+      setPromoError('Please enter a survey discount code.');
       return;
     }
     const result = validatePromoCode(promoInput);
@@ -230,7 +230,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     setAppliedPromo(result.discount);
     const savedRm = Math.round(preDiscountTotal * (result.discount.discountPercent / 100));
     setPromoSuccess(
-      `VIP Code Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
+      `Survey Discount Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
     );
   };
 
@@ -1037,7 +1037,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 htmlFor="checkout-promo"
                                 className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
                               >
-                                Campus Survey VIP Code <span className="text-[#B8A79A] font-normal">(Optional)</span>
+                                Discount Code from Survey <span className="text-[#B8A79A] font-normal">(Optional)</span>
                               </label>
                               <div className="flex gap-2">
                                 <div className="relative flex-1">
