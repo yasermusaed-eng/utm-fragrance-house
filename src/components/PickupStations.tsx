@@ -6,7 +6,8 @@ import { DropCountdown } from './DropCountdown';
 
 export const PickupStations: React.FC = React.memo(() => {
   return (
-    <section id="pickup" className="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="pickup" className="surface-section py-10 sm:py-14">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto">
         <span className="text-xs font-bold tracking-[0.2em] text-[#D4AF37] uppercase block mb-2.5 lining-nums">
@@ -27,8 +28,8 @@ export const PickupStations: React.FC = React.memo(() => {
           return (
             <div
               key={station.id}
-              className={`surface-panel surface-panel-hover p-5 sm:p-6 rounded-xl flex flex-col justify-between group text-left ${
-                isRecommended ? 'border-2 border-[#D4AF37]' : ''
+              className={`surface-panel surface-panel-hover p-5 sm:p-6 rounded-[10px] flex flex-col justify-between group text-left ${
+                isRecommended ? 'surface-panel-featured' : ''
               }`}
             >
               <div>
@@ -47,7 +48,7 @@ export const PickupStations: React.FC = React.memo(() => {
                   )}
                 </div>
 
-                <h3 className="font-cinzel text-xl font-bold text-white mb-4 group-hover:text-[#F6E3B4] transition-colors">
+                <h3 className="font-cinzel text-xl font-bold text-white mb-4 group-hover:text-[#F6E3B4]">
                   {station.name}
                 </h3>
 
@@ -88,7 +89,7 @@ export const PickupStations: React.FC = React.memo(() => {
       </div>
 
       {/* Assurance banner */}
-      <div className="surface-panel rounded-xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#D4AF37]/30">
+      <div className="surface-panel rounded-[10px] p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#D4AF37]/30">
         <div className="flex items-start sm:items-center gap-4 text-left">
           <div className="w-12 h-12 rounded-lg bg-[#240710] border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37] shrink-0">
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
@@ -107,17 +108,18 @@ export const PickupStations: React.FC = React.memo(() => {
       {/* Drop 01 Batch & Compounding Policy */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <DropCountdown />
-        <div className="surface-panel rounded-xl p-5 sm:p-6 text-left space-y-3">
+        <div className="surface-panel rounded-[10px] p-5 sm:p-6 text-left space-y-3">
           <h3 className="font-cinzel text-base font-bold text-[#F6E3B4]">
             {DROP_CONFIG.dropNumber} · {DROP_CONFIG.editionLabel} Policy
           </h3>
           <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed">
-            {DROP_CONFIG.dropNumber} is our official campus debut, capped at exactly {DROP_CONFIG.maxBottles} numbered bottles (#01/{DROP_CONFIG.maxBottles} to #{DROP_CONFIG.maxBottles}/{DROP_CONFIG.maxBottles}). Every bottle in this drop includes physical compounding certification and access to future community refills.
+            {DROP_CONFIG.dropNumber} is our official campus debut: 50 × 30ml and 50 × 50ml bottles ({DROP_CONFIG.maxBottles} total) sealed with crimped silver atomizers and paired with physical compounding certification.
           </p>
           <p className="text-xs text-[#B8A79A] leading-relaxed">
             Independent student compounders; not affiliated with designer trademark holders.
           </p>
         </div>
+      </div>
       </div>
     </section>
   );

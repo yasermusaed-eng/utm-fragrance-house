@@ -12,6 +12,7 @@ export interface StandardCartItem {
   family: FragranceFamily;
   image: string;
   size: BottleSize;
+  tierName?: string;
   oilPercent: number;
   unitPrice: number;
   quantity: number;

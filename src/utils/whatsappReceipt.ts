@@ -1,4 +1,5 @@
-import { DROP_CONFIG, WHATSAPP_NUMBER, formatRM } from '../config/fragranceConfig';
+import { DROP_CONFIG, WHATSAPP_NUMBER, formatRM, getTierName } from '../config/fragranceConfig';
+import { FREE_DELIVERY_BADGE_TEXT, isFreeDeliveryArea } from '../config/pricing';
 import { isCustomOrderItem, type OrderRecord } from './orderTracker';
 
 function buildOrderWhatsAppMessage(order: OrderRecord): string {
@@ -9,13 +10,14 @@ function buildOrderWhatsAppMessage(order: OrderRecord): string {
         const noteText = item.notes ? ` | Notes: ${item.notes}` : '';
         return `${idx + 1}. ${item.fullName} x${item.quantity}${noteText} — ${lineTotal}`;
       }
-      return `${idx + 1}. ${item.fullName} (${item.size}, ${item.concentration}% oil concentration) x${item.quantity} — ${lineTotal}`;
+      const tierName = item.tierName || getTierName(item.concentration);
+      return `${idx + 1}. ${item.fullName} · ${tierName} (${item.size}, ${item.concentration}% oil) x${item.quantity} — ${lineTotal}`;
     })
     .join('\n');
 
   const sampleLine =
     order.sampleSet?.enabled && order.sampleSet.perfumes.length > 0
-      ? `\nDiscovery Sample Set (${order.sampleSet.perfumes.length} x ${order.sampleSet.vialSizeMl}ml, ${order.sampleSet.concentration}% oil): ${order.sampleSet.perfumes.map((p) => p.name).join(', ')} — ${formatRM(order.sampleSet.price)}`
+      ? `\nDiscovery Sample Set (${order.sampleSet.perfumes.length} x ${order.sampleSet.vialSizeMl}ml · ${getTierName(order.sampleSet.concentration)}, ${order.sampleSet.concentration}% oil): ${order.sampleSet.perfumes.map((p) => p.name).join(', ')} — ${formatRM(order.sampleSet.price)}`
       : '';
 
   const certificateLine = order.certificateRange
@@ -29,6 +31,15 @@ function buildOrderWhatsAppMessage(order: OrderRecord): string {
       ? `VIP Voucher${order.discountCode ? ` (${order.discountCode})` : ''}: -${formatRM(order.discountAmount!)}\n`
       : '';
 
+  const isFreeArea = isFreeDeliveryArea(order.deliveryArea);
+  const fulfillmentLine = isFreeArea
+    ? `Delivery Area: ${order.deliveryArea} (${FREE_DELIVERY_BADGE_TEXT})\nCampus Hub: ${order.pickupStation}\n`
+    : `Campus Hub: ${order.pickupStation} (RM 0 pickup)\n`;
+  const feeLine = isFreeArea ? `${FREE_DELIVERY_BADGE_TEXT}\n` : 'Pickup Fee: RM 0\n';
+  const closingLine = isFreeArea
+    ? `Please confirm my order for free delivery at ${order.deliveryArea}. Thank you!`
+    : `Please confirm my order for pickup at ${order.pickupStation}. Thank you!`;
+
   return (
     `Hi NUZA Fragrance House!\n\n` +
     `Order ID: ${order.id}\n` +
@@ -38,13 +49,13 @@ function buildOrderWhatsAppMessage(order: OrderRecord): string {
     `Name: ${order.studentName}\n` +
     `Phone: ${order.studentPhone}\n` +
     `${emailLine}` +
-    `Campus Hub: ${order.pickupStation} (RM 0 pickup)\n` +
+    `${fulfillmentLine}` +
     `${notesLine}\n` +
     `Order Items:\n${formattedLines}${sampleLine}\n\n` +
     `${discountLine}` +
-    `Pickup Fee: RM 0\n` +
+    `${feeLine}` +
     `Grand Total: ${formatRM(order.totalPrice)}\n\n` +
-    `Please confirm my order for pickup at ${order.pickupStation}. Thank you!`
+    `${closingLine}`
   );
 }
 

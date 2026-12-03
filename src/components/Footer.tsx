@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUp } from '@phosphor-icons/react';
-import { OIL_CONCENTRATION_LABEL } from '../config/fragranceConfig';
+import { BrandEmblem } from './BrandEmblem';
+import { LINEUP_TIERS_WITH_OIL } from '../config/fragranceConfig';
 import { MENU_NAV_ITEMS, type PageId } from '../config/navigation';
 
 interface FooterProps {
@@ -13,38 +14,18 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onNavigatePage }) => 
   };
 
   return (
-    <footer className="bg-[#0b0103] border-t border-[#D4AF37]/25 pt-10 pb-24 md:pb-10">
+    <footer className="surface-section-deep border-t border-[#D4AF37]/25 pt-10 pb-24 md:pb-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
           {/* Brand Summary */}
           <div className="md:col-span-5 text-left space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-[#D4AF37]/35">
-                <picture className="block w-full h-full">
-                  <source
-                    type="image/avif"
-                    srcSet="/logo-88.avif 88w, /logo-128.avif 128w, /logo-256.avif 256w"
-                    sizes="40px"
-                  />
-                  <source
-                    type="image/webp"
-                    srcSet="/logo-88.webp 88w, /logo-128.webp 128w, /logo-256.webp 256w"
-                    sizes="40px"
-                  />
-                  <img
-                    src="/logo-128.webp"
-                    onError={(e) => {
-                      e.currentTarget.src = '/logo.jpg';
-                    }}
-                    alt="NUZA Fragrance House"
-                    width={40}
-                    height={40}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover rounded-full"
-                  />
-                </picture>
-              </div>
+              <BrandEmblem
+                alt="NUZA Fragrance House"
+                loading="lazy"
+                size={40}
+                className="w-10 h-10"
+              />
               <div>
                 <span className="font-cinzel text-sm font-bold text-[#F6E3B4] block tracking-wider">
                   NUZA FRAGRANCE HOUSE
@@ -56,7 +37,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onNavigatePage }) => 
             </div>
 
             <p className="text-xs text-[#C9B7A7] max-w-sm leading-relaxed">
-              Independent fine fragrance compounders founded at Universiti Teknologi Malaysia ({OIL_CONCENTRATION_LABEL}).
+              Independent fine fragrance compounders founded at Universiti Teknologi Malaysia ({LINEUP_TIERS_WITH_OIL}).
             </p>
           </div>
 
@@ -74,7 +55,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onNavigatePage }) => 
                       e.preventDefault();
                       onNavigatePage(link.id);
                     }}
-                    className="inline-flex items-center min-h-[44px] hover:text-[#F6E3B4] transition-colors"
+                    className="inline-flex items-center min-h-[44px] px-2 -mx-2 rounded-lg border border-transparent menu-item-interactive"
                   >
                     {link.label}
                   </a>

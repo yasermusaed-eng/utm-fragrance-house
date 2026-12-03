@@ -25,21 +25,22 @@ export const HowItWorksSection: React.FC = React.memo(() => {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="py-8 sm:py-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#D4AF37]/12"
+      className="surface-section-deep py-8 sm:py-12 border-b border-[#D4AF37]/18"
     >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-left mb-5">
         <h2 id="how-it-works-heading" className="font-cinzel text-fluid-h2 font-bold text-white">
           How It Works
         </h2>
       </div>
 
-      <ol className="surface-panel rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D4AF37]/15">
+      <ol className="surface-panel rounded-[10px] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D4AF37]/18">
         {HOW_IT_WORKS_STEPS.map((item) => (
           <li
             key={item.step}
             className="p-5 flex items-start gap-3.5 text-left"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#1d050c] border border-[#D4AF37]/30 text-[#D4AF37] font-cinzel text-xs font-bold flex items-center justify-center shrink-0 lining-nums">
+            <span className="surface-box w-8 h-8 rounded-lg text-[#D4AF37] font-cinzel text-xs font-bold flex items-center justify-center shrink-0 lining-nums">
               {item.step}
             </span>
             <div className="min-w-0">
@@ -53,6 +54,7 @@ export const HowItWorksSection: React.FC = React.memo(() => {
           </li>
         ))}
       </ol>
+      </div>
     </section>
   );
 });

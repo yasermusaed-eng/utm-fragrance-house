@@ -5,7 +5,11 @@ import {
   type BottleSize,
   type Product,
 } from '../data/fragrances';
-import { OIL_CONCENTRATION_LABEL } from '../config/fragranceConfig';
+import {
+  INTENSE_OIL_PERCENT,
+  LINEUP_TIERS_LABEL,
+  SIGNATURE_OIL_PERCENT,
+} from '../config/fragranceConfig';
 import { FragranceCard } from './FragranceCard';
 import { FragranceCardSkeleton } from './FragranceCardSkeleton';
 
@@ -87,7 +91,8 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
   };
 
   return (
-    <section id="scents" className="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="scents" className="surface-section py-10 sm:py-14">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-8">
         <span className="text-xs font-bold tracking-[0.2em] text-[#D4AF37] uppercase block mb-2.5">
@@ -97,7 +102,11 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
           {PRODUCTS.length} Debut Scents
         </h2>
         <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
-          Compounded at {OIL_CONCENTRATION_LABEL}. Toggle 30ml / 50ml and oil percentage on any card, or open Quick View for notes.
+          Available in <strong className="text-[#F6E3B4]">{LINEUP_TIERS_LABEL}</strong>{' '}
+          <span className="text-xs sm:text-sm text-[#B8A79A]">
+            ({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)
+          </span>
+          . Toggle 30ml / 50ml and tier on any card, or open Quick View for notes.
         </p>
       </div>
 
@@ -178,7 +187,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
                 setSearchQuery(e.target.value);
                 setCurrentPage(0);
               }}
-              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-10 pr-11 py-2 text-xs text-white placeholder-[#B8A79A] placeholder:opacity-100 focus:border-[#F6E3B4] transition-colors"
+              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-10 pr-11 py-2 text-xs text-white placeholder-[#B8A79A] placeholder:opacity-100 focus:border-[#F6E3B4]"
             />
             {searchQuery && (
               <button
@@ -266,7 +275,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
           )}
         </div>
       ) : (
-        <div className="surface-panel text-center py-12 px-6 rounded-xl">
+        <div className="surface-panel text-center py-12 px-6 rounded-[10px]">
           <p className="text-sm text-[#E0D0C2]">
             No fragrances found matching &ldquo;{searchQuery}&rdquo;.
           </p>
@@ -296,6 +305,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
           />
         </Suspense>
       )}
+      </div>
     </section>
   );
 });

@@ -18,6 +18,7 @@ import {
   formatRM,
 } from '../config/fragranceConfig';
 import { useCartActions } from '../context/CartContext';
+import { usePublicStock } from '../context/StockContext';
 import { formatCustomBlendTitle } from '../types/cart';
 
 type StepNumber = 1 | 2 | 3;
@@ -80,6 +81,7 @@ export const CustomBlendSection: React.FC = React.memo(() => {
 
   const budgetInputRef = useRef<HTMLInputElement>(null);
   const { addCustomBlendItem, openDrawer, openCheckout } = useCartActions();
+  const { customBlendUnavailable } = usePublicStock();
 
   const selectedProduct: Product = useMemo(
     () => PRODUCTS.find((p) => p.id === selectedProductId) || PRODUCTS[0],
@@ -150,9 +152,10 @@ export const CustomBlendSection: React.FC = React.memo(() => {
     <section
       id="custom-blend"
       aria-labelledby="custom-blend-heading"
-      className="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
+      className="surface-section py-10 sm:py-14"
     >
-      <div className="surface-panel rounded-xl border border-[#D4AF37]/35 p-5 sm:p-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="surface-panel rounded-[10px] border border-[#D4AF37]/35 p-5 sm:p-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-7 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-xs font-bold uppercase tracking-[0.16em] text-[#F6E3B4]">
@@ -190,8 +193,8 @@ export const CustomBlendSection: React.FC = React.memo(() => {
                       }
                     }}
                     aria-current={isCurrent ? 'step' : undefined}
-                    className={`surface-box tactile-press w-full min-h-[48px] px-2.5 sm:px-4 py-2.5 rounded-xl border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 ${isCurrent
-                        ? '!bg-[#240710] border-2 border-[#D4AF37] cursor-default'
+                    className={`surface-box tactile-press w-full min-h-[48px] px-2.5 sm:px-4 py-2.5 rounded-[10px] border flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-3 ${isCurrent
+                        ? 'surface-panel-featured cursor-default'
                         : isCompleted
                           ? 'border-[#D4AF37]/50 hover:border-[#F6E3B4] cursor-pointer'
                           : 'border-[#D4AF37]/20 text-[#B8A79A] opacity-75 cursor-not-allowed'
@@ -226,7 +229,7 @@ export const CustomBlendSection: React.FC = React.memo(() => {
         </nav>
 
         {/* Step Panels */}
-        <div className="surface-box max-w-4xl mx-auto rounded-xl border border-[#D4AF37]/25 p-5 sm:p-6">
+        <div className="surface-box max-w-4xl mx-auto rounded-[10px] border border-[#D4AF37]/25 p-5 sm:p-6">
           {step === 1 && (
             <div key="custom-step-1" className="animate-panel-enter space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -262,9 +265,9 @@ export const CustomBlendSection: React.FC = React.memo(() => {
                         setJustAddedSummary(null);
                       }}
                       data-testid={`custom-perfume-${product.slug}`}
-                      className={`surface-panel tactile-press min-h-[76px] p-3.5 rounded-lg text-left cursor-pointer flex flex-col justify-between ${isSelected
-                          ? '!bg-[#240710] border-2 border-[#D4AF37]'
-                          : 'border border-[#D4AF37]/25 hover:border-[#D4AF37]/60'
+                      className={`surface-panel surface-panel-hover min-h-[76px] p-3.5 rounded-lg text-left cursor-pointer flex flex-col justify-between ${isSelected
+                          ? 'surface-panel-featured'
+                          : ''
                         }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -419,7 +422,7 @@ export const CustomBlendSection: React.FC = React.memo(() => {
                               aria-invalid={showBudgetError}
                               aria-describedby={showBudgetError ? 'custom-budget-error' : 'custom-budget-hint'}
                               placeholder={`${MIN_BUDGET}+`}
-                              className={`w-full min-h-[48px] pl-12 pr-4 py-2.5 bg-[#160408] border rounded-lg text-base font-bold text-white lining-nums placeholder-[#B8A79A]/70 placeholder:opacity-100 focus:outline-none transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${showBudgetError
+                              className={`w-full min-h-[48px] pl-12 pr-4 py-2.5 bg-[#160408] border rounded-lg text-base font-bold text-white lining-nums placeholder-[#B8A79A]/70 placeholder:opacity-100 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${showBudgetError
                                   ? 'border-rose-500 focus:border-rose-400'
                                   : 'border-[#D4AF37]/40 focus:border-[#F6E3B4]'
                                 }`}
@@ -477,7 +480,7 @@ export const CustomBlendSection: React.FC = React.memo(() => {
                             </div>
                           </div>
 
-                          <div className="surface-panel p-4 sm:p-5 rounded-xl border border-[#D4AF37]/40 space-y-2">
+                          <div className="surface-panel p-4 sm:p-5 rounded-[10px] border border-[#D4AF37]/40 space-y-2">
                             <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] block">
                               Review Custom Order Line
                             </span>
@@ -501,7 +504,7 @@ export const CustomBlendSection: React.FC = React.memo(() => {
                             <div
                               role="status"
                               data-testid="custom-blend-added-banner"
-                              className="p-4 rounded-xl bg-emerald-950/70 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3"
+                              className="p-4 rounded-[10px] bg-emerald-950/70 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3"
                             >
                               <div className="flex items-center gap-2.5 text-xs text-emerald-200">
                                 <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
@@ -519,14 +522,14 @@ export const CustomBlendSection: React.FC = React.memo(() => {
                                 <button
                                   type="button"
                                   onClick={openDrawer}
-                                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[#D4AF37]/40 text-[#F6E3B4] text-xs font-semibold hover:bg-[#240710] transition-colors cursor-pointer"
+                                  className="btn-gold-outline min-h-[44px] px-4 py-2 rounded-lg text-xs cursor-pointer"
                                 >
                                   View Cart
                                 </button>
                                 <button
                                   type="button"
                                   onClick={handleResetBuilder}
-                                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[#D4AF37]/40 text-[#F6E3B4] text-xs font-semibold hover:bg-[#240710] transition-colors cursor-pointer"
+                                  className="btn-gold-outline min-h-[44px] px-4 py-2 rounded-lg text-xs cursor-pointer"
                                 >
                                   Create Another
                                 </button>
@@ -546,19 +549,23 @@ export const CustomBlendSection: React.FC = React.memo(() => {
 
                             <button
                               type="button"
+                              disabled={customBlendUnavailable}
                               onClick={handleAddCustomToCart}
                               data-testid="custom-blend-add-to-cart"
-                              className="btn-gold-primary min-h-[48px] px-7 py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer lining-nums"
+                              className="btn-gold-primary min-h-[48px] px-7 py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer lining-nums disabled:opacity-45 disabled:cursor-not-allowed"
                             >
                               <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                               <span>
-                                Add to Cart · {formatRM(budgetValidation.value ?? MIN_BUDGET)}
+                                {customBlendUnavailable
+                                  ? 'Currently Unavailable'
+                                  : `Add to Cart · ${formatRM(budgetValidation.value ?? MIN_BUDGET)}`}
                               </span>
                             </button>
                           </div>
                         </div>
                       )}
                     </div>
+      </div>
       </div>
             </section>
           );

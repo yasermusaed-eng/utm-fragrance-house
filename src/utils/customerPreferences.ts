@@ -1,3 +1,9 @@
+import {
+  OTHER_DELIVERY_AREA,
+  normalizeDeliveryArea,
+  type DeliveryAreaOption,
+} from '../config/pricing';
+
 const CUSTOMER_PREFS_STORAGE_KEY = 'nuza_customer_prefs_v1';
 
 export type HubId = 'meranti' | 'psz' | 'melawis';
@@ -7,6 +13,7 @@ export interface SavedCustomerPrefs {
   phone: string;
   email: string;
   hubId: HubId;
+  deliveryArea?: DeliveryAreaOption;
 }
 
 const VALID_HUBS = new Set<HubId>(['meranti', 'psz', 'melawis']);
@@ -22,8 +29,11 @@ export function getSavedCustomerPrefs(): SavedCustomerPrefs | null {
     const phone = typeof parsed.phone === 'string' ? parsed.phone : '';
     const email = typeof parsed.email === 'string' ? parsed.email : '';
     const hubId: HubId = parsed.hubId && VALID_HUBS.has(parsed.hubId) ? parsed.hubId : 'meranti';
-    if (!name && !phone && !email && hubId === 'meranti') return null;
-    return { name, phone, email, hubId };
+    const deliveryArea = normalizeDeliveryArea(parsed.deliveryArea);
+    if (!name && !phone && !email && hubId === 'meranti' && deliveryArea === OTHER_DELIVERY_AREA) {
+      return null;
+    }
+    return { name, phone, email, hubId, deliveryArea };
   } catch {
     return null;
   }

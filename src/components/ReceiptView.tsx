@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowsClockwise,
   Check,
   CheckCircle,
   Copy,
@@ -7,10 +8,19 @@ import {
   Medal,
   Printer,
   ShareNetwork,
+  WarningCircle,
 } from '@phosphor-icons/react';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import { DROP_CONFIG, formatRM } from '../config/fragranceConfig';
-import { isCustomOrderItem, type OrderRecord } from '../utils/orderTracker';
+import { BrandEmblem } from './BrandEmblem';
+import { DROP_CONFIG, formatRM, getTierName } from '../config/fragranceConfig';
+import { FREE_DELIVERY_BADGE_TEXT, isFreeDeliveryArea } from '../config/pricing';
+import {
+  ORDERS_UPDATED_EVENT,
+  flushPendingOrderRetries,
+  getStoredOrderByIdOrClientId,
+  isCustomOrderItem,
+  type OrderRecord,
+} from '../utils/orderTracker';
 import { buildOrderWhatsAppUrl } from '../utils/whatsappReceipt';
 
 interface ReceiptViewProps {
@@ -18,10 +28,41 @@ interface ReceiptViewProps {
   onDone: () => void;
 }
 
-export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
+export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, onDone }) => {
+  const [syncedOverride, setSyncedOverride] = useState<OrderRecord | null>(null);
+  const [retryingSync, setRetryingSync] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [sharedFeedback, setSharedFeedback] = useState<'idle' | 'shared' | 'copied' | 'failed'>('idle');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const syncFromStore = () => {
+      const updated = getStoredOrderByIdOrClientId(
+        initialOrder.clientRequestId || initialOrder.localId || initialOrder.id
+      );
+      if (updated) {
+        setSyncedOverride(updated);
+      }
+    };
+    window.addEventListener(ORDERS_UPDATED_EVENT, syncFromStore);
+    return () => window.removeEventListener(ORDERS_UPDATED_EVENT, syncFromStore);
+  }, [initialOrder.clientRequestId, initialOrder.id, initialOrder.localId]);
+
+  const order =
+    syncedOverride &&
+    ((initialOrder.clientRequestId &&
+      syncedOverride.clientRequestId === initialOrder.clientRequestId) ||
+      syncedOverride.localId === initialOrder.id ||
+      syncedOverride.id === initialOrder.id)
+      ? syncedOverride
+      : initialOrder;
+
+  const handleRetrySync = async () => {
+    if (retryingSync) return;
+    setRetryingSync(true);
+    await flushPendingOrderRetries();
+    setRetryingSync(false);
+  };
 
   useEffect(() => {
     return () => {
@@ -65,19 +106,27 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
     window.print();
   };
 
+  const isFreeArea = isFreeDeliveryArea(order.deliveryArea);
+
   const handleShareConfirmation = async () => {
     const itemLines = order.items
-      .map((item) =>
-        isCustomOrderItem(item)
-          ? `- ${item.fullName} x${item.quantity} (${formatRM(item.price * item.quantity)})`
-          : `- ${item.fullName} (${item.size}, ${item.concentration}% oil) x${item.quantity} (${formatRM(item.price * item.quantity)})`
-      )
+      .map((item) => {
+        if (isCustomOrderItem(item)) {
+          return `- ${item.fullName} x${item.quantity} (${formatRM(item.price * item.quantity)})`;
+        }
+        const tierName = item.tierName || getTierName(item.concentration);
+        return `- ${item.fullName} · ${tierName} (${item.size}, ${item.concentration}% oil) x${item.quantity} (${formatRM(item.price * item.quantity)})`;
+      })
       .join('\n');
+
+    const fulfillmentSummary = isFreeArea
+      ? `${order.deliveryArea} · ${FREE_DELIVERY_BADGE_TEXT}`
+      : `RM 0 pickup at ${order.pickupStation}`;
 
     const summaryText =
       `NUZA Fragrance House — Order ${order.id}\n` +
       `${itemLines}\n` +
-      `Total: ${formatRM(order.totalPrice)} (RM 0 pickup at ${order.pickupStation})\n` +
+      `Total: ${formatRM(order.totalPrice)} (${fulfillmentSummary})\n` +
       `Status: Pending confirmation via WhatsApp`;
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -104,23 +153,16 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
   return (
     <div className="space-y-4 sm:space-y-5" data-testid="order-receipt">
       {/* Branded NUZA Confirmation Document */}
-      <div className="printable-receipt rounded-xl bg-[#160408] border-2 border-[#D4AF37] overflow-hidden text-left">
+      <div className="printable-receipt surface-panel surface-panel-featured rounded-[10px] border border-[#D4AF37] overflow-hidden text-left">
         {/* Top Burgundy & Gold Brand Header */}
         <div className="bg-[#240710] border-b border-[#D4AF37]/35 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full overflow-hidden border border-[#D4AF37]/60 shrink-0 bg-[#0e0205]">
-              <picture className="block w-full h-full">
-                <source type="image/avif" srcSet="/logo-88.avif" sizes="44px" />
-                <source type="image/webp" srcSet="/logo-88.webp" sizes="44px" />
-                <img
-                  src="/logo-88.webp"
-                  alt="NUZA Fragrance House"
-                  width={44}
-                  height={44}
-                  className="w-full h-full object-cover rounded-full"
-                />
-              </picture>
-            </div>
+            <BrandEmblem
+              alt="NUZA Fragrance House"
+              loading="eager"
+              size={44}
+              className="w-11 h-11"
+            />
             <div>
               <div className="inline-flex items-center gap-1.5 text-emerald-300 text-xs font-bold uppercase tracking-wider">
                 <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
@@ -175,12 +217,21 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
             </div>
 
             <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25 min-w-0">
-              <span className="text-[#B8A79A] block">Pickup Location</span>
+              <span className="text-[#B8A79A] block">
+                {isFreeArea ? 'Delivery Area' : 'Pickup Location'}
+              </span>
               <strong className="text-white font-semibold flex items-center gap-1 mt-0.5 min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <span className="break-words">{order.pickupStation}</span>
+                <span className="break-words">
+                  {isFreeArea ? order.deliveryArea : order.pickupStation}
+                </span>
               </strong>
-              <span className="text-emerald-300 font-medium block">RM 0 campus collection</span>
+              <span
+                data-testid="receipt-delivery-status"
+                className="text-emerald-300 font-medium block"
+              >
+                {isFreeArea ? FREE_DELIVERY_BADGE_TEXT : 'RM 0 campus collection'}
+              </span>
             </div>
 
             <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25">
@@ -193,7 +244,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
                 <span>{order.certificateRange || 'Assigned at pickup'}</span>
               </strong>
               <span data-testid="receipt-status" className="text-amber-200 block">
-                Pending WhatsApp confirmation
+                Awaiting payment confirmation
               </span>
             </div>
           </div>
@@ -241,18 +292,22 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
                   );
                 }
 
+                const tierName = item.tierName || getTierName(item.concentration);
                 return (
                   <li
-                    key={`${item.fragranceId}-${item.size}-${idx}`}
+                    key={`${item.fragranceId}-${item.size}-${item.concentration}-${idx}`}
                     data-item-type="standard"
                     className="p-3.5 flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] block">
+                        {tierName}
+                      </span>
                       <strong className="font-cinzel text-sm font-bold text-white block">
                         {item.fullName}
                       </strong>
                       <span className="text-xs text-[#C5B3A3] block mt-0.5 lining-nums">
-                        {item.size} · {item.concentration}% oil concentration · Qty {item.quantity} · {formatRM(item.price)} each
+                        {item.size} · {item.concentration}% oil · Qty {item.quantity} · {formatRM(item.price)} each
                       </span>
                     </div>
                     <strong className="font-cinzel text-sm sm:text-base font-bold text-[#F6E3B4] shrink-0 lining-nums">
@@ -272,10 +327,10 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
                       Discovery Sample Set
                     </span>
                     <strong className="font-cinzel text-sm font-bold text-white block lining-nums">
-                      {order.sampleSet.perfumes.length} × {order.sampleSet.vialSizeMl}ml Sample Vials ({order.sampleSet.concentration}% Oil)
+                      {order.sampleSet.perfumes.length} × {order.sampleSet.vialSizeMl}ml Sample Vials
                     </strong>
-                    <span className="text-xs text-[#C5B3A3] block mt-0.5">
-                      {order.sampleSet.perfumes.map((p) => p.name).join(', ')}
+                    <span className="text-xs text-[#C5B3A3] block mt-0.5 lining-nums">
+                      {getTierName(order.sampleSet.concentration)} ({order.sampleSet.concentration}% oil) · {order.sampleSet.perfumes.map((p) => p.name).join(', ')}
                     </span>
                   </div>
                   <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
@@ -295,14 +350,18 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
               </div>
             )}
             <div className="flex items-start justify-between gap-3 text-[#C5B3A3] lining-nums">
-              <span>Campus Pickup ({order.pickupStation}) · Pay via DuitNow QR or Cash</span>
+              <span>
+                {isFreeArea
+                  ? `${order.deliveryArea} · Pay via DuitNow QR or Cash`
+                  : `Campus Pickup (${order.pickupStation}) · Pay via DuitNow QR or Cash`}
+              </span>
               <span className="text-emerald-300 font-semibold whitespace-nowrap shrink-0">
-                {formatRM(0)}
+                {isFreeArea ? FREE_DELIVERY_BADGE_TEXT : formatRM(0)}
               </span>
             </div>
             <div className="flex items-baseline justify-between pt-2 border-t border-[#D4AF37]/20">
               <span className="font-cinzel text-sm sm:text-base font-bold text-white uppercase tracking-wider">
-                Total Due at Pickup
+                {isFreeArea ? 'Total Due' : 'Total Due at Pickup'}
               </span>
               <strong
                 data-testid="receipt-grand-total"
@@ -323,7 +382,17 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
                 Tap <strong className="text-white">Send via WhatsApp</strong> below so we receive your order instantly.
               </li>
               <li>
-                We&apos;ll message <strong className="text-white">{order.studentPhone}</strong> to align your pickup date &amp; time at <strong className="text-white">{order.pickupStation}</strong>.
+                We&apos;ll message <strong className="text-white">{order.studentPhone}</strong> to align your{' '}
+                {isFreeArea ? (
+                  <>
+                    free delivery time at <strong className="text-white">{order.deliveryArea}</strong>
+                  </>
+                ) : (
+                  <>
+                    pickup date &amp; time at <strong className="text-white">{order.pickupStation}</strong>
+                  </>
+                )}
+                .
               </li>
               <li>
                 Smell-test with official strips on the spot and pay via <strong className="text-white">DuitNow QR or exact cash</strong>.
@@ -335,6 +404,31 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order, onDone }) => {
 
       {/* Share / Save Actions (hidden when printing) */}
       <div className="no-print space-y-2.5">
+        {order.syncState === 'pending_retry' && (
+          <div
+            role="status"
+            data-testid="receipt-retry-banner"
+            className="p-3 rounded-lg bg-amber-950/60 border border-amber-500/40 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2.5"
+          >
+            <div className="flex items-start gap-2 min-w-0">
+              <WarningCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                Saved safely on this device — retrying Google Sheets sync. Send via WhatsApp below so we receive your order right away.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRetrySync}
+              disabled={retryingSync}
+              data-testid="receipt-retry-button"
+              className="min-h-[44px] px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <ArrowsClockwise className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{retryingSync ? 'Retrying...' : 'Retry Sync'}</span>
+            </button>
+          </div>
+        )}
+
         <a
           href={whatsappUrl}
           target="_blank"

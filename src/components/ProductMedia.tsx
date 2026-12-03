@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { getTierName } from '../config/pricing';
 import { PerfumeBottleFallback } from './PerfumeBottleFallback';
 
 interface ProductMediaProps {
@@ -70,7 +71,7 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
     <img
       ref={imgRef}
       src={src}
-      alt={alt || `${name} — ${oilPercent}% oil concentration bottle`}
+      alt={alt || `${name} — ${getTierName(oilPercent === 50 ? 50 : 30)} (${oilPercent}% oil) bottle`}
       loading={loading}
       decoding={loading === 'eager' ? 'sync' : 'async'}
       width={intrinsicSize}
@@ -83,12 +84,8 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         }
       }}
       onError={() => setStatus('error')}
-      className={`w-full h-full object-cover object-center transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        status === 'loaded'
-          ? compact
-            ? 'opacity-100'
-            : 'opacity-100 group-hover:scale-[1.03]'
-          : 'opacity-0'
+      className={`w-full h-full object-cover object-center card-media-img ${
+        status === 'loaded' ? 'opacity-100' : 'opacity-0'
       }`}
     />
   );

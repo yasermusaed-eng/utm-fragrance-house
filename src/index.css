@@ -35,7 +35,7 @@
     --color-text-muted: #B8A79A;
 
     --radius-sm: 8px;
-    --radius-md: 12px;
+    --radius-md: 10px;
   }
 
   html {
@@ -122,44 +122,157 @@
   letter-spacing: -0.004em;
 }
 
-/* Flat opaque maroon tonal elevation surfaces (zero glassmorphism, zero shadows, zero glows) */
+/* Tone-on-tone burgundy depth gradients + thin gold highlight hairlines (no glassmorphism, no purple) */
+.surface-hero {
+  background-color: #0e0205;
+  background-image:
+    radial-gradient(62% 85% at 16% 20%, rgba(74, 14, 24, 0.56) 0%, transparent 65%),
+    radial-gradient(50% 68% at 84% 48%, rgba(92, 16, 30, 0.34) 0%, transparent 65%),
+    linear-gradient(180deg, #1b040b 0%, #120307 58%, #0e0205 100%);
+}
+
+.surface-section {
+  background-color: #0e0205;
+  background-image:
+    radial-gradient(68% 85% at 50% 0%, rgba(74, 14, 24, 0.32) 0%, transparent 72%),
+    linear-gradient(180deg, #150308 0%, #0e0205 100%);
+}
+
+.surface-section-deep {
+  background-color: #100206;
+  background-image:
+    radial-gradient(62% 90% at 82% 18%, rgba(74, 14, 24, 0.28) 0%, transparent 72%),
+    linear-gradient(180deg, #100206 0%, #17040a 55%, #0e0205 100%);
+}
+
 .surface-panel {
   position: relative;
   contain: layout style;
-  background-color: #160408;
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  background-color: #18040a;
+  background-image:
+    linear-gradient(90deg, transparent 8%, rgba(246, 227, 180, 0.38) 50%, transparent 92%),
+    linear-gradient(155deg, #2b0812 0%, #1c050c 52%, #130307 100%);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: top center, center;
+  border: 1px solid rgba(212, 175, 55, 0.28);
 }
 
-.surface-panel-hover:hover {
-  border-color: rgba(246, 227, 180, 0.38);
-  background-color: #1d050c;
+.surface-panel-featured {
+  background-color: #21050e;
+  background-image:
+    linear-gradient(90deg, transparent 5%, rgba(255, 241, 208, 0.65) 50%, transparent 95%),
+    linear-gradient(155deg, #3a0b19 0%, #23060f 52%, #140308 100%);
+  border-color: #D4AF37;
+}
+
+.surface-panel-hover {
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .surface-panel-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(246, 227, 180, 0.72);
+    background-image:
+      linear-gradient(90deg, transparent 6%, rgba(255, 241, 208, 0.6) 50%, transparent 94%),
+      linear-gradient(155deg, #350a16 0%, #22060e 52%, #160409 100%);
+  }
+
+  .surface-panel-featured.surface-panel-hover:hover {
+    border-color: #FFF1D0;
+    background-image:
+      linear-gradient(90deg, transparent 4%, rgba(255, 241, 208, 0.78) 50%, transparent 96%),
+      linear-gradient(155deg, #430d1d 0%, #290711 52%, #18040a 100%);
+  }
+}
+
+.surface-panel-hover:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.99);
+  border-color: rgba(246, 227, 180, 0.8);
+  opacity: 0.96;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+}
+
+.card-media-img {
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .card-media-img,
+  .group:focus-within .card-media-img {
+    transform: scale(1.02);
+  }
+}
+
+.group:active .card-media-img {
+  transform: scale(1.015);
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+}
+
+.menu-item-interactive {
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-item-interactive:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-color: #260711;
+    border-color: rgba(212, 175, 55, 0.38);
+    color: #F6E3B4;
+  }
+}
+
+.menu-item-interactive:active:not(:disabled) {
+  transform: scale(0.985);
+  background-color: #340a16;
+  border-color: rgba(246, 227, 180, 0.58);
+  color: #FFFFFF;
+  opacity: 0.94;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 .surface-box {
   position: relative;
   contain: layout style;
-  background-color: #1d050c;
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  background-color: #17040a;
+  background-image:
+    linear-gradient(90deg, transparent 10%, rgba(246, 227, 180, 0.22) 50%, transparent 90%),
+    linear-gradient(155deg, #250710 0%, #170409 60%, #120307 100%);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: top center, center;
+  border: 1px solid rgba(212, 175, 55, 0.24);
 }
 
 .surface-header {
-  background-color: #0e0205;
+  background-color: #100206;
+  background-image: linear-gradient(180deg, #19040a 0%, #0e0205 100%);
 }
 
+/* Soft shadow allowed strictly on overlays (menu drawer, order sheet, modals) */
 .surface-modal {
   contain: layout style;
   background-color: #160408;
+  background-image:
+    linear-gradient(90deg, transparent 6%, rgba(246, 227, 180, 0.42) 50%, transparent 94%),
+    linear-gradient(165deg, #270711 0%, #170409 55%, #110206 100%);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: top center, center;
   border: 1px solid rgba(212, 175, 55, 0.36);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.78);
 }
 
 /* Instant tactile press feedback (compositor transform & opacity only) */
 .tactile-press {
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.14s ease;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
 }
 
 .tactile-press:active:not(:disabled) {
-  transform: scale(0.975);
-  transition: transform 90ms ease-out;
+  transform: scale(0.98);
+  opacity: 0.94;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 @keyframes scroll-progress-scale {
@@ -244,90 +357,130 @@
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
-/* Button Hierarchy (flat solid fills, 44px minimum touch height, 8px radius, transform/opacity only) */
+/* Button Hierarchy (150-220ms ease-out transform & opacity only, matching hover & touch :active) */
 .btn-gold-primary {
   min-height: 44px;
   background-color: #D4AF37;
+  background-image: linear-gradient(180deg, #E8C75A 0%, #D4AF37 55%, #BC931E 100%);
   color: #140306;
   border: 1px solid #F6E3B4;
   font-weight: 700;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
 }
 
-.btn-gold-primary:hover:not(:disabled) {
-  background-color: #F6E3B4;
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-image: linear-gradient(180deg, #FFF1D0 0%, #F0D272 58%, #D4AF37 100%);
+    border-color: #FFF1D0;
+    opacity: 0.98;
+  }
 }
 
 .btn-gold-primary:active:not(:disabled) {
-  transform: scale(0.975);
-  transition: transform 90ms ease-out;
+  transform: translateY(0) scale(0.98);
+  background-image: linear-gradient(180deg, #F6E3B4 0%, #D4AF37 100%);
+  opacity: 0.92;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 .btn-gold-active {
   background-color: #D4AF37;
+  background-image: linear-gradient(180deg, #E8C75A 0%, #D4AF37 55%, #BC931E 100%);
   color: #140306;
   border: 1px solid #F6E3B4;
   font-weight: 700;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
 }
 
-.btn-gold-active:hover:not(:disabled) {
-  background-color: #F6E3B4;
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold-active:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-image: linear-gradient(180deg, #FFF1D0 0%, #F0D272 58%, #D4AF37 100%);
+    border-color: #FFF1D0;
+  }
 }
 
 .btn-gold-active:active:not(:disabled) {
-  transform: scale(0.975);
-  transition: transform 90ms ease-out;
+  transform: translateY(0) scale(0.98);
+  background-image: linear-gradient(180deg, #F6E3B4 0%, #D4AF37 100%);
+  opacity: 0.92;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 .btn-gold-option {
   background-color: #1d050c;
+  background-image: linear-gradient(155deg, #2b0812 0%, #19040a 100%);
   color: #E2D4C6;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
 }
 
-.btn-gold-option:hover:not(:disabled) {
-  background-color: #240710;
-  border-color: rgba(246, 227, 180, 0.65);
-  color: #FFFFFF;
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold-option:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-image: linear-gradient(155deg, #3a0b19 0%, #240710 100%);
+    border-color: rgba(246, 227, 180, 0.78);
+    color: #FFFFFF;
+  }
 }
 
 .btn-gold-option:active:not(:disabled) {
-  transform: scale(0.975);
-  transition: transform 90ms ease-out;
+  transform: translateY(0) scale(0.98);
+  background-image: linear-gradient(155deg, #3a0b19 0%, #240710 100%);
+  border-color: #F6E3B4;
+  opacity: 0.94;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 .btn-gold-outline {
   min-height: 44px;
   background-color: #1d050c;
+  background-image: linear-gradient(155deg, #2b0812 0%, #19040a 100%);
   color: #F6E3B4;
   border: 1px solid rgba(212, 175, 55, 0.45);
   font-weight: 600;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
 }
 
-.btn-gold-outline:hover:not(:disabled) {
-  background-color: #240710;
-  border-color: #F6E3B4;
-  color: #FFFFFF;
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold-outline:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-image: linear-gradient(155deg, #3a0b19 0%, #240710 100%);
+    border-color: #F6E3B4;
+    color: #FFFFFF;
+  }
 }
 
 .btn-gold-outline:active:not(:disabled) {
-  transform: scale(0.975);
-  transition: transform 90ms ease-out;
+  transform: translateY(0) scale(0.98);
+  background-image: linear-gradient(155deg, #3a0b19 0%, #240710 100%);
+  border-color: #FFF1D0;
+  opacity: 0.94;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 .btn-ghost {
   min-height: 44px;
   color: #D8C7B8;
   font-weight: 600;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background-color: #240710;
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-color: #260711;
+    color: #FFFFFF;
+  }
+}
+
+.btn-ghost:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  background-color: #340a16;
   color: #FFFFFF;
+  opacity: 0.94;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
 
 /* Custom Gold & Maroon Checkbox */
@@ -378,6 +531,26 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .surface-panel-hover:hover,
+  .surface-panel-hover:active:not(:disabled),
+  .btn-gold-primary:hover:not(:disabled),
+  .btn-gold-primary:active:not(:disabled),
+  .btn-gold-active:hover:not(:disabled),
+  .btn-gold-active:active:not(:disabled),
+  .btn-gold-option:hover:not(:disabled),
+  .btn-gold-option:active:not(:disabled),
+  .btn-gold-outline:hover:not(:disabled),
+  .btn-gold-outline:active:not(:disabled),
+  .btn-ghost:hover:not(:disabled),
+  .btn-ghost:active:not(:disabled),
+  .menu-item-interactive:hover:not(:disabled),
+  .menu-item-interactive:active:not(:disabled),
+  .group:hover .card-media-img,
+  .group:focus-within .card-media-img,
+  .group:active .card-media-img {
+    transform: none !important;
   }
 
   .skeleton-shimmer {
@@ -446,7 +619,7 @@ textarea:focus-visible {
     background: #ffffff !important;
     color: #111111 !important;
     border: 1px solid #d4af37 !important;
-    border-radius: 12px !important;
+    border-radius: 10px !important;
     padding: 20px !important;
     box-shadow: none !important;
   }

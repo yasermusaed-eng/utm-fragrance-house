@@ -19,9 +19,14 @@ Follow every rule below for **every** change to this website:
    - Use `@phosphor-icons/react` exclusively for all icons.
    - Use **one consistent weight** everywhere across the site.
 
-4. **Restrained, flat visual surface**
-   - Use a **small border-radius scale**.
-   - **No glows**, **no decorative shadows**, **no gradient text**, and **no glassmorphism**.
+4. **Depth, containers & calm hover motion**
+   - **Allowed surfaces:** subtle gradients in burgundy tones (within the brand maroon palette) paired with thin gold accents, card/box containers with a **`1px` border**, and a **small radius scale with max `10px`** (except circular emblem/logo avatars).
+   - **Calm hover & touch feedback:**
+     - `150–220ms`, `ease-out` timing.
+     - Animate **`transform` and `opacity` only** (max **`2–4px` lift** or **`1.02` scale**), plus border/accent brightening.
+     - Wrap hover rules inside `@media (hover: hover)`, provide a matching **`:active` press state** for touch, and disable movement under `prefers-reduced-motion`.
+   - **Overlay shadow exception:** soft elevation shadows are permitted **only on overlays** (such as the menu drawer, modals, and mobile order sheet) for visual separation.
+   - **Banned:** glows, glassmorphism (`backdrop-filter`), gradient text, purple/blue gradients, large radii (`> 10px` on cards/boxes/controls), bounce/elastic motion, heavy shadows, animating `blur`/`shadow`/`filter`, and any animation or transition over `300ms`.
 
 5. **Zero placeholder or leftover text**
    - Never leave placeholder text, `TODO`s, or review-note text anywhere—including hidden elements, `alt` text, and code comments.

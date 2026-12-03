@@ -8,7 +8,7 @@ export const CheckoutFaqBox: React.FC<{ onOpenFullFaq: () => void }> = ({ onOpen
   return (
     <div
       data-testid="checkout-faq-box"
-      className="surface-box rounded-xl border border-[#D4AF37]/25 p-4 space-y-2.5"
+      className="surface-box rounded-[10px] border border-[#D4AF37]/25 p-4 space-y-2.5"
     >
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4] inline-flex items-center gap-1.5">

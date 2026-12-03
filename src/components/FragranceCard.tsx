@@ -2,17 +2,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Drop, Eye, ShoppingBag } from '@phosphor-icons/react';
 import {
   SIZE_OPTIONS,
-  getProductPrice,
   type BottleSize,
   type Product,
 } from '../data/fragrances';
 import {
+  INTENSE_OIL_PERCENT,
+  SIGNATURE_OIL_PERCENT,
+  TIER_NAMES,
   formatRM,
-  getProductPriceWithConcentration,
-  EXTRA_50_OIL_SURCHARGE,
+  getCatalogPrice,
+  getIntenseUpgradeDelta,
+  getTierName,
   type ValidConcentration,
 } from '../config/fragranceConfig';
 import { useCartActions } from '../context/CartContext';
+import { usePublicStock } from '../context/StockContext';
 import { ProductMedia } from './ProductMedia';
 
 interface FragranceCardProps {
@@ -32,6 +36,14 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { addStandardItem } = useCartActions();
+  const { soldOut30ml, soldOut50ml } = usePublicStock();
+  const effectiveSize: BottleSize =
+    selectedSize === '30ml' && soldOut30ml && !soldOut50ml
+      ? '50ml'
+      : selectedSize === '50ml' && soldOut50ml && !soldOut30ml
+        ? '30ml'
+        : selectedSize;
+  const isSelectedSizeSoldOut = effectiveSize === '30ml' ? soldOut30ml : soldOut50ml;
 
   useEffect(() => {
     return () => {
@@ -40,23 +52,24 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   }, []);
 
   const handleAdd = () => {
-    addStandardItem(fragrance, selectedSize, 1, selectedOil);
+    if (isSelectedSizeSoldOut) return;
+    addStandardItem(fragrance, effectiveSize, 1, selectedOil);
     setJustAdded(true);
     if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
     addedTimerRef.current = setTimeout(() => setJustAdded(false), 1200);
   };
 
-  const basePrice = getProductPrice(fragrance, selectedSize);
-  const currentPrice = getProductPriceWithConcentration(basePrice, selectedSize, selectedOil);
+  const currentPrice = getCatalogPrice(fragrance.id, effectiveSize, selectedOil);
+  const intenseDelta = getIntenseUpgradeDelta(fragrance.id, effectiveSize);
 
   return (
     <article
       data-testid={`product-card-${fragrance.slug}`}
-      className={`surface-panel surface-panel-hover rounded-xl overflow-hidden flex flex-col h-full relative group ${
-        isRecommended ? 'border-2 border-[#D4AF37]' : ''
+      className={`surface-panel surface-panel-hover rounded-[10px] overflow-hidden flex flex-col h-full relative group ${
+        isRecommended ? 'surface-panel-featured' : ''
       }`}
     >
-      <div className="h-1 w-full bg-[#4A0E18]" />
+      <div className="h-1 w-full bg-gradient-to-r from-[#4A0E18] via-[#D4AF37]/70 to-[#4A0E18]" />
 
       {/* Square Image Showcase (triggers Quick View) */}
       <div className="relative w-full aspect-square bg-[#100205] overflow-hidden border-b border-[#D4AF37]/25">
@@ -68,14 +81,14 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
         >
           <ProductMedia
             src={fragrance.image}
-            alt={`${fragrance.name} — ${fragrance.oilPercent}% oil concentration bottle`}
+            alt={`${fragrance.name} — ${getTierName(selectedOil)} (${selectedOil}% oil) bottle`}
             name={fragrance.name}
             family={fragrance.family}
-            oilPercent={fragrance.oilPercent}
+            oilPercent={selectedOil}
             loading="lazy"
           />
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-[#160408] border border-[#D4AF37]/45 text-xs font-semibold uppercase tracking-wider text-[#F6E3B4] opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200 pointer-events-none">
+          <span className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-[#160408] border border-[#D4AF37]/45 text-xs font-semibold uppercase tracking-wider text-[#F6E3B4] opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200 ease-out pointer-events-none">
             <Eye className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
             <span>Inspect Notes</span>
           </span>
@@ -108,7 +121,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
           <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#D4AF37] block mb-1">
             {fragrance.house}
           </span>
-          <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] transition-colors leading-snug">
+          <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] leading-snug">
             {fragrance.name}
           </h3>
           <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed mt-2 line-clamp-2">
@@ -137,16 +150,17 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
               className="grid grid-cols-2 gap-2"
             >
               {SIZE_OPTIONS.map((opt) => {
-                const isSelected = selectedSize === opt.size;
-                const optBase = getProductPrice(fragrance, opt.size);
-                const optTotal = getProductPriceWithConcentration(optBase, opt.size, selectedOil);
+                const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
+                const isSelected = effectiveSize === opt.size && !isSizeSoldOut;
+                const optTotal = getCatalogPrice(fragrance.id, opt.size, selectedOil);
                 return (
                   <button
                     key={opt.size}
                     type="button"
+                    disabled={isSizeSoldOut}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedSize(opt.size)}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold cursor-pointer flex items-center justify-between lining-nums tactile-press ${
+                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold cursor-pointer flex items-center justify-between lining-nums tactile-press disabled:opacity-40 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'btn-gold-active'
                         : 'btn-gold-option hover:text-white'
@@ -154,10 +168,10 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                   >
                     <span>
                       {opt.size}
-                      {opt.badge ? ' *' : ''}
+                      {opt.badge && !isSizeSoldOut ? ' *' : ''}
                     </span>
-                    <span className={isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}>
-                      {formatRM(optTotal)}
+                    <span className={isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}>
+                      {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
                     </span>
                   </button>
                 );
@@ -166,32 +180,38 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
 
             <div
               role="group"
-              aria-label={`Oil concentration for ${fragrance.name}`}
+              aria-label={`Blend tier for ${fragrance.name}`}
               className="grid grid-cols-2 gap-2"
             >
               <button
                 type="button"
-                aria-pressed={selectedOil === 30}
-                onClick={() => setSelectedOil(30)}
-                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
-                  selectedOil === 30
+                aria-pressed={selectedOil === SIGNATURE_OIL_PERCENT}
+                onClick={() => setSelectedOil(SIGNATURE_OIL_PERCENT)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer flex flex-col items-center justify-center leading-tight tactile-press ${
+                  selectedOil === SIGNATURE_OIL_PERCENT
                     ? 'btn-gold-active'
                     : 'btn-gold-option hover:text-white'
                 }`}
               >
-                30% Oil
+                <span>{TIER_NAMES.signature}</span>
+                <span className={`text-[11px] font-medium ${selectedOil === SIGNATURE_OIL_PERCENT ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
+                  {SIGNATURE_OIL_PERCENT}% oil
+                </span>
               </button>
               <button
                 type="button"
-                aria-pressed={selectedOil === 50}
-                onClick={() => setSelectedOil(50)}
-                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
-                  selectedOil === 50
+                aria-pressed={selectedOil === INTENSE_OIL_PERCENT}
+                onClick={() => setSelectedOil(INTENSE_OIL_PERCENT)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer flex flex-col items-center justify-center leading-tight lining-nums tactile-press ${
+                  selectedOil === INTENSE_OIL_PERCENT
                     ? 'btn-gold-active'
                     : 'btn-gold-option hover:text-white'
                 }`}
               >
-                50% Oil (+RM {EXTRA_50_OIL_SURCHARGE[selectedSize]})
+                <span>{TIER_NAMES.intense} (+RM {intenseDelta})</span>
+                <span className={`text-[11px] font-medium ${selectedOil === INTENSE_OIL_PERCENT ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
+                  {INTENSE_OIL_PERCENT}% oil
+                </span>
               </button>
             </div>
           </div>
@@ -209,14 +229,17 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
 
             <button
               type="button"
+              disabled={isSelectedSizeSoldOut}
               onClick={handleAdd}
-              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-lg text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press ${
+              className={`min-h-[44px] flex-1 px-4 py-2.5 rounded-lg text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer tactile-press disabled:opacity-45 disabled:cursor-not-allowed ${
                 justAdded
                   ? 'bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-bold'
                   : 'btn-gold-primary'
               }`}
             >
-              {justAdded ? (
+              {isSelectedSizeSoldOut ? (
+                <span>Sold Out</span>
+              ) : justAdded ? (
                 <>
                   <Check className="w-4 h-4 text-emerald-300" aria-hidden="true" />
                   <span>Added</span>

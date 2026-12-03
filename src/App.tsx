@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { IconContext } from '@phosphor-icons/react';
 import { CartProvider, useCartActions, useCartHosts } from './context/CartContext';
+import { StockProvider } from './context/StockContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { OptionsSection } from './components/OptionsSection';
@@ -12,6 +13,11 @@ import { CartToast } from './components/CartToast';
 import { SubpageShell } from './components/SubpageShell';
 import { getHashForPage, parsePageFromHash, type PageId } from './config/navigation';
 import type { BottleSize } from './data/fragrances';
+import {
+  type DashboardSheetsPayload,
+  getFounderSessionToken,
+  isSheetsConfigured,
+} from './utils/sheetsApi';
 
 const FragranceList = lazy(() =>
   import('./components/FragranceList').then((m) => ({ default: m.FragranceList }))
@@ -89,6 +95,29 @@ const StorefrontShell: React.FC = () => {
 
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [initialDashboardData, setInitialDashboardData] =
+    useState<DashboardSheetsPayload | null>(null);
+
+  useEffect(() => {
+    const attemptPendingRetry = async () => {
+      if (!isSheetsConfigured()) return;
+      try {
+        const raw = localStorage.getItem('nuza_pending_sheet_queue');
+        if (!raw || raw === '[]') return;
+      } catch {
+        return;
+      }
+      const mod = await import('./utils/orderTracker');
+      void mod.flushPendingOrderRetries();
+    };
+
+    void attemptPendingRetry();
+    const handleOnline = () => {
+      void attemptPendingRetry();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, []);
 
   // Easter egg 5-click tracker on NUZA Logo Crest
   const crestClickCountRef = useRef(0);
@@ -100,7 +129,12 @@ const StorefrontShell: React.FC = () => {
     if (crestClickCountRef.current >= 5) {
       crestClickCountRef.current = 0;
       if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
-      setIsPinModalOpen(true);
+      if (isSheetsConfigured() && getFounderSessionToken()) {
+        setInitialDashboardData(null);
+        setIsDashboardOpen(true);
+      } else {
+        setIsPinModalOpen(true);
+      }
       return;
     }
 
@@ -273,7 +307,10 @@ const StorefrontShell: React.FC = () => {
           <FounderPinModal
             isOpen={isPinModalOpen}
             onClose={() => setIsPinModalOpen(false)}
-            onSuccess={() => setIsDashboardOpen(true)}
+            onSuccess={(sheetPayload) => {
+              setInitialDashboardData(sheetPayload);
+              setIsDashboardOpen(true);
+            }}
           />
         </Suspense>
       )}
@@ -282,7 +319,16 @@ const StorefrontShell: React.FC = () => {
         <Suspense fallback={null}>
           <FounderDashboardModal
             isOpen={isDashboardOpen}
-            onClose={() => setIsDashboardOpen(false)}
+            initialSheetData={initialDashboardData}
+            onRequireAuth={() => {
+              setIsDashboardOpen(false);
+              setInitialDashboardData(null);
+              setIsPinModalOpen(true);
+            }}
+            onClose={() => {
+              setIsDashboardOpen(false);
+              setInitialDashboardData(null);
+            }}
           />
         </Suspense>
       )}
@@ -293,9 +339,11 @@ const StorefrontShell: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <IconContext.Provider value={{ weight: 'regular' }}>
-      <CartProvider>
-        <StorefrontShell />
-      </CartProvider>
+      <StockProvider>
+        <CartProvider>
+          <StorefrontShell />
+        </CartProvider>
+      </StockProvider>
     </IconContext.Provider>
   );
 };

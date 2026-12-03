@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { Flask, Medal, SlidersHorizontal } from '@phosphor-icons/react';
-import { OIL_CONCENTRATION, OIL_CONCENTRATION_LABEL, DEFAULT_BOTTLE_SIZE } from '../config/fragranceConfig';
+import {
+  DEFAULT_BOTTLE_SIZE,
+  INTENSE_OIL_PERCENT,
+  LINEUP_TIERS_LABEL,
+  OIL_CONCENTRATION,
+  TIER_NAMES,
+} from '../config/fragranceConfig';
 import { SIZE_OPTIONS, type BottleSize } from '../data/fragrances';
 
 const CRAFT_STEPS = [
@@ -12,12 +18,12 @@ const CRAFT_STEPS = [
   {
     step: '02',
     title: 'Graduated Pipette Blending',
-    desc: `Measured to ${OIL_CONCENTRATION_LABEL} using an odorless cosmetic carrier.`,
+    desc: `Measured for ${LINEUP_TIERS_LABEL} (${OIL_CONCENTRATION}% & ${INTENSE_OIL_PERCENT}% oil) using an odorless cosmetic carrier.`,
   },
   {
     step: '03',
-    title: 'Crimped Gold Atomizers',
-    desc: 'Sealed with metallic gold fine-mist sprayers to slow evaporation.',
+    title: 'Crimped Silver Atomizers',
+    desc: 'Sealed with metallic silver fine-mist sprayers to slow evaporation.',
   },
 ];
 
@@ -30,7 +36,8 @@ export const CompoundingCraft: React.FC = React.memo(() => {
   const alcoholMl = ((volumeMl * (100 - OIL_CONCENTRATION)) / 100).toFixed(1);
 
   return (
-    <section id="craft" className="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="craft" className="surface-section-deep border-t border-[#D4AF37]/15 py-10 sm:py-14">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
         {/* Left: Editorial Narrative + 3-Step Craft Process */}
         <div className="text-left">
@@ -38,7 +45,7 @@ export const CompoundingCraft: React.FC = React.memo(() => {
             3-Step Compounding Process
           </span>
           <h2 className="font-cinzel text-fluid-h2 font-bold text-white mb-4">
-            Built Pure at {OIL_CONCENTRATION_LABEL}
+            Built Pure as {LINEUP_TIERS_LABEL}
           </h2>
 
           <p className="text-sm sm:text-base text-[#D8C7B8] leading-relaxed mb-6">
@@ -49,7 +56,7 @@ export const CompoundingCraft: React.FC = React.memo(() => {
             {CRAFT_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="surface-panel surface-panel-hover p-4 rounded-xl flex items-start gap-4"
+                className="surface-panel surface-panel-hover p-4 rounded-[10px] flex items-start gap-4"
               >
                 <span className="w-10 h-10 rounded-lg bg-[#D4AF37] text-[#140306] font-cinzel text-sm font-extrabold flex items-center justify-center shrink-0 lining-nums">
                   {item.step}
@@ -69,7 +76,7 @@ export const CompoundingCraft: React.FC = React.memo(() => {
 
         {/* Right: Interactive Volumetric Laboratory Card */}
         <div>
-          <div className="surface-panel p-6 sm:p-7 rounded-xl border border-[#D4AF37]/35">
+          <div className="surface-panel p-6 sm:p-7 rounded-[10px] border border-[#D4AF37]/35">
             {/* Formulation Header */}
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/10 mb-5 flex-wrap">
               <div className="flex items-center gap-3">
@@ -81,7 +88,7 @@ export const CompoundingCraft: React.FC = React.memo(() => {
                     {selectedSize} Compounding Spec
                   </h3>
                   <span className="text-xs text-[#B8A79A] uppercase tracking-wider">
-                    {OIL_CONCENTRATION_LABEL}
+                    {LINEUP_TIERS_LABEL} ({OIL_CONCENTRATION}% &amp; {INTENSE_OIL_PERCENT}% oil)
                   </span>
                 </div>
               </div>
@@ -97,7 +104,7 @@ export const CompoundingCraft: React.FC = React.memo(() => {
                   <SlidersHorizontal className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
                   <span>Select Bottle Size</span>
                 </span>
-                <span className="text-xs text-[#D4AF37] font-mono lining-nums">{OIL_CONCENTRATION}% Fine Oil</span>
+                <span className="text-xs text-[#D4AF37] font-mono lining-nums">{TIER_NAMES.signature} · {OIL_CONCENTRATION}% oil</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -126,15 +133,15 @@ export const CompoundingCraft: React.FC = React.memo(() => {
             </div>
 
             {/* Visual Ratio Bar */}
-            <div className="surface-box mb-5 p-4 rounded-xl border border-white/10">
+            <div className="surface-box mb-5 p-4 rounded-[10px] border border-white/10">
               <div className="flex justify-between text-xs font-semibold mb-2 gap-2 flex-wrap">
-                <span className="text-[#F6E3B4] lining-nums">{OIL_CONCENTRATION}% Pure Oil ({oilMl} ml)</span>
+                <span className="text-[#F6E3B4] lining-nums">{TIER_NAMES.signature} · {OIL_CONCENTRATION}% oil ({oilMl} ml)</span>
                 <span className="text-[#C9B7A7] lining-nums">{100 - OIL_CONCENTRATION}% Carrier ({alcoholMl} ml)</span>
               </div>
               <div className="w-full h-3.5 rounded-lg bg-[#0e0205] p-0.5 border border-[#D4AF37]/35 overflow-hidden">
                 <div className="w-full h-full rounded-lg bg-[#340b15] overflow-hidden">
                   <div
-                    className="w-full h-full rounded-lg bg-[#D4AF37] origin-left transition-transform duration-500"
+                    className="w-full h-full rounded-lg bg-[#D4AF37] origin-left transition-transform duration-200 ease-out"
                     style={{ transform: `scaleX(${OIL_CONCENTRATION / 100})` }}
                   />
                 </div>
@@ -168,12 +175,13 @@ export const CompoundingCraft: React.FC = React.memo(() => {
             <div className="surface-box p-3.5 rounded-lg border border-[#D4AF37]/25 flex items-center gap-3">
               <Medal className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
               <p className="text-xs text-[#D8C7B8] leading-snug">
-                <strong className="text-[#F6E3B4]">Standard Spec:</strong>{' '}
-                Each {selectedSize} bottle holds {oilMl} ml of pure fragrance oil at {OIL_CONCENTRATION}% (upgradable to 50%).
+                <strong className="text-[#F6E3B4]">{TIER_NAMES.signature}:</strong>{' '}
+                Each {selectedSize} bottle holds {oilMl} ml of fragrance oil ({OIL_CONCENTRATION}% oil), upgradable to {TIER_NAMES.intense} ({INTENSE_OIL_PERCENT}% oil).
               </p>
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

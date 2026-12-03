@@ -1,6 +1,7 @@
 import React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, ShoppingBag, Sparkle, X } from '@phosphor-icons/react';
+import { BrandEmblem } from './BrandEmblem';
 import { DROP_CONFIG } from '../config/fragranceConfig';
 import { MENU_NAV_ITEMS, type PageId } from '../config/navigation';
 import { useCartActions, useCartBadge } from '../context/CartContext';
@@ -33,13 +34,21 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
         >
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20 mb-2.5 sm:mb-4">
-              <div className="min-w-0">
-                <Dialog.Title className="font-cinzel text-sm sm:text-base font-bold text-[#F6E3B4] truncate">
-                  NUZA Fragrance House
-                </Dialog.Title>
-                <Dialog.Description className="text-xs text-[#B8A79A] truncate">
-                  {DROP_CONFIG.dropNumber} Menu
-                </Dialog.Description>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <BrandEmblem
+                  decorative
+                  loading="eager"
+                  size={36}
+                  className="w-9 h-9"
+                />
+                <div className="min-w-0">
+                  <Dialog.Title className="font-cinzel text-sm sm:text-base font-bold text-[#F6E3B4] truncate">
+                    NUZA Fragrance House
+                  </Dialog.Title>
+                  <Dialog.Description className="text-xs text-[#B8A79A] truncate">
+                    {DROP_CONFIG.dropNumber} Menu
+                  </Dialog.Description>
+                </div>
               </div>
               <Dialog.Close asChild>
                 <button
@@ -67,10 +76,10 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                       onOpenChange(false);
                       onSelectPage(link.id);
                     }}
-                    className={`flex items-center justify-between gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold transition-colors min-w-0 ${
+                    className={`flex items-center justify-between gap-2 min-h-[44px] px-3.5 rounded-lg text-sm font-semibold border min-w-0 ${
                       isActive
-                        ? 'bg-[#D4AF37] text-[#140306] font-bold'
-                        : 'text-[#E2D4C6] hover:text-[#F6E3B4] hover:bg-[#1d050c] border border-transparent hover:border-[#D4AF37]/25'
+                        ? 'btn-gold-active font-bold'
+                        : 'text-[#E2D4C6] border-transparent menu-item-interactive'
                     }`}
                   >
                     <span className="truncate">{link.label}</span>

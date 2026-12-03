@@ -1,33 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Sparkle } from '@phosphor-icons/react';
-import { DROP_CLAIMED_BOTTLES, DROP_CONFIG, OIL_CONCENTRATION_LABEL, formatRM } from '../config/fragranceConfig';
+import {
+  DROP_CONFIG,
+  INTENSE_OIL_PERCENT,
+  LINEUP_TIERS_LABEL,
+  SIGNATURE_OIL_PERCENT,
+  formatRM,
+} from '../config/fragranceConfig';
 import { MIN_BOTTLE_PRICE } from '../data/fragrances';
-import { getClaimedLocalBottlesCount, ORDERS_UPDATED_EVENT } from '../utils/orderSummaryLite';
+import { usePublicStock } from '../context/StockContext';
 
 interface HeroProps {
   onOpenOrder: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
-  const [localSold, setLocalSold] = useState(() => getClaimedLocalBottlesCount());
-
-  useEffect(() => {
-    const sync = () => setLocalSold(getClaimedLocalBottlesCount());
-    window.addEventListener(ORDERS_UPDATED_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(ORDERS_UPDATED_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-
-  const claimedCount = Math.min(DROP_CONFIG.maxBottles, DROP_CLAIMED_BOTTLES + localSold);
-  const progressPercent = Math.round((claimedCount / DROP_CONFIG.maxBottles) * 100);
+  const { stockBySize } = usePublicStock();
+  const stock30 = stockBySize['30ml'];
+  const stock50 = stockBySize['50ml'];
 
   return (
     <section
       id="hero"
-      className="pt-20 pb-8 sm:pt-24 sm:pb-12 border-b border-[#D4AF37]/12"
+      className="surface-hero pt-20 pb-8 sm:pt-24 sm:pb-12 border-b border-[#D4AF37]/20"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
@@ -41,33 +36,34 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
             </h1>
 
             <p className="text-sm sm:text-base text-[#E2D4C6] max-w-[52ch] leading-relaxed">
-              Hand-compounded at{' '}
-              <strong className="text-[#F6E3B4] font-semibold">{OIL_CONCENTRATION_LABEL}</strong>{' '}
+              Hand-compounded as{' '}
+              <strong className="text-[#F6E3B4] font-semibold">{LINEUP_TIERS_LABEL}</strong>{' '}
+              <span className="text-xs sm:text-sm text-[#B8A79A] lining-nums">
+                ({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)
+              </span>{' '}
               for strong all-day hold in Malaysian weather.
             </p>
 
-            {/* Unified Drop 01 Status & Pricing Strip */}
-            <div className="surface-panel rounded-lg p-3 space-y-2 max-w-lg">
+            {/* Live Per-Size Bottle Availability Strip (no combined count, no fake urgency) */}
+            <div
+              data-testid="hero-stock-strip"
+              className="surface-panel rounded-lg p-3 space-y-1.5 max-w-lg"
+            >
               <div className="flex items-center justify-between gap-2 text-xs flex-wrap lining-nums">
                 <span className="font-semibold text-[#F6E3B4]">
                   {DROP_CONFIG.dropNumber} · From {formatRM(MIN_BOTTLE_PRICE)} · {formatRM(0)} Pickup
                 </span>
-                <span className="text-[#B8A79A]">
-                  {claimedCount} / {DROP_CONFIG.maxBottles} claimed
-                </span>
               </div>
-              <div
-                className="w-full h-1.5 rounded bg-[#0e0205] border border-[#D4AF37]/20 overflow-hidden"
-                role="progressbar"
-                aria-valuenow={claimedCount}
-                aria-valuemin={0}
-                aria-valuemax={DROP_CONFIG.maxBottles}
-                aria-label={`${claimedCount} of ${DROP_CONFIG.maxBottles} ${DROP_CONFIG.dropNumber} ${DROP_CONFIG.editionLabel} bottles claimed`}
-              >
-                <div
-                  className="h-full w-full bg-[#D4AF37] origin-left transition-transform duration-500"
-                  style={{ transform: `scaleX(${progressPercent / 100})` }}
-                />
+              <div className="text-xs text-[#E2D4C6] font-medium lining-nums">
+                30ml:{' '}
+                <strong className={stock30.left <= 0 ? 'text-rose-300' : 'text-[#F6E3B4]'}>
+                  {stock30.left <= 0 ? 'Sold out' : `${stock30.left} of ${stock30.total} left`}
+                </strong>
+                {' · '}
+                50ml:{' '}
+                <strong className={stock50.left <= 0 ? 'text-rose-300' : 'text-[#F6E3B4]'}>
+                  {stock50.left <= 0 ? 'Sold out' : `${stock50.left} of ${stock50.total} left`}
+                </strong>
               </div>
             </div>
 
@@ -86,7 +82,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
 
           {/* Right / Bottom: NUZA Showcase Banner */}
           <div className="lg:col-span-5">
-            <div className="surface-panel rounded-xl overflow-hidden border border-[#D4AF37]/25 aspect-[2/1] sm:aspect-[16/9]">
+            <div className="surface-panel surface-panel-hover rounded-[10px] overflow-hidden border border-[#D4AF37]/30 aspect-[2/1] sm:aspect-[16/9] group">
               <picture className="block w-full h-full">
                 <source
                   type="image/avif"
@@ -106,7 +102,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
                   loading="eager"
                   fetchPriority="high"
                   decoding="sync"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover object-center card-media-img"
                 />
               </picture>
             </div>

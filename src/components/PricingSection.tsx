@@ -8,8 +8,10 @@ import {
 } from '../data/fragrances';
 import { Check, Sparkle } from '@phosphor-icons/react';
 import {
-  EXTRA_50_OIL_SURCHARGE,
-  OIL_CONCENTRATION_LABEL,
+  INTENSE_OIL_PERCENT,
+  LINEUP_TIERS_LABEL,
+  SIGNATURE_OIL_PERCENT,
+  TIER_NAMES,
   formatRM,
 } from '../config/fragranceConfig';
 
@@ -21,7 +23,7 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
   const priceTiers = getPriceTiersSummary();
 
   return (
-    <section id="pricing" className="py-12 sm:py-16 border-t border-[#D4AF37]/20">
+    <section id="pricing" className="surface-section-deep py-12 sm:py-16 border-t border-[#D4AF37]/20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="text-xs font-bold tracking-[0.2em] text-[#D4AF37] uppercase block mb-2.5">
@@ -31,7 +33,11 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
             {SIZE_OPTIONS.length} Bottle Sizes
           </h2>
           <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
-            Compounded at <strong className="text-[#F6E3B4]">{OIL_CONCENTRATION_LABEL}</strong> and sealed with crimped gold atomizers.
+            Available in <strong className="text-[#F6E3B4]">{LINEUP_TIERS_LABEL}</strong>{' '}
+            <span className="text-xs sm:text-sm text-[#B8A79A]">
+              ({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)
+            </span>{' '}
+            and sealed with crimped silver atomizers.
           </p>
         </div>
 
@@ -44,10 +50,8 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
             return (
               <div
                 key={tier.size}
-                className={`relative rounded-xl p-6 sm:p-8 flex flex-col justify-between surface-panel surface-panel-hover ${
-                  isHero
-                    ? 'border-2 border-[#D4AF37]'
-                    : 'border border-[#D4AF37]/30'
+                className={`relative rounded-[10px] p-6 sm:p-8 flex flex-col justify-between surface-panel surface-panel-hover ${
+                  isHero ? 'surface-panel-featured' : ''
                 }`}
               >
                 {tier.badge && (
@@ -66,19 +70,20 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
                     <span className="font-cinzel text-3xl sm:text-4xl font-extrabold text-white">
                       {minPrice === maxPrice ? formatRM(minPrice) : `${formatRM(minPrice)}–${maxPrice}`}
                     </span>
-                    <span className="text-xs text-[#B8A79A] ml-1">/ bottle</span>
+                    <span className="text-xs text-[#B8A79A] ml-1">/ {TIER_NAMES.signature}</span>
                   </div>
 
                   <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed mb-5">
                     {tier.description}
                   </p>
 
-                  <div className="surface-box p-4 rounded-lg border border-[#D4AF37]/25 mb-5 space-y-2 text-xs">
+                  <div className="surface-box p-4 rounded-lg border border-[#D4AF37]/25 mb-5 space-y-2.5 text-xs">
                     <span className="text-xs uppercase tracking-wider text-[#D4AF37] font-bold block">
-                      Pricing By Fragrance Lineup ({tier.size})
+                      Pricing By Scent ({tier.size})
                     </span>
                     {priceTiers.map((group) => {
-                      const price = tier.size === '30ml' ? group.price30 : group.price50;
+                      const sigPrice = tier.size === '30ml' ? group.price30 : group.price50;
+                      const intPrice = tier.size === '30ml' ? group.intense30 : group.intense50;
                       return (
                         <div key={`${group.price30}-${group.price50}`} className="flex items-center justify-between gap-2 text-xs">
                           <span className="text-[#D8C7B8] truncate">
@@ -87,7 +92,7 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
                               : group.productNames.join(', ')}
                           </span>
                           <span className="font-semibold text-[#F6E3B4] shrink-0 lining-nums">
-                            {formatRM(price)}
+                            {TIER_NAMES.signature} {formatRM(sigPrice)} · {TIER_NAMES.intense} {formatRM(intPrice)}
                           </span>
                         </div>
                       );
@@ -101,21 +106,20 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                      <span className="lining-nums">{OIL_CONCENTRATION_LABEL}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
                       <span className="lining-nums">
-                        Optional 50% Oil upgrade (+{formatRM(EXTRA_50_OIL_SURCHARGE[tier.size])})
+                        {TIER_NAMES.signature}{' '}
+                        <span className="text-[#B8A79A]">({SIGNATURE_OIL_PERCENT}% oil)</span> ·{' '}
+                        {TIER_NAMES.intense}{' '}
+                        <span className="text-[#B8A79A]">({INTENSE_OIL_PERCENT}% oil)</span>
                       </span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                      <span>Crimped metallic gold atomizer</span>
+                      <span>Crimped metallic silver atomizer</span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                      <span>Free pickup at Arked Meranti, PSZ &amp; Melawis Apartment (Taman U)</span>
+                      <span>Free delivery to Melawis Apartments &amp; Desa Skudai, or RM 0 campus pickup</span>
                     </div>
                   </div>
                 </div>
@@ -128,7 +132,7 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
                   }`}
                 >
                   <Sparkle className="w-4 h-4" aria-hidden="true" />
-                  <span>Choose {tier.size} (From {formatRM(minPrice)})</span>
+                  <span>Select {tier.size} in Checkout</span>
                 </button>
               </div>
             );

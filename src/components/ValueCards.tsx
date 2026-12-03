@@ -1,12 +1,19 @@
 import React from 'react';
-import { OIL_CONCENTRATION, OIL_CONCENTRATION_LABEL, formatRM } from '../config/fragranceConfig';
+import {
+  INTENSE_OIL_PERCENT,
+  LINEUP_TIERS_LABEL,
+  LINEUP_TIERS_WITH_OIL,
+  SIGNATURE_OIL_PERCENT,
+  TIER_NAMES,
+  formatRM,
+} from '../config/fragranceConfig';
 import { MIN_BOTTLE_PRICE, SIZE_OPTIONS } from '../data/fragrances';
 
 const SPEC_ITEMS = [
   {
     id: 'concentration',
-    title: `${OIL_CONCENTRATION}% Oil`,
-    desc: 'High-oil concentrate sealed with crimped metallic gold atomizers.',
+    title: LINEUP_TIERS_LABEL,
+    desc: `${TIER_NAMES.signature} (${SIGNATURE_OIL_PERCENT}% oil) and ${TIER_NAMES.intense} (${INTENSE_OIL_PERCENT}% oil) blends sealed with crimped metallic silver atomizers.`,
     featured: true,
   },
   {
@@ -25,10 +32,11 @@ const SPEC_ITEMS = [
 
 export const ValueCards: React.FC = React.memo(() => {
   return (
-    <section aria-label="Brand Highlights" className="py-8 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-      <div className="surface-panel rounded-xl p-6 text-left">
+    <section aria-label="Brand Highlights" className="surface-section py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="surface-panel rounded-[10px] p-6 text-left">
         <p className="text-sm text-[#E2D4C6] leading-relaxed">
-          Independent fragrance compounders at Universiti Teknologi Malaysia offering {OIL_CONCENTRATION_LABEL} at student prices.
+          Independent fragrance compounders at Universiti Teknologi Malaysia offering {LINEUP_TIERS_WITH_OIL} at student prices.
         </p>
       </div>
 
@@ -36,8 +44,8 @@ export const ValueCards: React.FC = React.memo(() => {
         {SPEC_ITEMS.map((item) => (
           <div
             key={item.id}
-            className={`surface-panel surface-panel-hover rounded-xl p-5 sm:p-6 text-left flex flex-col justify-between gap-2 ${
-              item.featured ? 'border-[#D4AF37]' : ''
+            className={`surface-panel surface-panel-hover rounded-[10px] p-5 sm:p-6 text-left flex flex-col justify-between gap-2 ${
+              item.featured ? 'surface-panel-featured' : ''
             }`}
           >
             <h2 className="text-lg sm:text-xl font-bold text-[#F6E3B4] font-cinzel lining-nums leading-snug">
@@ -48,6 +56,7 @@ export const ValueCards: React.FC = React.memo(() => {
             </p>
           </div>
         ))}
+      </div>
       </div>
     </section>
   );

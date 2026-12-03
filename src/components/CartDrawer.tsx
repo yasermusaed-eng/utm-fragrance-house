@@ -12,7 +12,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useCart } from '../context/CartContext';
-import { formatRM } from '../config/fragranceConfig';
+import { formatRM, getTierName } from '../config/fragranceConfig';
 import { PRODUCTS } from '../data/fragrances';
 import { ProductMedia } from './ProductMedia';
 
@@ -63,7 +63,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                   initial={{ x: '100%' }}
                   animate={{ x: 0 }}
                   exit={{ x: '100%' }}
-                  transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
                   data-testid="cart-drawer"
                   className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md surface-modal border-l border-[#D4AF37]/35 flex flex-col focus:outline-none"
                 >
@@ -87,7 +87,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                       <button
                         type="button"
                         aria-label="Close shopping cart"
-                        className="w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#B8A79A] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="btn-gold-outline w-11 h-11 rounded-lg flex items-center justify-center cursor-pointer shrink-0"
                       >
                         <X className="w-5 h-5" aria-hidden="true" />
                       </button>
@@ -101,7 +101,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                         data-testid="cart-empty-state"
                         className="h-full min-h-[260px] flex flex-col items-center justify-center text-center px-4 py-8"
                       >
-                        <div className="w-14 h-14 rounded-xl bg-[#240710] border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] mb-4">
+                        <div className="surface-box w-14 h-14 rounded-[10px] border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] mb-4">
                           <ShoppingBag className="w-6 h-6" aria-hidden="true" />
                         </div>
                         <h3 className="font-cinzel text-lg font-bold text-white mb-2">
@@ -136,7 +136,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                                 key={item.id}
                                 data-testid={`cart-item-${item.id}`}
                                 data-item-type={item.type}
-                                className="p-3.5 rounded-xl bg-[#1d050c] border border-[#D4AF37]/30 hover:border-[#D4AF37]/50 transition-colors flex gap-3.5 items-start"
+                                className="surface-box surface-panel-hover p-3.5 rounded-[10px] flex gap-3.5 items-start"
                               >
                                 {/* Thumbnail */}
                                 <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#100205] border border-[#D4AF37]/25 shrink-0 flex items-center justify-center">
@@ -186,7 +186,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                                         </p>
                                       ) : (
                                         <p className="text-xs text-[#C5B3A3] mt-0.5 lining-nums">
-                                          {item.size} · {item.oilPercent}% oil · {formatRM(item.unitPrice)} each
+                                          <span className="text-[#F6E3B4] font-semibold">
+                                            {item.tierName || getTierName(item.oilPercent === 50 ? 50 : 30)}
+                                          </span>{' '}
+                                          · {item.size}{' '}
+                                          <span className="text-[#B8A79A]">({item.oilPercent}% oil)</span> ·{' '}
+                                          {formatRM(item.unitPrice)} each
                                         </p>
                                       )}
                                     </div>
@@ -247,7 +252,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                                           ? `Remove ${item.name} from cart`
                                           : `Remove ${item.name} ${item.size} from cart`
                                       }
-                                      className="min-h-[44px] px-3 rounded-lg text-xs text-rose-300 hover:text-rose-200 hover:bg-rose-950/35 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      className="tactile-press min-h-[44px] px-3 rounded-lg text-xs text-rose-300 hover:text-rose-200 hover:bg-rose-950/35 inline-flex items-center gap-1.5 cursor-pointer"
                                     >
                                       <Trash className="w-4 h-4" aria-hidden="true" />
                                       <span>Remove</span>
@@ -296,7 +301,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                         <button
                           type="button"
                           onClick={clearCart}
-                          className="min-h-[44px] px-4 py-2.5 rounded-lg border border-rose-500/35 text-rose-300 hover:bg-rose-950/40 text-xs font-semibold transition-colors cursor-pointer"
+                          className="tactile-press min-h-[44px] px-4 py-2.5 rounded-lg border border-rose-500/35 text-rose-300 hover:bg-rose-950/40 text-xs font-semibold cursor-pointer"
                         >
                           Clear Cart
                         </button>

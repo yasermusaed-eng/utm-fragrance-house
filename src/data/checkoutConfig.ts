@@ -51,6 +51,6 @@ export const CHECKOUT_FAQS = [
     id: 'checkout-faq-custom',
     question: 'How does Custom Budget Blend work?',
     answer:
-      "Tell us your budget and we are here to help YOU. Your oil percentage will be based on your budget — however, you will get the exact perfume that you've picked.",
+      "Tell us your budget and we are here to help YOU — you will get the exact perfume that you've picked.",
   },
 ] as const;

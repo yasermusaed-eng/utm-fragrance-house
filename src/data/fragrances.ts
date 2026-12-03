@@ -1,7 +1,18 @@
 import productsData from './products.json';
+import {
+  INTENSE_OIL_PERCENT,
+  MIN_SIGNATURE_30_PRICE,
+  MIN_SIGNATURE_50_PRICE,
+  MAX_SIGNATURE_30_PRICE,
+  MAX_SIGNATURE_50_PRICE,
+  SIGNATURE_OIL_PERCENT,
+  getCatalogPrice,
+  type BottleSize,
+  type ValidConcentration,
+} from '../config/pricing';
 
 export type FragranceFamily = 'Fresh' | 'Woody' | 'Sweet' | 'Oriental' | 'Oud';
-export type BottleSize = '30ml' | '50ml';
+export type { BottleSize };
 
 export interface ScentNotes {
   top: string[];
@@ -9,15 +20,12 @@ export interface ScentNotes {
   base: string[];
 }
 
-export interface Product {
+export interface ProductMetadata {
   id: string;
   slug: string;
   name: string;
   house: string;
   family: FragranceFamily;
-  oilPercent: number;
-  price30: number;
-  price50: number;
   image: string;
   shortDescription: string;
   subtitle: string;
@@ -29,9 +37,24 @@ export interface Product {
   inStock?: boolean;
 }
 
+export interface Product extends ProductMetadata {
+  oilPercent: number;
+  price30: number;
+  price50: number;
+  intense30: number;
+  intense50: number;
+}
+
 export type Fragrance = Product;
 
-export const PRODUCTS: Product[] = productsData as Product[];
+export const PRODUCTS: Product[] = (productsData as ProductMetadata[]).map((item) => ({
+  ...item,
+  oilPercent: SIGNATURE_OIL_PERCENT,
+  price30: getCatalogPrice(item.id, '30ml', SIGNATURE_OIL_PERCENT),
+  price50: getCatalogPrice(item.id, '50ml', SIGNATURE_OIL_PERCENT),
+  intense30: getCatalogPrice(item.id, '30ml', INTENSE_OIL_PERCENT),
+  intense50: getCatalogPrice(item.id, '50ml', INTENSE_OIL_PERCENT),
+}));
 const PRODUCT_BY_ID = new Map<string, Product>(PRODUCTS.map((p) => [p.id, p]));
 
 export interface SizeOption {
@@ -54,7 +77,7 @@ export const SIZE_OPTIONS: SizeOption[] = [
   {
     size: '50ml',
     ml: 50,
-    label: 'Daily Signature',
+    label: 'Popular Bottle',
     badge: 'Most Popular',
     description: 'Full 50ml bottle lasting 3–4 months of daily campus wear.',
     sprayEstimate: '~600 sprays (3–4 months daily)'
@@ -65,18 +88,22 @@ export function getProductById(id: string): Product | undefined {
   return PRODUCT_BY_ID.get(id);
 }
 
-export function getProductPrice(product: Product, size: BottleSize): number {
-  return size === '30ml' ? product.price30 : product.price50;
+export function getProductPrice(
+  product: Product,
+  size: BottleSize,
+  concentration: ValidConcentration = SIGNATURE_OIL_PERCENT
+): number {
+  return getCatalogPrice(product.id, size, concentration);
 }
 
 const MIN_PRICE_BY_SIZE: Record<BottleSize, number> = {
-  '30ml': Math.min(...PRODUCTS.map((p) => p.price30)),
-  '50ml': Math.min(...PRODUCTS.map((p) => p.price50)),
+  '30ml': MIN_SIGNATURE_30_PRICE,
+  '50ml': MIN_SIGNATURE_50_PRICE,
 };
 
 const MAX_PRICE_BY_SIZE: Record<BottleSize, number> = {
-  '30ml': Math.max(...PRODUCTS.map((p) => p.price30)),
-  '50ml': Math.max(...PRODUCTS.map((p) => p.price50)),
+  '30ml': MAX_SIGNATURE_30_PRICE,
+  '50ml': MAX_SIGNATURE_50_PRICE,
 };
 
 export function getMinPriceForSize(size: BottleSize): number {
@@ -87,29 +114,40 @@ export function getMaxPriceForSize(size: BottleSize): number {
   return MAX_PRICE_BY_SIZE[size];
 }
 
-export const MIN_BOTTLE_PRICE = MIN_PRICE_BY_SIZE['30ml'];
+export const MIN_BOTTLE_PRICE = MIN_SIGNATURE_30_PRICE;
 
-const PRICE_TIERS_SUMMARY = (() => {
-  const groups = new Map<string, { price30: number; price50: number; count: number; productNames: string[] }>();
+export interface PriceTierGroupSummary {
+  price30: number;
+  price50: number;
+  intense30: number;
+  intense50: number;
+  count: number;
+  productNames: string[];
+}
+
+const PRICE_TIERS_SUMMARY: PriceTierGroupSummary[] = (() => {
+  const groups = new Map<string, PriceTierGroupSummary>();
   for (const p of PRODUCTS) {
-    const key = `${p.price30}-${p.price50}`;
+    const key = `${p.price30}-${p.price50}-${p.intense30}-${p.intense50}`;
     const existing = groups.get(key);
     if (existing) {
       existing.count += 1;
       existing.productNames.push(p.name);
     } else {
-      groups.set(key, { price30: p.price30, price50: p.price50, count: 1, productNames: [p.name] });
+      groups.set(key, {
+        price30: p.price30,
+        price50: p.price50,
+        intense30: p.intense30,
+        intense50: p.intense50,
+        count: 1,
+        productNames: [p.name],
+      });
     }
   }
   return Array.from(groups.values()).sort((a, b) => a.price30 - b.price30);
 })();
 
-export function getPriceTiersSummary(): Array<{
-  price30: number;
-  price50: number;
-  count: number;
-  productNames: string[];
-}> {
+export function getPriceTiersSummary(): PriceTierGroupSummary[] {
   return PRICE_TIERS_SUMMARY;
 }
 

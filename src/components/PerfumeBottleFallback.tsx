@@ -1,5 +1,5 @@
 import React from 'react';
-import { OIL_CONCENTRATION_LABEL } from '../config/fragranceConfig';
+import { LINEUP_TIERS_WITH_OIL, TIER_NAMES } from '../config/fragranceConfig';
 
 interface PerfumeBottleFallbackProps {
   name: string;
@@ -18,7 +18,7 @@ export const PerfumeBottleFallback: React.FC<PerfumeBottleFallbackProps> = ({
         compact ? 'p-1.5' : 'px-6 py-5'
       }`}
       role="img"
-      aria-label={`${name} — ${OIL_CONCENTRATION_LABEL} bottle illustration`}
+      aria-label={`${name} — ${LINEUP_TIERS_WITH_OIL} bottle illustration`}
     >
       {/* Flat Burgundy & Gold Perfume Bottle Mark */}
       <svg
@@ -75,11 +75,11 @@ export const PerfumeBottleFallback: React.FC<PerfumeBottleFallbackProps> = ({
           y="119"
           textAnchor="middle"
           fill="#F6E3B4"
-          fontSize="11"
+          fontSize="10"
           fontWeight="700"
-          letterSpacing="1.5"
+          letterSpacing="1.2"
         >
-          30%
+          NUZA
         </text>
         <line x1="62" y1="126" x2="98" y2="126" stroke="#D4AF37" strokeWidth="0.8" opacity="0.6" />
         <text
@@ -87,11 +87,11 @@ export const PerfumeBottleFallback: React.FC<PerfumeBottleFallbackProps> = ({
           y="138"
           textAnchor="middle"
           fill="#D4AF37"
-          fontSize="6.5"
+          fontSize="5.5"
           fontWeight="600"
-          letterSpacing="1.2"
+          letterSpacing="0.8"
         >
-          PURE OIL
+          SIGNATURE
         </text>
       </svg>
 
@@ -101,7 +101,7 @@ export const PerfumeBottleFallback: React.FC<PerfumeBottleFallbackProps> = ({
             {name}
           </div>
           <div className="text-xs uppercase tracking-wider text-[#D4AF37] font-semibold mt-1">
-            {family} · {OIL_CONCENTRATION_LABEL}
+            {family} · {TIER_NAMES.signature} (30% oil)
           </div>
         </div>
       )}

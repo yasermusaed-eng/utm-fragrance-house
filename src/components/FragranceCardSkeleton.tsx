@@ -4,7 +4,7 @@ export const FragranceCardSkeleton: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="surface-panel rounded-xl overflow-hidden flex flex-col h-full border border-[#D4AF37]/25"
+      className="surface-panel rounded-[10px] overflow-hidden flex flex-col h-full border border-[#D4AF37]/25"
     >
       <div className="h-1 w-full bg-[#2a0710]" />
       <div className="w-full aspect-square skeleton-shimmer border-b border-[#D4AF37]/15" />

@@ -6,6 +6,7 @@ import React, {
   type RefObject,
 } from 'react';
 import { List, ShoppingBag, Sparkle } from '@phosphor-icons/react';
+import { BrandEmblem } from './BrandEmblem';
 import { MENU_NAV_ITEMS, type PageId } from '../config/navigation';
 import { useCartActions, useCartBadge } from '../context/CartContext';
 
@@ -42,7 +43,7 @@ const CartBadgeButton: React.FC = React.memo(() => {
       onFocus={prefetchCartDrawer}
       data-testid="navbar-cart-button"
       aria-label={`Open shopping cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}
-      className="tactile-press relative min-w-[44px] min-h-[44px] px-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/35 text-[#F6E3B4] hover:text-white hover:border-[#F6E3B4] inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+      className="btn-gold-outline relative min-w-[44px] min-h-[44px] px-3 rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
     >
       <ShoppingBag className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
       <span className="text-xs font-semibold">Cart</span>
@@ -87,34 +88,16 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           <button
             type="button"
             onClick={onCrestClick}
-            className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[#D4AF37]/35 hover:scale-105 active:scale-95 transition-transform cursor-pointer select-none shrink-0"
+            className="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-transparent border-0 rounded-none p-0 shadow-none hover:scale-[1.02] active:scale-[0.98] transition-transform duration-200 ease-out motion-reduce:transition-none cursor-pointer select-none shrink-0"
             aria-label="NUZA Fragrance House Crest"
             title="NUZA Fragrance House"
           >
-            <picture className="block w-full h-full pointer-events-none">
-              <source
-                type="image/avif"
-                srcSet="/logo-88.avif 88w, /logo-128.avif 128w, /logo-256.avif 256w"
-                sizes="44px"
-              />
-              <source
-                type="image/webp"
-                srcSet="/logo-88.webp 88w, /logo-128.webp 128w, /logo-256.webp 256w"
-                sizes="44px"
-              />
-              <img
-                src="/logo-128.webp"
-                onError={(e) => {
-                  e.currentTarget.src = '/logo.jpg';
-                }}
-                alt="NUZA Fragrance House Crest"
-                width={44}
-                height={44}
-                loading="eager"
-                decoding="async"
-                className="w-full h-full object-cover rounded-full bg-[#1a0409] pointer-events-none"
-              />
-            </picture>
+            <BrandEmblem
+              alt="NUZA Fragrance House Crest"
+              loading="eager"
+              size={44}
+              className="w-10 h-10 sm:w-11 sm:h-11"
+            />
           </button>
 
           <a
@@ -125,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             }}
             className="group inline-flex flex-col justify-center min-h-[44px] min-w-0 py-1"
           >
-            <span className="font-cinzel tracking-[0.04em] sm:tracking-[0.08em] text-xs sm:text-sm font-bold text-[#F6E3B4] block leading-none group-hover:text-white transition-colors truncate">
+            <span className="font-cinzel tracking-[0.04em] sm:tracking-[0.08em] text-xs sm:text-sm font-bold text-[#F6E3B4] block leading-none group-hover:text-white truncate">
               NUZA FRAGRANCE
             </span>
             <span className="text-xs tracking-[0.06em] sm:tracking-[0.1em] text-[#D4AF37] font-semibold uppercase block mt-0.5 truncate">
@@ -150,9 +133,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   onNavigatePage(link.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center transition-colors whitespace-nowrap ${isActive
-                  ? 'bg-[#D4AF37] text-[#140306] font-bold'
-                  : 'text-[#E5D7CA] hover:text-[#F6E3B4] hover:bg-[#1d050c]'
+                className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center whitespace-nowrap border ${isActive
+                  ? 'btn-gold-active'
+                  : 'text-[#E5D7CA] border-transparent menu-item-interactive'
                   }`}
               >
                 {link.label}
@@ -182,7 +165,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               void import('./MobileMenuDrawer');
             }}
             data-testid="mobile-menu-button"
-            className="lg:hidden min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg bg-[#1d050c] border border-[#D4AF37]/30 text-[#F6E3B4] hover:text-white hover:border-[#F6E3B4] inline-flex items-center gap-1.5 sm:gap-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+            className="lg:hidden min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg btn-gold-outline inline-flex items-center gap-1.5 sm:gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
             aria-label="Open navigation menu"
             aria-expanded={mobileMenuOpen}
           >

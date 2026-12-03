@@ -11,10 +11,11 @@ export const TrustStripSection: React.FC<TrustStripSectionProps> = React.memo(({
     <section
       id="trust"
       aria-label="Delivery, payment, and contact summary"
-      className="py-8 sm:py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
+      className="surface-section py-8 sm:py-10 border-b border-[#D4AF37]/15"
     >
-      <div className="surface-panel rounded-xl overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D4AF37]/15 text-left">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="surface-panel rounded-[10px] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D4AF37]/18 text-left">
           {/* Delivery */}
           <div className="p-5 flex items-start gap-3">
             <MapPin className="w-4 h-4 text-[#D4AF37] shrink-0 mt-1" aria-hidden="true" />
@@ -52,7 +53,7 @@ export const TrustStripSection: React.FC<TrustStripSectionProps> = React.memo(({
                 href={`https://wa.me/${WHATSAPP_ORDER_PHONE}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs sm:text-sm font-semibold text-white hover:text-[#F6E3B4] underline inline-flex items-center min-h-[44px] lining-nums"
+                className="text-xs sm:text-sm font-semibold text-white hover:text-[#F6E3B4] underline inline-flex items-center min-h-[44px] px-2 -mx-2 rounded-lg menu-item-interactive lining-nums"
               >
                 +60 11-4009 7486
               </a>
@@ -60,16 +61,17 @@ export const TrustStripSection: React.FC<TrustStripSectionProps> = React.memo(({
           </div>
         </div>
 
-        <div className="px-5 py-2.5 border-t border-[#D4AF37]/15 flex justify-end">
+        <div className="px-5 py-2.5 border-t border-[#D4AF37]/18 flex justify-end">
           <button
             type="button"
             onClick={onOpenDelivery}
-            className="min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold text-[#E2D4C6] hover:text-[#F6E3B4] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold text-[#E2D4C6] btn-ghost inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>Pickup Hubs &amp; Policies</span>
             <ArrowRight className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
           </button>
         </div>
+      </div>
       </div>
     </section>
   );

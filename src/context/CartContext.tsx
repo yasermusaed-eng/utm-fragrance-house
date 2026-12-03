@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   getProductById,
-  getProductPrice,
   type BottleSize,
   type Product,
 } from '../data/fragrances';
@@ -9,7 +8,8 @@ import {
   DEFAULT_BOTTLE_SIZE,
   MIN_BUDGET,
   clampConcentration,
-  getProductPriceWithConcentration,
+  getCatalogPrice,
+  getTierName,
   type ValidConcentration,
 } from '../config/fragranceConfig';
 import {
@@ -122,11 +122,7 @@ function hydrateCartFromStorage(): CartLineItem[] {
           typeof entry.id === 'string' && entry.id.startsWith('standard:')
             ? entry.id
             : `standard:${product.id}:${size}:${conc}`;
-        const unitPrice = getProductPriceWithConcentration(
-          getProductPrice(product, size),
-          size,
-          conc
-        );
+        const unitPrice = getCatalogPrice(product.id, size, conc);
         const existing = hydrated.find(item => item.id === lineId);
         if (existing) {
           existing.quantity += qty;
@@ -141,6 +137,7 @@ function hydrateCartFromStorage(): CartLineItem[] {
             family: product.family,
             image: product.image,
             size,
+            tierName: getTierName(conc),
             oilPercent: conc,
             unitPrice,
             quantity: qty,
@@ -283,9 +280,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (product: Product, size: BottleSize, quantity = 1, oilPercent?: number) => {
       const safeQty = Math.max(1, Math.round(quantity));
       const conc = clampConcentration(oilPercent ?? product.oilPercent);
+      const tierName = getTierName(conc);
       const lineId = `standard:${product.id}:${size}:${conc}`;
-      const basePrice = getProductPrice(product, size);
-      const unitPrice = getProductPriceWithConcentration(basePrice, size, conc);
+      const unitPrice = getCatalogPrice(product.id, size, conc);
 
       setItems(prev => {
         const existingIndex = prev.findIndex(item => item.id === lineId);
@@ -305,6 +302,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           family: product.family,
           image: product.image,
           size,
+          tierName,
           oilPercent: conc,
           unitPrice,
           quantity: safeQty,
@@ -314,7 +312,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       showToast(
         `Added ${product.name} (${size})`,
-        `${conc}% oil · RM ${unitPrice * safeQty}`
+        `${tierName} (${conc}% oil) · RM ${unitPrice * safeQty}`
       );
     },
     [showToast]
@@ -379,8 +377,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const product = getProductById(target.productId);
       if (!product) return prev;
       const conc = clampConcentration(target.oilPercent);
-      const basePrice = getProductPrice(product, nextSize);
-      const nextUnitPrice = getProductPriceWithConcentration(basePrice, nextSize, conc);
+      const nextUnitPrice = getCatalogPrice(product.id, nextSize, conc);
       const nextLineId = `standard:${target.productId}:${nextSize}:${conc}`;
       const existingMatch = prev.find(item => item.id === nextLineId && item.id !== lineId);
 
@@ -400,6 +397,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
               ...item,
               id: nextLineId,
               size: nextSize,
+              tierName: getTierName(conc),
               unitPrice: nextUnitPrice,
             }
           : item
@@ -415,8 +413,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       const product = getProductById(target.productId);
       if (!product) return prev;
-      const basePrice = getProductPrice(product, target.size);
-      const nextUnitPrice = getProductPriceWithConcentration(basePrice, target.size, nextConc);
+      const nextUnitPrice = getCatalogPrice(product.id, target.size, nextConc);
       const nextLineId = `standard:${target.productId}:${target.size}:${nextConc}`;
       const existingMatch = prev.find(item => item.id === nextLineId && item.id !== lineId);
 
@@ -435,6 +432,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ? {
               ...item,
               id: nextLineId,
+              tierName: getTierName(nextConc),
               oilPercent: nextConc,
               unitPrice: nextUnitPrice,
             }

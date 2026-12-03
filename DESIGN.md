@@ -1,6 +1,6 @@
 ---
 name: NUZA Fragrance House
-description: Restrained maroon-and-gold Modern Campus Craft design system blending flat nuza-rules restraint with Apple-style fluid ergonomics.
+description: Restrained maroon-and-gold Modern Campus Craft design system pairing subtle burgundy gradients, crisp 1px gold borders, max 10px corners, calm 150-220ms hover feedback, and Apple-style fluid ergonomics.
 colors:
   maroon-base: "#0e0205"
   maroon-deep: "#160408"
@@ -49,7 +49,7 @@ typography:
     letterSpacing: "0.14em"
 rounded:
   sm: "8px"
-  md: "12px"
+  md: "10px"
 spacing:
   xs: "8px"
   sm: "16px"
@@ -102,14 +102,15 @@ components:
 
 NUZA Fragrance House pairs its deep burgundy-and-gold fragrance identity with disciplined, trustworthy mobile-first craft for UTM students and staff. Every interface favors direct utility over ornament: plain factual copy, transparent RM pricing, crisp Apple optical system typography, at most three choices shown per decision with one obvious best pick, and the fewest possible taps to reserve a bottle.
 
-When rules across skills intersect, apply this strict resolution hierarchy: `nuza-rules` -> `custom-blend-rules` -> `apple-design` -> `design-taste-frontend` -> `impeccable` -> `frontend-design`. Accordingly, legacy glassmorphism, glowing halos, decorative drop shadows, pill radii, and gradient-clipped text are superseded by flat tonal separation, solid high-contrast text, and small corners.
+When rules across skills intersect, apply this strict resolution hierarchy: `nuza-rules` -> `custom-blend-rules` -> `apple-design` -> `design-taste-frontend` -> `impeccable` -> `frontend-design` (with `nuza-pricing-costs` as the single source of truth for prices, tier names, costs, profit, and free delivery areas). Subtle burgundy-toned surface gradients, structured `1px` borders (`<= 10px` radius), calm pointer-hover feedback, and soft overlay shadows replace flat uniformity while keeping glows, glassmorphism, gradient text, purple/blue gradients, large radii, bounce/elastic motion, heavy shadows, and slow transitions strictly out.
 
 **Key Characteristics:**
 - Mobile-first workflows engineered for minimal steps and thumb-friendly `44px+` controls.
-- Flat, restrained maroon surfaces (`#0e0205` to `#240710`) framed by crisp gold hairlines—zero glows, zero decorative shadows, zero frosted glass blur.
+- Rich burgundy surface gradients (`#0e0205` to `#240710` / `#4A0E18`) with structured `1px` borders, thin gold accents (`#D4AF37` / `#F6E3B4`), and radius capped at `10px`.
+- Soft shadows permitted **only on overlays** (menu drawer, order sheet, modals); zero glows, zero frosted glass blur, zero heavy shadows.
 - Guided decision architecture: maximum `3` visible choices per selector with one clear recommended pick.
 - Uniform single-weight **Phosphor Icons** (`@phosphor-icons/react`) across the entire site.
-- Apple fluid-interface discipline: instant pointer-down feedback, velocity-consistent spring/opacity transitions, optical type sizing with tabular lining figures, and graceful reduced-motion fallbacks.
+- Calm interactive motion: `150–220ms ease-out` transitions on `transform` and `opacity` only (`2–4px` lift or `<= 1.02` scale + border/accent brightening) inside `@media (hover: hover)`, paired with a tactile `:active` touch detent and disabled under `prefers-reduced-motion`.
 
 ## Colors
 
@@ -118,14 +119,14 @@ The palette preserves the brand's burgundy canvas and metallic champagne gold wh
 ### Primary
 - **Champagne Gold** (`#D4AF37`): Primary CTA backgrounds, active selection fills, recommended badges, and key numeric highlights.
 - **Warm Pale Gold** (`#F6E3B4`): Hover highlights, secondary gold labels, active focus rings, and key pricing readouts.
-- **Ivory Specular Gold** (`#FFF1D0`) & **Burnished Gold** (`#A4771F` / `#996E14`): Pressed/secondary gold borders and subtle accent range within flat fills.
+- **Ivory Specular Gold** (`#FFF1D0`) & **Burnished Gold** (`#A4771F` / `#996E14`): Pressed/secondary gold borders and subtle `1px` accent highlights on burgundy surfaces.
 
 ### Secondary
-- **Royal Maroon** (`#4A0E18`): Deep heritage brand tint used cleanly on structural header accents or rich maroon fills without blur blurs.
+- **Royal Maroon** (`#4A0E18`): Deep heritage brand tint used in subtle burgundy tonal gradients and structural accents without backdrop blur.
 
 ### Neutral
 - **Obsidian Burgundy Base** (`#0e0205`): Global page canvas (`<body>`) and primary contrast anchor (`#140306` text on gold buttons).
-- **Deep Maroon** (`#160408`) & **Surface Maroon** (`#1d050c`): Elevated flat card backgrounds and form containers using tonal contrast rather than shadow depth.
+- **Deep Maroon** (`#160408`) & **Surface Maroon** (`#1d050c`): Card and form base tones blended into subtle burgundy surface gradients with `1px` borders rather than heavy shadows.
 - **Elevated Maroon Card** (`#240710`): Active panels, header controls, and interactive option boxes.
 - **High-Contrast Neutrals** (`#FFFFFF`, `#f5ede4`, `#E2D4C6`, `#B8A79A`): Crisp headings, readable descriptions (`#E2D4C6`), and muted metadata (`#B8A79A`) calibrated for WCAG AA readability on dark maroon.
 
@@ -157,23 +158,26 @@ Built strictly mobile-first (`390px` baseline grid) scaling gracefully up to a `
 - **Tap Efficiency:** Keep critical purchase actions (select variant, add to cart, proceed to pickup) within minimal viewport scrolling and minimum taps.
 - **3-Option Ceiling:** Limit filter pills, size selectors, concentration toggles, budget chips, and pickup hubs to **at most 3 visible choices** per decision block at one time, marking one option clearly as the best pick.
 
-## Elevation & Depth
+## Elevation, Depth & Motion
 
-Surface hierarchy relies strictly on **flat tonal layering and crisp hairline borders** rather than shadows, neon glows, or frosted glassmorphism:
+Surface hierarchy relies on **subtle burgundy tonal gradients, structured `1px` borders, calm hover lift, and soft shadows restricted to overlays**:
 
-- **Zero Glows & Zero Decorative Shadows:** Eliminate multi-stop drop shadows, ambient outer gold glows, and `box-shadow` bloom effects (`shadow-2xl`, `0 0 24px rgba(...)`).
-- **Zero Glassmorphism:** Eliminate `backdrop-filter: blur(...)` chrome and translucent stacked sheets (`nuza-rules` takes precedence over `apple-design` translucency). Use opaque, rich dark maroon planes (`#160408` -> `#1d050c` -> `#240710`) separated by `1px solid rgba(212, 175, 55, 0.25–0.45)` borders.
-- **Fluid Motion (`apple-design`):**
-  - Respond immediately on pointer-down (`:active` scale `0.975`, `90ms–100ms ease-out`).
-  - Keep transitions interruptible, symmetric on enter/exit, and restricted cleanly to `transform` and `opacity`.
-  - Under `@media (prefers-reduced-motion: reduce)`, disable slides/transforms and switch cleanly to brief `200ms` opacity cross-fades.
+- **Allowed Surfaces:** Subtle gradients in burgundy tones (`#0e0205` → `#1d050c` → `#240710` / `#4A0E18`) with thin gold accents (`#D4AF37`, `#F6E3B4`) and `1px solid rgba(212, 175, 55, 0.25–0.45)` borders.
+- **Soft Overlay Shadows Only:** Soft elevation shadows are allowed strictly on floating overlays (such as the menu drawer, modals, and mobile order sheet) to separate them from underlying page content. Inline cards, tiles, and sections must not use heavy or ambient shadows.
+- **Hover Feedback (`@media (hover: hover)`):**
+  - Duration & easing: **`150–220ms` `ease-out`** (never exceed **`300ms`**).
+  - Properties: animate **`transform` and `opacity` only** (max **`2–4px` lift** or **`1.02` scale**), paired with **`1px` border / gold accent brightening**.
+  - Strictly scoped inside `@media (hover: hover)` so touch taps never trigger stuck hover states.
+- **Touch `:active` State:** Provide a matching `:active` press state (`90–100ms ease-out`, subtle press-down detent) on interactive controls and cards.
+- **Reduced Motion:** Disable transform lifts, scales, and hover motion cleanly under `@media (prefers-reduced-motion: reduce)`.
+- **Strictly Banned:** Glows, `backdrop-filter` glassmorphism, gradient text (`background-clip: text`), purple/blue gradients, large radii (`> 10px` outside circular emblem logos), bounce/elastic easing, heavy shadows, animating `blur`/`shadow`/`filter`, and any animation or transition over `300ms`.
 
 ## Shapes
 
-Use a tight **small border-radius scale** across the interface (`nuza-rules`):
+Use a tight **small border-radius scale capped at `10px`** (`nuza-rules`):
 - **`8px` (`--radius-sm`):** Primary/secondary buttons, selector chips, badges, inputs, and inline step triggers.
-- **`12px` (`--radius-md`):** Product cards, container boxes, drawers, and dialogs.
-- Avoid pill/capsule containers (`rounded-full`) on action buttons and avoid oversized `24px` (`rounded-3xl`) containers outside circular avatar emblems (such as the circular brand logo crest).
+- **`10px` (`--radius-md`):** Product cards, container boxes, drawers, and dialogs (**hard cap: max `10px`**).
+- Avoid pill/capsule containers (`rounded-full`) and avoid radii over `10px` outside circular brand crest avatars.
 
 ## Components
 
@@ -189,7 +193,7 @@ Use a tight **small border-radius scale** across the interface (`nuza-rules`):
 - Display at most `3` mutually exclusive or filter options in a row/grid; clearly badge one recommended default (e.g., `50ml` Daily Signature or Recommended pick).
 
 ### Cards / Containers
-- **Corner Style:** Small radius (`12px`), `24px` (`p-6`) internal padding, opaque `#1d050c` or `#240710` background, subtle `1px solid rgba(212, 175, 55, 0.28)` border, zero ambient shadows or radial glow overlays.
+- **Corner Style:** `1px solid rgba(212, 175, 55, 0.28)` border, max **`10px`** radius, `24px` (`p-6`) internal padding, subtle burgundy gradient surface (`#1d050c` to `#240710` / `#4A0E18`), thin gold accent hairlines, and calm `@media (hover: hover)` feedback (`150–220ms ease-out`, `2–4px` lift or `<= 1.02` scale + border/accent brightening) with matching `:active` touch detent. Soft shadow allowed only on overlays (menu drawer, order sheet, dialogs).
 
 ### Inputs / Fields
 - **Style:** `#160408` surface, `8px` radius, `min-height: 44px`, `1px solid rgba(212, 175, 55, 0.35)` border shifting cleanly to `#F6E3B4` on focus (`#f43f5e` border on inline validation error).
@@ -206,12 +210,12 @@ Use a tight **small border-radius scale** across the interface (`nuza-rules`):
 - **Do** design mobile-first (`390px` viewport first) with `>= 44px` tap targets and the fewest possible taps per checkout or blend flow.
 - **Do** limit every selector/tier/group to **at most 3 choices at once**, with one highlighted as the best pick.
 - **Do** use `@phosphor-icons/react` exclusively at **one single weight** across all components.
-- **Do** stick to the small radius scale (`8px` controls/inputs, `12px` cards/modals), opaque dark maroon tonal planes, and preserved brand colors (`#0e0205`, `#4A0E18`, `#D4AF37`, `#F6E3B4`) and logo.
-- **Do** apply Apple UI ergonomics: pointer-down responsiveness, interruptible compositor-only motion (`transform`/`opacity`), optical SF Pro system type sizing with `lining-nums tabular-nums`, and `@media (prefers-reduced-motion: reduce)` fallbacks.
-- **Do** enforce `custom-blend-rules` (`Custom Budget Blend: [Perfume] | RM [budget]`, `oilPercent: null`, `volume: null`).
+- **Do** use subtle burgundy tonal gradients, structured `1px` gold borders, radius max `10px` (`8px` buttons/inputs, `10px` cards/boxes/overlays), preserved brand colors (`#0e0205`, `#4A0E18`, `#D4AF37`, `#F6E3B4`), and the logo.
+- **Do** keep hover feedback calm (`150–220ms ease-out`, `transform` and `opacity` only, `2–4px` lift or `<= 1.02` scale + border/accent brightening) inside `@media (hover: hover)`, pair with a matching `:active` touch state, and disable movement under `prefers-reduced-motion`.
+- **Do** allow soft shadows strictly on overlays (menu drawer, order sheet, modals) and enforce `custom-blend-rules` + `nuza-pricing-costs`.
 
 ### Don't:
-- **Don't** add glows, ambient radial blurs, decorative `box-shadow` drops, gradient text (`gold-gradient-text`), or `backdrop-filter` glassmorphism.
+- **Don't** add glows, glassmorphism (`backdrop-filter`), gradient text (`gold-gradient-text`), purple/blue gradients, large radii (`> 10px` outside circular emblem logos), bounce/elastic motion, heavy shadows, `blur`/`shadow`/`filter` animations, or any animation over `300ms`.
 - **Don't** invent prices, customer reviews, fake scarcity metrics, or compounding claims—ask the user if any fact is unconfirmed.
 - **Don't** leave placeholder text, `TODO`s, or review notes in JSX, strings, `alt` attributes, or comments.
 - **Don't** alter existing cart, localStorage, promo code, receipt, or WhatsApp order/payment logic.

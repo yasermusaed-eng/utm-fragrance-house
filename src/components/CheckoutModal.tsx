@@ -24,12 +24,23 @@ import {
 } from '@phosphor-icons/react';
 import {
   DROP_CONFIG,
-  EXTRA_50_OIL_SURCHARGE,
   OIL_CONCENTRATION,
   OIL_CONCENTRATION_HIGH,
   OIL_CONCENTRATION_OPTIONS,
+  TIER_NAMES,
   formatRM,
+  getCatalogPrice,
+  getIntenseUpgradeDelta,
+  getTierName,
 } from '../config/fragranceConfig';
+import {
+  DELIVERY_AREA_OPTIONS,
+  FREE_DELIVERY_BADGE_TEXT,
+  OTHER_DELIVERY_AREA,
+  isFreeDeliveryArea,
+  normalizeDeliveryArea,
+  type DeliveryAreaOption,
+} from '../config/pricing';
 import { type PageId } from '../config/navigation';
 import {
   PRODUCTS,
@@ -39,10 +50,11 @@ import {
 } from '../data/fragrances';
 import { validatePromoCode, markCodeAsUsed, type DiscountCode } from '../data/discountCodes';
 import { useCart } from '../context/CartContext';
+import { usePublicStock } from '../context/StockContext';
 import {
   cartItemToOrderItem,
-  getOperationsSummary,
   saveMultiItemOrder,
+  submitOrderWithResilientSync,
   type OrderRecord,
 } from '../utils/orderTracker';
 import {
@@ -101,11 +113,26 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     clearCart,
   } = useCart();
 
+  const {
+    stockBySize,
+    soldOut30ml,
+    soldOut50ml,
+    refreshPublicStock,
+    applyServerStockSnapshot,
+  } = usePublicStock();
+
+  useEffect(() => {
+    if (isCheckoutOpen) {
+      void refreshPublicStock();
+    }
+  }, [isCheckoutOpen, refreshPublicStock]);
+
   const [scentPage, setScentPage] = useState(0);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz' | 'melawis'>('meranti');
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaOption>(OTHER_DELIVERY_AREA);
   const [notes, setNotes] = useState('');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<DiscountCode | null>(null);
@@ -113,6 +140,8 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   const [promoSuccess, setPromoSuccess] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submittedOrder, setSubmittedOrder] = useState<OrderRecord | null>(null);
+  const [websiteHp, setWebsiteHp] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isSubmittingRef = useRef(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -131,9 +160,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     safeScentPage * SCENTS_PER_PAGE + SCENTS_PER_PAGE
   );
 
-  const opsSummary = getOperationsSummary();
-  const remainingSlots = opsSummary.remainingDrop01Bottles;
-  const claimedCount = DROP_CONFIG.maxBottles - remainingSlots;
+  const remainingSlots = stockBySize['30ml'].left + stockBySize['50ml'].left;
 
   const selectedHub = useMemo(
     () => CHECKOUT_HUBS.find((h) => h.id === selectedHubId) || CHECKOUT_HUBS[0],
@@ -220,7 +247,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     setCheckoutStep(2);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmittingRef.current || submittedOrder) return;
 
@@ -240,13 +267,30 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
       nextErrors.email = emailResult.error;
     }
 
-    const liveRemaining = getOperationsSummary().remainingDrop01Bottles;
+    const need30 = items.reduce(
+      (s, i) => s + (i.type === 'custom' || i.size === '30ml' ? i.quantity : 0),
+      0
+    );
+    const need50 = items.reduce(
+      (s, i) => s + (i.type === 'standard' && i.size === '50ml' ? i.quantity : 0),
+      0
+    );
+    const hasCustom = items.some((i) => i.type === 'custom');
+
     if (items.length === 0) {
       nextErrors.capacity = 'Your cart is empty.';
-    } else if (items.length > 0 && liveRemaining <= 0) {
-      nextErrors.capacity = `${DROP_CONFIG.dropNumber} allocation (${DROP_CONFIG.maxBottles}/${DROP_CONFIG.maxBottles} bottles) is fully claimed.`;
-    } else if (items.length > 0 && totalItems > liveRemaining) {
-      nextErrors.capacity = `Only ${liveRemaining} numbered ${DROP_CONFIG.dropNumber} slot(s) remaining. Please adjust your cart quantity.`;
+    } else if (need30 > stockBySize['30ml'].left) {
+      nextErrors.capacity =
+        hasCustom && stockBySize['30ml'].left === 0
+          ? 'Custom Budget Blend is currently unavailable for Drop 01.'
+          : stockBySize['30ml'].left === 0
+            ? '30ml bottles are sold out for Drop 01.'
+            : `Only ${stockBySize['30ml'].left} bottle(s) of 30ml left.`;
+    } else if (need50 > stockBySize['50ml'].left) {
+      nextErrors.capacity =
+        stockBySize['50ml'].left === 0
+          ? '50ml bottles are sold out for Drop 01.'
+          : `Only ${stockBySize['50ml'].left} bottle(s) of 50ml left.`;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -264,11 +308,12 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     }
 
     isSubmittingRef.current = true;
+    setIsSubmitting(true);
     setErrors({});
 
     try {
       const orderItems = items.map(cartItemToOrderItem);
-      const saved = saveMultiItemOrder({
+      const localSaved = saveMultiItemOrder({
         studentName: name.trim(),
         studentPhone: phoneResult.formatted,
         studentEmail: email.trim() || undefined,
@@ -279,21 +324,36 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
         discountAmount,
         totalPrice: grandTotal,
         pickupStation: selectedHub.name,
+        deliveryArea,
         notes: notes.trim(),
       });
 
+      const syncedOrder = await submitOrderWithResilientSync(localSaved, websiteHp);
+      if (syncedOrder.stockRejected) {
+        applyServerStockSnapshot(syncedOrder.serverStockBySize);
+        void refreshPublicStock();
+        setErrors({
+          capacity: syncedOrder.rejectionMessage || 'Selected bottle size has run out.',
+        });
+        return;
+      }
+      if (syncedOrder.serverStockBySize) {
+        applyServerStockSnapshot(syncedOrder.serverStockBySize);
+      }
+
       if (appliedPromo) {
-        markCodeAsUsed(appliedPromo.code, saved.id);
+        markCodeAsUsed(appliedPromo.code, syncedOrder.id);
       }
 
       clearCart();
       setAppliedPromo(null);
       setPromoInput('');
       setPromoSuccess('');
-      setSubmittedOrder(saved);
+      setSubmittedOrder(syncedOrder);
 
       void fireManagedConfetti();
     } finally {
+      setIsSubmitting(false);
       isSubmittingRef.current = false;
     }
   };
@@ -307,6 +367,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     setPhone('');
     setEmail('');
     setNotes('');
+    setDeliveryArea(OTHER_DELIVERY_AREA);
     setAppliedPromo(null);
     setPromoInput('');
     setPromoSuccess('');
@@ -334,9 +395,9 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                   initial={{ opacity: 0, scale: 1.02, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.985, y: 8 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
                   data-testid="checkout-modal-content"
-                  className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-xl border border-[#D4AF37]/35 overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
+                  className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-[10px] border border-[#D4AF37]/35 overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
                 >
                   {/* Header + 3-Tab Stepper */}
                   <div className="no-print p-5 sm:p-6 bg-[#1d050c] border-b border-[#D4AF37]/25 space-y-4 shrink-0">
@@ -365,7 +426,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                         <button
                           type="button"
                           aria-label="Close checkout dialog"
-                          className="tactile-press w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#B8A79A] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                          className="btn-gold-outline w-11 h-11 rounded-lg flex items-center justify-center cursor-pointer shrink-0"
                         >
                           <X className="w-5 h-5" aria-hidden="true" />
                         </button>
@@ -387,7 +448,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                         const isActive = currentPhase === phase.step;
                         const canClickTab = !submittedOrder && phase.step !== 3;
                         const stepClass = `surface-box tactile-press relative w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${isActive
-                          ? '!bg-[#240710] border-2 border-[#D4AF37] text-[#F6E3B4]'
+                          ? 'surface-panel-featured border-[#D4AF37] text-[#F6E3B4]'
                           : isDone
                             ? 'border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
                             : 'border-[#D4AF37]/20 text-[#B8A79A]'
@@ -522,7 +583,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       }
                                     }}
                                     className={`surface-box tactile-press group min-h-[76px] p-3.5 rounded-lg border text-left cursor-pointer flex flex-col justify-between ${isSelected
-                                      ? '!bg-[#240710] border-2 border-[#D4AF37]'
+                                      ? 'surface-panel-featured border-[#D4AF37]'
                                       : 'border-[#D4AF37]/25 hover:border-[#D4AF37]/65'
                                       }`}
                                   >
@@ -591,7 +652,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       <div
                                         key={item.id}
                                         data-item-type="custom"
-                                        className="surface-box p-4 rounded-xl border border-[#D4AF37]/35 flex flex-col justify-between gap-3"
+                                        className="surface-box p-4 rounded-[10px] border border-[#D4AF37]/35 flex flex-col justify-between gap-3"
                                       >
                                         <div className="flex items-start justify-between gap-2">
                                           <div>
@@ -645,13 +706,13 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   }
 
                                   const prod = getProductById(item.productId);
-                                  const surcharge50 = EXTRA_50_OIL_SURCHARGE[item.size];
+                                  const intenseDelta = getIntenseUpgradeDelta(item.productId, item.size);
 
                                   return (
                                     <div
                                       key={item.id}
                                       data-item-type="standard"
-                                      className="surface-box p-4 rounded-xl border border-[#D4AF37]/35 space-y-3"
+                                      className="surface-box p-4 rounded-[10px] border border-[#D4AF37]/35 space-y-3"
                                     >
                                       <div className="flex items-start justify-between gap-2">
                                         <div>
@@ -659,7 +720,11 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                             {item.name}
                                           </strong>
                                           <span className="text-xs text-[#B8A79A] block">
-                                            {item.house} · {item.size} · {item.oilPercent}% oil
+                                            {item.house} · {item.size} ·{' '}
+                                            <span className="text-[#F6E3B4] font-medium">
+                                              {item.tierName || getTierName(item.oilPercent === 50 ? 50 : 30)}
+                                            </span>{' '}
+                                            ({item.oilPercent}% oil)
                                           </span>
                                         </div>
                                         <strong className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums shrink-0">
@@ -668,36 +733,52 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       </div>
 
                                       <div className="grid grid-cols-2 gap-2">
-                                        {SIZE_OPTIONS.map((opt) => (
-                                          <button
-                                            key={opt.size}
-                                            type="button"
-                                            onClick={() => updateStandardSize(item.id, opt.size)}
-                                            aria-pressed={item.size === opt.size}
-                                            className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer lining-nums tactile-press ${item.size === opt.size ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
-                                              }`}
-                                          >
-                                            {opt.size}
-                                            {prod ? ` · ${formatRM(getProductPrice(prod, opt.size))}` : ''}
-                                          </button>
-                                        ))}
+                                        {SIZE_OPTIONS.map((opt) => {
+                                          const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
+                                          return (
+                                            <button
+                                              key={opt.size}
+                                              type="button"
+                                              disabled={isSizeSoldOut && item.size !== opt.size}
+                                              onClick={() => updateStandardSize(item.id, opt.size)}
+                                              aria-pressed={item.size === opt.size}
+                                              className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer lining-nums tactile-press disabled:opacity-40 disabled:cursor-not-allowed ${item.size === opt.size ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
+                                                }`}
+                                            >
+                                              {opt.size}
+                                              {isSizeSoldOut
+                                                ? ' · Sold out'
+                                                : prod
+                                                  ? ` · ${formatRM(getCatalogPrice(prod.id, opt.size, item.oilPercent === 50 ? 50 : 30))}`
+                                                  : ''}
+                                            </button>
+                                          );
+                                        })}
                                       </div>
 
                                       <div className="grid grid-cols-2 gap-2">
-                                        {OIL_CONCENTRATION_OPTIONS.map((conc) => (
-                                          <button
-                                            key={conc}
-                                            type="button"
-                                            onClick={() => updateStandardOilPercent(item.id, conc)}
-                                            aria-pressed={item.oilPercent === conc}
-                                            className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer lining-nums tactile-press ${item.oilPercent === conc ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
-                                              }`}
-                                          >
-                                            {conc === OIL_CONCENTRATION_HIGH
-                                              ? `${conc}% Oil (+${formatRM(surcharge50)})`
-                                              : `${conc}% Oil`}
-                                          </button>
-                                        ))}
+                                        {OIL_CONCENTRATION_OPTIONS.map((conc) => {
+                                          const isSelectedConc = item.oilPercent === conc;
+                                          return (
+                                            <button
+                                              key={conc}
+                                              type="button"
+                                              onClick={() => updateStandardOilPercent(item.id, conc)}
+                                              aria-pressed={isSelectedConc}
+                                              className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer flex flex-col items-center justify-center leading-tight lining-nums tactile-press ${isSelectedConc ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
+                                                }`}
+                                            >
+                                              <span>
+                                                {conc === OIL_CONCENTRATION_HIGH
+                                                  ? `${TIER_NAMES.intense} (+${formatRM(intenseDelta)})`
+                                                  : TIER_NAMES.signature}
+                                              </span>
+                                              <span className={`text-[11px] font-medium ${isSelectedConc ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
+                                                {conc}% oil
+                                              </span>
+                                            </button>
+                                          );
+                                        })}
                                       </div>
 
                                       <div className="flex items-center justify-between pt-2 border-t border-[#D4AF37]/15">
@@ -784,6 +865,16 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           noValidate
                           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
                         >
+                          <input
+                            type="text"
+                            name="websiteHp"
+                            value={websiteHp}
+                            onChange={(e) => setWebsiteHp(e.target.value)}
+                            tabIndex={-1}
+                            autoComplete="off"
+                            aria-hidden="true"
+                            className="sr-only"
+                          />
                           <div className="lg:col-span-7 space-y-5">
                             {errors.capacity && (
                               <div
@@ -940,6 +1031,39 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               )}
                             </div>
 
+                            {/* Delivery Area Selector (Dropdown) */}
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <label
+                                  htmlFor="checkout-delivery-area"
+                                  className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4]"
+                                >
+                                  Delivery Area
+                                </label>
+                                {isFreeDeliveryArea(deliveryArea) && (
+                                  <span
+                                    data-testid="checkout-delivery-status"
+                                    className="text-xs font-semibold text-emerald-300"
+                                  >
+                                    {FREE_DELIVERY_BADGE_TEXT}
+                                  </span>
+                                )}
+                              </div>
+                              <select
+                                id="checkout-delivery-area"
+                                data-testid="delivery-area-select"
+                                value={deliveryArea}
+                                onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
+                                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-sm text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                              >
+                                {DELIVERY_AREA_OPTIONS.map((area) => (
+                                  <option key={area} value={area} className="bg-[#160408] text-white">
+                                    {area}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
                             {/* Campus Hub Selection (Strictly 3 hubs, Arked Meranti marked Recommended) */}
                             <div>
                               <span className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2">
@@ -956,7 +1080,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                     <label
                                       key={hub.id}
                                       className={`surface-box tactile-press min-h-[44px] p-3.5 rounded-lg border cursor-pointer flex items-start gap-2.5 ${isChecked
-                                        ? '!bg-[#240710] border-2 border-[#D4AF37]'
+                                        ? 'surface-panel-featured border-[#D4AF37]'
                                         : 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
                                         }`}
                                     >
@@ -1061,25 +1185,27 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           {/* Right Column: Order Summary */}
                           <aside
                             aria-label="Checkout order summary"
-                            className="lg:col-span-5 lg:sticky lg:top-0 surface-box rounded-xl border border-[#D4AF37]/35 p-5 space-y-4"
+                            className="lg:col-span-5 lg:sticky lg:top-0 surface-box rounded-[10px] border border-[#D4AF37]/35 p-5 space-y-4"
                           >
-                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20">
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20 flex-wrap">
                               <h3 className="font-cinzel text-base font-bold text-white">
                                 Order Summary
                               </h3>
                               <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F6E3B4] lining-nums">
                                 <Fire className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                                <span>{claimedCount} / {DROP_CONFIG.maxBottles} claimed</span>
+                                <span>
+                                  30ml: {soldOut30ml ? 'Sold out' : `${stockBySize['30ml'].left} of ${stockBySize['30ml'].total} left`}
+                                  {' · '}
+                                  50ml: {soldOut50ml ? 'Sold out' : `${stockBySize['50ml'].left} of ${stockBySize['50ml'].total} left`}
+                                </span>
                               </span>
                             </div>
 
                             <div className="p-3 rounded-lg bg-[#240710] border border-[#D4AF37]/30 flex items-start gap-2.5 text-xs">
                               <Medal className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
                               <div className="text-[#D8C7B8] leading-relaxed">
-                                Includes official <strong className="text-[#F6E3B4]">{DROP_CONFIG.dropNumber} Numbered Certificate</strong>.{' '}
-                                <span className="text-[#B8A79A] lining-nums">
-                                  {remainingSlots} of {DROP_CONFIG.maxBottles} slots open.
-                                </span>
+                                Includes official <strong className="text-[#F6E3B4]">{DROP_CONFIG.dropNumber} Compounding Certificate</strong>{' '}
+                                &amp; crimped silver atomizer.
                               </div>
                             </div>
 
@@ -1108,7 +1234,8 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   );
                                 }
 
-                                const surcharge50 = EXTRA_50_OIL_SURCHARGE[item.size];
+                                const intenseDelta = getIntenseUpgradeDelta(item.productId, item.size);
+                                const itemConc = item.oilPercent === 50 ? 50 : 30;
                                 return (
                                   <li
                                     key={item.id}
@@ -1119,7 +1246,10 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       <div className="min-w-0">
                                         <strong className="text-white block font-semibold">{item.name}</strong>
                                         <span className="text-xs text-[#C5B3A3] block lining-nums">
-                                          {item.size} · {item.oilPercent}% oil concentration · ×{item.quantity}
+                                          <span className="text-[#F6E3B4] font-medium">
+                                            {item.tierName || getTierName(itemConc)}
+                                          </span>{' '}
+                                          · {item.size} ({item.oilPercent}% oil) · ×{item.quantity}
                                         </span>
                                       </div>
                                       <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
@@ -1127,26 +1257,32 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       </strong>
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-1.5 pt-1" role="group" aria-label={`Oil concentration for ${item.name} ${item.size}`}>
+                                    <div className="grid grid-cols-2 gap-1.5 pt-1" role="group" aria-label={`Blend tier for ${item.name} ${item.size}`}>
                                       <button
                                         type="button"
-                                        onClick={() => updateStandardOilPercent(item.id, 30)}
-                                        aria-pressed={item.oilPercent === 30}
-                                        className={`min-h-[44px] px-2 py-1.5 rounded-lg text-xs font-semibold cursor-pointer tactile-press ${item.oilPercent === 30 ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
+                                        onClick={() => updateStandardOilPercent(item.id, OIL_CONCENTRATION)}
+                                        aria-pressed={item.oilPercent === OIL_CONCENTRATION}
+                                        className={`min-h-[44px] px-2 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press ${item.oilPercent === OIL_CONCENTRATION ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
                                           }`}
                                       >
-                                        30% Oil
+                                        <span>{TIER_NAMES.signature}</span>
+                                        <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
+                                          {OIL_CONCENTRATION}% oil
+                                        </span>
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() => updateStandardOilPercent(item.id, OIL_CONCENTRATION_HIGH)}
                                         aria-pressed={item.oilPercent === OIL_CONCENTRATION_HIGH}
-                                        className={`min-h-[44px] px-2 py-1.5 rounded-lg text-xs font-semibold cursor-pointer tactile-press lining-nums ${item.oilPercent === OIL_CONCENTRATION_HIGH
+                                        className={`min-h-[44px] px-2 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press lining-nums ${item.oilPercent === OIL_CONCENTRATION_HIGH
                                           ? 'btn-gold-active'
                                           : 'btn-gold-option hover:text-white'
                                           }`}
                                       >
-                                        50% Oil (+{formatRM(surcharge50)})
+                                        <span>{TIER_NAMES.intense} (+{formatRM(intenseDelta)})</span>
+                                        <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION_HIGH ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
+                                          {OIL_CONCENTRATION_HIGH}% oil
+                                        </span>
                                       </button>
                                     </div>
                                   </li>
@@ -1157,7 +1293,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             <button
                               type="button"
                               onClick={handleGoToCustomBlend}
-                              className="w-full text-left p-3 rounded-lg bg-[#160408] border border-[#D4AF37]/25 hover:border-[#D4AF37]/55 text-xs text-[#D8C7B8] transition-colors cursor-pointer min-h-[44px]"
+                              className="btn-gold-option w-full text-left p-3 rounded-lg text-xs cursor-pointer min-h-[44px]"
                             >
                               Want a custom bottle crafted to your own RM budget?{' '}
                               <span className="text-[#F6E3B4] font-semibold underline">Open Custom Budget Blend →</span>
@@ -1171,13 +1307,23 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 </div>
                               )}
 
-                              <div className="flex items-center justify-between text-[#C5B3A3]">
-                                <span className="flex items-center gap-1">
-                                  <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                                  <span>Pickup ({selectedHub.name})</span>
-                                </span>
-                                <span className="text-emerald-300 font-semibold">{formatRM(0)}</span>
-                              </div>
+                              {isFreeDeliveryArea(deliveryArea) ? (
+                                <div className="flex items-center justify-between text-[#C5B3A3]">
+                                  <span className="flex items-center gap-1">
+                                    <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                                    <span>{deliveryArea}</span>
+                                  </span>
+                                  <span className="text-emerald-300 font-semibold">{FREE_DELIVERY_BADGE_TEXT}</span>
+                                </div>
+                              ) : (
+                                <div className="flex items-center justify-between text-[#C5B3A3]">
+                                  <span className="flex items-center gap-1">
+                                    <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                                    <span>Pickup ({selectedHub.name})</span>
+                                  </span>
+                                  <span className="text-emerald-300 font-semibold">{formatRM(0)}</span>
+                                </div>
+                              )}
 
                               <div className="flex items-baseline justify-between pt-2 border-t border-[#D4AF37]/20">
                                 <span className="text-xs font-bold uppercase tracking-wider text-white">
@@ -1195,12 +1341,12 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             <div className="flex flex-col gap-2">
                               <button
                                 type="submit"
-                                disabled={items.length === 0 || (items.length > 0 && remainingSlots <= 0)}
+                                disabled={isSubmitting || items.length === 0 || (items.length > 0 && remainingSlots <= 0)}
                                 data-testid="checkout-submit-button"
                                 className="btn-gold-primary w-full min-h-[48px] px-5 py-3.5 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <Sparkle className="w-4 h-4" aria-hidden="true" />
-                                <span>Complete Order &amp; Get Receipt</span>
+                                <span>{isSubmitting ? 'Submitting Order...' : 'Complete Order & Get Receipt'}</span>
                               </button>
 
                               <button

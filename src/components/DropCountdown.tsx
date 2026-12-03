@@ -1,135 +1,67 @@
-import React, { useState, useEffect } from 'react';
-import { CheckCircle, Clock, Fire } from '@phosphor-icons/react';
-import { DROP_DATE, DROP_CONFIG, DROP_CLAIMED_BOTTLES } from '../config/fragranceConfig';
-import { getClaimedLocalBottlesCount, ORDERS_UPDATED_EVENT } from '../utils/orderSummaryLite';
-
-const TARGET_TIMESTAMP = new Date(DROP_DATE).getTime();
-
-function computeTimeLeft(targetMs: number) {
-  const difference = targetMs - Date.now();
-  if (difference <= 0 || Number.isNaN(difference)) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, isOpen: true };
-  }
-  return {
-    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((difference / 1000 / 60) % 60),
-    seconds: Math.floor((difference / 1000) % 60),
-    isOpen: false,
-  };
-}
+import React from 'react';
+import { CheckCircle, Package } from '@phosphor-icons/react';
+import { DROP_CONFIG } from '../config/fragranceConfig';
+import { usePublicStock } from '../context/StockContext';
 
 export const DropCountdown: React.FC = () => {
-  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(TARGET_TIMESTAMP));
-  const [localSold, setLocalSold] = useState(() => getClaimedLocalBottlesCount());
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
-
-    if (TARGET_TIMESTAMP > Date.now()) {
-      interval = setInterval(() => {
-        const next = computeTimeLeft(TARGET_TIMESTAMP);
-        setTimeLeft(next);
-        if (next.isOpen && interval) {
-          clearInterval(interval);
-          interval = null;
-        }
-      }, 1000);
-    }
-
-    const handleOrdersUpdated = () => {
-      setLocalSold(getClaimedLocalBottlesCount());
-    };
-    window.addEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdated);
-    window.addEventListener('storage', handleOrdersUpdated);
-
-    return () => {
-      if (interval) clearInterval(interval);
-      window.removeEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdated);
-      window.removeEventListener('storage', handleOrdersUpdated);
-    };
-  }, []);
-
-  const claimedCount = Math.min(DROP_CONFIG.maxBottles, DROP_CLAIMED_BOTTLES + localSold);
-  const progressPercent = Math.round((claimedCount / DROP_CONFIG.maxBottles) * 100);
+  const { stockBySize } = usePublicStock();
+  const stock30 = stockBySize['30ml'];
+  const stock50 = stockBySize['50ml'];
 
   return (
     <div className="w-full">
-      <div className="rounded-xl surface-panel border border-[#D4AF37]/35 p-5 sm:p-6 text-left">
-        <div className="flex flex-col gap-5">
-          {/* Top: Scarcity Progress Bar (X / 70 bottles claimed) */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
-                <Fire className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                <span>{DROP_CONFIG.dropNumber} Batch Allocation</span>
-              </span>
-              <span className="text-xs font-bold text-[#F6E3B4] lining-nums">
-                {claimedCount} / {DROP_CONFIG.maxBottles} bottles claimed
-              </span>
+      <div className="rounded-[10px] surface-panel border border-[#D4AF37]/35 p-5 sm:p-6 text-left">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
+              <Package className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+              <span>{DROP_CONFIG.dropNumber} Bottle Availability</span>
+            </span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/45 text-xs font-bold uppercase tracking-[0.12em] text-emerald-300">
+              <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <span>{DROP_CONFIG.openStateLabel}</span>
             </div>
-
-            <div
-              className="w-full h-3 rounded-lg bg-[#0e0205] border border-[#D4AF37]/30 p-0.5 overflow-hidden"
-              role="progressbar"
-              aria-valuenow={claimedCount}
-              aria-valuemin={0}
-              aria-valuemax={DROP_CONFIG.maxBottles}
-              aria-label={`${claimedCount} of ${DROP_CONFIG.maxBottles} Drop 01 bottles claimed`}
-            >
-              <div
-                className="w-full h-full rounded bg-[#D4AF37] origin-left transition-transform duration-700"
-                style={{ transform: `scaleX(${progressPercent / 100})` }}
-              />
-            </div>
-
-            <p className="text-xs text-[#C9B7A7] lining-nums">
-              Serial numbers <strong className="text-white">#01/{DROP_CONFIG.maxBottles}</strong> to{' '}
-              <strong className="text-white">#{DROP_CONFIG.maxBottles}/{DROP_CONFIG.maxBottles}</strong> · Includes compounding certificate.
-            </p>
           </div>
 
-          {/* Bottom: Countdown or Pre-orders open */}
-          <div className="border-t border-[#D4AF37]/20 pt-4 flex flex-col items-start justify-center">
-            {timeLeft.isOpen ? (
-              <div className="w-full flex flex-col items-start sm:items-end text-left sm:text-right">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/45 text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">
-                  <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                  <span>{DROP_CONFIG.openStateLabel}</span>
-                </div>
-                <span className="text-xs text-[#C9B7A7] mt-2">
-                  {DROP_CONFIG.liveSubtext}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lining-nums">
+            <div className="surface-box rounded-lg border border-[#D4AF37]/30 p-3.5">
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="font-bold text-white">30ml Bottles</span>
+                <span className={stock30.left <= 0 ? 'text-rose-300 font-bold' : 'text-[#F6E3B4] font-bold'}>
+                  {stock30.left <= 0 ? 'Sold out' : `${stock30.left} of ${stock30.total} left`}
                 </span>
               </div>
-            ) : (
-              <div className="w-full flex flex-col items-start sm:items-end">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#F6E3B4] mb-2">
-                  <Clock className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                  <span>Drop Countdown</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {[
-                    { val: timeLeft.days, label: 'Days' },
-                    { val: timeLeft.hours, label: 'Hrs' },
-                    { val: timeLeft.minutes, label: 'Mins' },
-                    { val: timeLeft.seconds, label: 'Secs' },
-                  ].map((unit, idx) => (
-                    <React.Fragment key={unit.label}>
-                      {idx > 0 && <span className="text-[#D4AF37] font-bold">:</span>}
-                      <div className="surface-box flex flex-col items-center border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 min-w-[48px]">
-                        <span className="font-cinzel text-base sm:text-lg font-bold text-[#F6E3B4] lining-nums leading-none">
-                          {String(unit.val).padStart(2, '0')}
-                        </span>
-                        <span className="text-xs uppercase tracking-wider text-[#B8A79A] mt-0.5">
-                          {unit.label}
-                        </span>
-                      </div>
-                    </React.Fragment>
-                  ))}
-                </div>
+              <div className="w-full h-2 rounded bg-[#0e0205] border border-[#D4AF37]/20 overflow-hidden">
+                <div
+                  className="h-full w-full bg-[#D4AF37] origin-left transition-transform duration-200 ease-out"
+                  style={{
+                    transform: `scaleX(${stock30.total > 0 ? Math.min(1, stock30.left / stock30.total) : 0})`,
+                  }}
+                />
               </div>
-            )}
+            </div>
+
+            <div className="surface-box rounded-lg border border-[#D4AF37]/30 p-3.5">
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="font-bold text-white">50ml Bottles</span>
+                <span className={stock50.left <= 0 ? 'text-rose-300 font-bold' : 'text-[#F6E3B4] font-bold'}>
+                  {stock50.left <= 0 ? 'Sold out' : `${stock50.left} of ${stock50.total} left`}
+                </span>
+              </div>
+              <div className="w-full h-2 rounded bg-[#0e0205] border border-[#D4AF37]/20 overflow-hidden">
+                <div
+                  className="h-full w-full bg-[#D4AF37] origin-left transition-transform duration-200 ease-out"
+                  style={{
+                    transform: `scaleX(${stock50.total > 0 ? Math.min(1, stock50.left / stock50.total) : 0})`,
+                  }}
+                />
+              </div>
+            </div>
           </div>
+
+          <p className="text-xs text-[#C9B7A7] lining-nums">
+            {DROP_CONFIG.dropNumber} includes {stock30.total} × 30ml and {stock50.total} × 50ml bottles sealed with crimped silver atomizers · {DROP_CONFIG.liveSubtext}.
+          </p>
         </div>
       </div>
     </div>
