@@ -148,6 +148,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const modalBodyRef = useRef<HTMLDivElement>(null);
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const inStockProducts = useMemo(
     () => PRODUCTS.filter((p) => p.inStock !== false),
@@ -179,11 +180,15 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     }
   }, [submittedOrder, checkoutStep]);
 
-  useEffect(() => () => disposeConfettiBurst(), []);
+  useEffect(() => () => {
+    disposeConfettiBurst();
+    if (navTimerRef.current) clearTimeout(navTimerRef.current);
+  }, []);
 
   const navigateOrHash = (page: PageId) => {
     setCheckoutOpen(false);
-    setTimeout(() => {
+    if (navTimerRef.current) clearTimeout(navTimerRef.current);
+    navTimerRef.current = setTimeout(() => {
       if (onNavigatePage) {
         onNavigatePage(page);
       } else {

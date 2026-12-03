@@ -47,12 +47,7 @@
   }
 
   main>section {
-    contain: layout style;
-  }
-
-  main>section:not(#hero) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 380px;
+    overflow-x: clip;
   }
 
   html,
@@ -147,7 +142,6 @@
 
 .surface-panel {
   position: relative;
-  contain: layout style;
   background-color: #18040a;
   background-image:
     linear-gradient(90deg, transparent 8%, rgba(246, 227, 180, 0.38) 50%, transparent 92%),
@@ -234,7 +228,6 @@
 
 .surface-box {
   position: relative;
-  contain: layout style;
   background-color: #17040a;
   background-image:
     linear-gradient(90deg, transparent 10%, rgba(246, 227, 180, 0.22) 50%, transparent 90%),
@@ -339,22 +332,9 @@
   animation: toast-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Flat skeleton loading shimmer (opacity pulse only, no glare overlay) */
-@keyframes skeleton-pulse {
-
-  0%,
-  100% {
-    opacity: 0.65;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
+/* Flat static loading placeholder (zero infinite GPU/paint animations) */
 .skeleton-shimmer {
-  background-color: #240710;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  background-color: #1d050c;
 }
 
 /* Button Hierarchy (150-220ms ease-out transform & opacity only, matching hover & touch :active) */
@@ -577,8 +557,7 @@ textarea:focus-visible {
 }
 
 .product-card-cv {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 540px;
+  /* Keep cards in normal compositor flow to prevent mobile GPU tile blackouts */
 }
 
 /* Match dark burgundy theme on browser autofill (prevent yellow/white flash) */

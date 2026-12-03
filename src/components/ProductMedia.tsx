@@ -84,7 +84,7 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         }
       }}
       onError={() => setStatus('error')}
-      className={`w-full h-full object-cover object-center card-media-img ${
+      className={`w-full h-full ${compact ? 'object-cover' : 'object-contain'} object-center card-media-img ${
         status === 'loaded' ? 'opacity-100' : 'opacity-0'
       }`}
     />

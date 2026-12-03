@@ -102,7 +102,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
                   loading="eager"
                   fetchPriority="high"
                   decoding="sync"
-                  className="w-full h-full object-cover object-center card-media-img"
+                  className="w-full h-full object-contain sm:object-cover object-center bg-[#100205] card-media-img"
                 />
               </picture>
             </div>

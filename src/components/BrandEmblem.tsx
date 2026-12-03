@@ -16,7 +16,7 @@ export const BrandEmblem: React.FC<BrandEmblemProps> = ({
   size = 40,
   className = 'w-10 h-10',
 }) => (
-  <picture className={`block shrink-0 ${className}`}>
+  <picture className={`block shrink-0 bg-transparent border-0 shadow-none ${className}`}>
     <source
       type="image/avif"
       srcSet="/logo-88.avif 88w, /logo-128.avif 128w, /logo-256.avif 256w"

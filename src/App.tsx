@@ -123,6 +123,12 @@ const StorefrontShell: React.FC = () => {
   const crestClickCountRef = useRef(0);
   const crestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
+    };
+  }, []);
+
   const handleCrestClick = useCallback(() => {
     crestClickCountRef.current += 1;
 

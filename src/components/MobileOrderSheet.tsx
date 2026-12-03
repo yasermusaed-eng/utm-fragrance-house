@@ -184,6 +184,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const emailInputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emailFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (bodyRef.current) {
@@ -194,11 +195,20 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   useEffect(() => {
     const vv = typeof window !== 'undefined' ? window.visualViewport : null;
     if (!vv) return;
-    const syncHeight = () => setViewportHeight(vv.height);
+    let rafId: number | null = null;
+    const syncHeight = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const nextHeight = Math.round(vv.height);
+        setViewportHeight((prev) => (prev === nextHeight ? prev : nextHeight));
+      });
+    };
     syncHeight();
-    vv.addEventListener('resize', syncHeight);
-    vv.addEventListener('scroll', syncHeight);
+    vv.addEventListener('resize', syncHeight, { passive: true });
+    vv.addEventListener('scroll', syncHeight, { passive: true });
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       vv.removeEventListener('resize', syncHeight);
       vv.removeEventListener('scroll', syncHeight);
     };
@@ -207,6 +217,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   useEffect(() => {
     return () => {
       if (navTimerRef.current) clearTimeout(navTimerRef.current);
+      if (emailFocusTimerRef.current) clearTimeout(emailFocusTimerRef.current);
     };
   }, []);
 
@@ -413,7 +424,8 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         phoneInputRef.current?.focus();
       } else if (nextErrors.email) {
         setShowExtras(true);
-        setTimeout(() => {
+        if (emailFocusTimerRef.current) clearTimeout(emailFocusTimerRef.current);
+        emailFocusTimerRef.current = setTimeout(() => {
           emailInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           emailInputRef.current?.focus();
         }, 40);
