@@ -36,7 +36,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { addStandardItem } = useCartActions();
-  const { soldOut30ml, soldOut50ml } = usePublicStock();
+  const { stockBySize, soldOut30ml, soldOut50ml } = usePublicStock();
   const effectiveSize: BottleSize =
     selectedSize === '30ml' && soldOut30ml && !soldOut50ml
       ? '50ml'
@@ -150,6 +150,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
               className="grid grid-cols-2 gap-2"
             >
               {SIZE_OPTIONS.map((opt) => {
+                const sizeStock = stockBySize[opt.size];
                 const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
                 const isSelected = effectiveSize === opt.size && !isSizeSoldOut;
                 const optTotal = getCatalogPrice(fragrance.id, opt.size, selectedOil);
@@ -160,7 +161,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                     disabled={isSizeSoldOut}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedSize(opt.size)}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold cursor-pointer flex items-center justify-between lining-nums tactile-press disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`min-h-[48px] px-3 py-2 rounded-lg text-xs font-bold cursor-pointer flex items-center justify-between gap-1.5 lining-nums tactile-press disabled:opacity-40 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'btn-gold-active'
                         : 'btn-gold-option hover:text-white'
@@ -180,8 +181,15 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                         {opt.sprayEstimate}
                       </span>
                     </span>
-                    <span className={`whitespace-nowrap shrink-0 ${isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}`}>
-                      {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
+                    <span className="flex flex-col items-end text-right leading-tight shrink-0">
+                      <span className={`whitespace-nowrap ${isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}`}>
+                        {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
+                      </span>
+                      {!isSizeSoldOut && (
+                        <span className={`text-[11px] font-semibold whitespace-nowrap ${isSelected ? 'text-[#140306]/80' : 'text-[#D4AF37]'}`}>
+                          {sizeStock.left}/{sizeStock.total} left
+                        </span>
+                      )}
                     </span>
                   </button>
                 );

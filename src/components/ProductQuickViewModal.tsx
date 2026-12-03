@@ -51,7 +51,7 @@ const QuickViewBody: React.FC<{
   const [selectedSize, setSelectedSize] = useState<BottleSize>(initialSize);
   const [selectedOil, setSelectedOil] = useState<ValidConcentration>(30);
   const { addStandardItem, openCheckoutAt } = useCart();
-  const { soldOut30ml, soldOut50ml } = usePublicStock();
+  const { stockBySize, soldOut30ml, soldOut50ml } = usePublicStock();
 
   const effectiveSize: BottleSize =
     selectedSize === '30ml' && soldOut30ml && !soldOut50ml
@@ -211,6 +211,7 @@ const QuickViewBody: React.FC<{
             className="grid grid-cols-2 gap-3"
           >
             {SIZE_OPTIONS.map((opt) => {
+              const sizeStock = stockBySize[opt.size];
               const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
               const isSelected = effectiveSize === opt.size && !isSizeSoldOut;
               const optTotal = getCatalogPrice(product.id, opt.size, selectedOil);
@@ -231,8 +232,13 @@ const QuickViewBody: React.FC<{
                       {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
                     </span>
                   </div>
-                  <div className={`text-xs mt-0.5 ${isSelected ? 'text-[#140306] font-medium' : 'text-[#B8A79A]'}`}>
-                    {opt.label}
+                  <div className={`flex items-center justify-between gap-2 text-xs mt-0.5 lining-nums ${isSelected ? 'text-[#140306] font-medium' : 'text-[#B8A79A]'}`}>
+                    <span>{opt.label}</span>
+                    {!isSizeSoldOut && (
+                      <span className={`font-semibold whitespace-nowrap ${isSelected ? 'text-[#140306]/80' : 'text-[#D4AF37]'}`}>
+                        {sizeStock.left}/{sizeStock.total} left
+                      </span>
+                    )}
                   </div>
                 </button>
               );

@@ -44,26 +44,55 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
               for strong all-day hold in Malaysian weather.
             </p>
 
-            {/* Live Per-Size Bottle Availability Strip (no combined count, no fake urgency) */}
+            {/* Live Per-Size Bottle Availability Strip (real-time Drop 01 allocation) */}
             <div
               data-testid="hero-stock-strip"
-              className="surface-panel rounded-lg p-3 space-y-1.5 max-w-lg"
+              className="surface-panel rounded-[10px] p-3.5 space-y-2.5 max-w-lg border border-[#D4AF37]/40"
             >
               <div className="flex items-center justify-between gap-2 text-xs flex-wrap lining-nums">
                 <span className="font-semibold text-[#F6E3B4]">
                   {DROP_CONFIG.dropNumber} · From {formatRM(MIN_BOTTLE_PRICE)} · {formatRM(0)} Pickup
                 </span>
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F6E3B4]">
+                  Limited Batch
+                </span>
               </div>
-              <div className="text-xs text-[#E2D4C6] font-medium lining-nums">
-                30ml:{' '}
-                <strong className={stock30.left <= 0 ? 'text-rose-300' : 'text-[#F6E3B4]'}>
-                  {stock30.left <= 0 ? 'Sold out' : `${stock30.left} of ${stock30.total} left`}
-                </strong>
-                {' · '}
-                50ml:{' '}
-                <strong className={stock50.left <= 0 ? 'text-rose-300' : 'text-[#F6E3B4]'}>
-                  {stock50.left <= 0 ? 'Sold out' : `${stock50.left} of ${stock50.total} left`}
-                </strong>
+              <div className="grid grid-cols-2 gap-2.5 lining-nums">
+                {([
+                  { label: '30ml', stock: stock30 },
+                  { label: '50ml', stock: stock50 },
+                ] as const).map(({ label, stock }) => {
+                  const pct = stock.total > 0 ? Math.max(0, Math.min(100, Math.round((stock.left / stock.total) * 100))) : 0;
+                  const isOut = stock.left <= 0;
+                  const isLow = stock.left > 0 && stock.left <= 15;
+                  return (
+                    <div
+                      key={label}
+                      className="rounded-lg bg-[#160408] border border-[#D4AF37]/25 px-3 py-2 space-y-1.5"
+                    >
+                      <div className="flex items-baseline justify-between gap-1.5">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#D8C7B8]">
+                          {label}
+                        </span>
+                        <strong
+                          className={`text-sm sm:text-base font-bold ${
+                            isOut ? 'text-rose-300' : isLow ? 'text-amber-300' : 'text-[#F6E3B4]'
+                          }`}
+                        >
+                          {isOut ? 'Sold out' : `${stock.left}/${stock.total} left`}
+                        </strong>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-[#2b0812] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            isOut ? 'bg-rose-400/70' : isLow ? 'bg-amber-400' : 'bg-[#D4AF37]'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

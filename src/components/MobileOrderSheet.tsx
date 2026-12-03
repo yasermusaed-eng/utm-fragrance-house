@@ -671,6 +671,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       {SIZE_OPTIONS.map((opt) => {
                         const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
                         const sizeLeft = stockBySize[opt.size].left;
+                        const sizeTotal = stockBySize[opt.size].total;
                         const unitPrice = getCatalogPrice(draftProduct.id, opt.size, draftOil);
                         const isSelected = effectiveDraftSize === opt.size && !isSizeSoldOut;
                         return (
@@ -698,7 +699,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                                 {opt.sprayEstimate}
                               </span>
                               <span className={isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]/80' : 'text-[#C5B3A3]'}>
-                                {isSizeSoldOut ? 'Sold out' : `${sizeLeft} left`}
+                                {isSizeSoldOut ? 'Sold out' : `${sizeLeft}/${sizeTotal} left`}
                               </span>
                             </div>
                           </button>
