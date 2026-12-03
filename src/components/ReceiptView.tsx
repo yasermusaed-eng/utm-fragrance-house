@@ -155,7 +155,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
       {/* Branded NUZA Confirmation Document */}
       <div className="printable-receipt surface-panel surface-panel-featured rounded-[10px] border border-[#D4AF37] overflow-hidden text-left">
         {/* Top Burgundy & Gold Brand Header */}
-        <div className="bg-[#240710] border-b border-[#D4AF37]/35 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="print-header bg-[#240710] border-b border-[#D4AF37]/35 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandEmblem
               alt="NUZA Fragrance House"
@@ -171,7 +171,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
               <h3 className="font-cinzel text-lg sm:text-xl font-bold text-white print-accent leading-tight">
                 NUZA Fragrance House
               </h3>
-              <p className="text-xs text-[#D4AF37] font-semibold">
+              <p className="text-xs text-[#D4AF37] font-semibold print-gold">
                 {DROP_CONFIG.dropNumber} · {DROP_CONFIG.editionLabel}
               </p>
             </div>
@@ -256,7 +256,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
             </h4>
             <ul
               data-testid="receipt-items"
-              className="divide-y divide-[#D4AF37]/20 border border-[#D4AF37]/25 rounded-lg bg-[#1d050c] print-surface"
+              className="divide-y divide-[#D4AF37]/20 border border-[#D4AF37]/25 rounded-lg bg-[#1d050c] print-items"
             >
               {order.items.map((item, idx) => {
                 const lineTotal = item.price * item.quantity;

@@ -578,13 +578,14 @@ textarea:focus-visible {
 
 @media print {
   @page {
-    size: auto;
-    margin: 14mm;
+    size: A4 portrait;
+    margin: 12mm;
   }
 
+  html,
   body {
     background: #ffffff !important;
-    color: #111111 !important;
+    color: #1c1917 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -595,11 +596,13 @@ textarea:focus-visible {
     display: none !important;
   }
 
-  [data-testid="checkout-modal-content"] {
+  [data-testid="checkout-modal-content"],
+  [data-testid="mobile-order-sheet"] {
     position: static !important;
     inset: auto !important;
     left: auto !important;
     top: auto !important;
+    bottom: auto !important;
     --tw-translate-x: 0px !important;
     --tw-translate-y: 0px !important;
     translate: 0 0 !important;
@@ -607,9 +610,10 @@ textarea:focus-visible {
     width: 100% !important;
     max-width: 100% !important;
     max-height: none !important;
+    height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
-    color: #111111 !important;
+    color: #1c1917 !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
@@ -617,25 +621,51 @@ textarea:focus-visible {
 
   .printable-receipt {
     background: #ffffff !important;
-    color: #111111 !important;
-    border: 1px solid #d4af37 !important;
+    color: #1c1917 !important;
+    border: 1px solid #c9a227 !important;
     border-radius: 10px !important;
-    padding: 20px !important;
+    padding: 0 !important;
     box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .printable-receipt .print-header {
+    background: #faf6ee !important;
+    border-bottom: 1px solid #d4af37 !important;
+    color: #2b0813 !important;
+  }
+
+  .printable-receipt .print-surface,
+  .printable-receipt .print-card {
+    background: #faf6ee !important;
+    border: 1px solid #dfd0a8 !important;
+    color: #1c1917 !important;
+    break-inside: avoid;
+  }
+
+  .printable-receipt .print-items {
+    background: #ffffff !important;
+    border: 1px solid #dfd0a8 !important;
+    color: #1c1917 !important;
   }
 
   .printable-receipt * {
-    color: #111111 !important;
+    color: #1c1917 !important;
     text-shadow: none !important;
     box-shadow: none !important;
   }
 
-  .printable-receipt .print-surface {
-    background: #faf6ee !important;
-    border: 1px solid #c9a227 !important;
+  .printable-receipt .print-accent,
+  .printable-receipt h3,
+  .printable-receipt h4 {
+    color: #2b0813 !important;
   }
 
-  .printable-receipt .print-accent {
-    color: #7c580c !important;
+  .printable-receipt .print-gold {
+    color: #8a6510 !important;
+  }
+
+  .printable-receipt .print-muted {
+    color: #57534e !important;
   }
 }
