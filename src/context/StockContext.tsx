@@ -49,22 +49,34 @@ const StockContext = createContext<StockContextValue>({
 
 export const StockProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [stockBySize, setStockBySize] = useState<LiteStockBySize>(() =>
-    getLocalStockBySizeSnapshot()
+    isSheetsConfigured() ? DEFAULT_SNAPSHOT : getLocalStockBySizeSnapshot()
   );
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const applyServerStockSnapshot = useCallback(
     (snapshot?: Partial<LiteStockBySize> | null) => {
       if (!snapshot || !snapshot['30ml'] || !snapshot['50ml']) return;
+      const taken30 = Math.max(0, Math.round(snapshot['30ml'].taken));
+      const taken50 = Math.max(0, Math.round(snapshot['50ml'].taken));
+      if (taken30 === 0 && taken50 === 0) {
+        try {
+          localStorage.removeItem('nuza_fragrance_orders');
+          localStorage.removeItem('utm_fragrance_orders');
+          localStorage.removeItem('nuza_orders_vault_backup');
+          localStorage.removeItem('nuza_pending_sheet_queue');
+        } catch {
+          // ignore storage errors
+        }
+      }
       setStockBySize({
         '30ml': {
           total: Math.max(0, Math.round(snapshot['30ml'].total)),
-          taken: Math.max(0, Math.round(snapshot['30ml'].taken)),
+          taken: taken30,
           left: Math.max(0, Math.round(snapshot['30ml'].left)),
         },
         '50ml': {
           total: Math.max(0, Math.round(snapshot['50ml'].total)),
-          taken: Math.max(0, Math.round(snapshot['50ml'].taken)),
+          taken: taken50,
           left: Math.max(0, Math.round(snapshot['50ml'].left)),
         },
       });

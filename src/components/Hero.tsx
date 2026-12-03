@@ -64,7 +64,6 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
                 ] as const).map(({ label, stock }) => {
                   const pct = stock.total > 0 ? Math.max(0, Math.min(100, Math.round((stock.left / stock.total) * 100))) : 0;
                   const isOut = stock.left <= 0;
-                  const isLow = stock.left > 0 && stock.left <= 15;
                   return (
                     <div
                       key={label}
@@ -76,7 +75,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
                         </span>
                         <strong
                           className={`text-sm sm:text-base font-bold ${
-                            isOut ? 'text-rose-300' : isLow ? 'text-amber-300' : 'text-[#F6E3B4]'
+                            isOut ? 'text-rose-300' : 'text-[#F6E3B4]'
                           }`}
                         >
                           {isOut ? 'Sold out' : `${stock.left}/${stock.total} left`}
@@ -85,7 +84,7 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
                       <div className="h-1.5 w-full rounded-full bg-[#2b0812] overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            isOut ? 'bg-rose-400/70' : isLow ? 'bg-amber-400' : 'bg-[#D4AF37]'
+                            isOut ? 'bg-rose-400/70' : 'bg-[#D4AF37]'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
