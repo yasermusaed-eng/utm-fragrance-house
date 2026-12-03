@@ -81,7 +81,7 @@ export const PickupStations: React.FC = React.memo(() => {
 
               <div className="pt-4 mt-5 border-t border-white/10 flex items-center gap-2 text-xs text-[#D8C7B8]">
                 <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <span>Smell-test &amp; DuitNow QR only</span>
+                <span>RM 0 Pickup · DuitNow QR only</span>
               </div>
             </div>
           );
@@ -96,10 +96,10 @@ export const PickupStations: React.FC = React.memo(() => {
           </div>
           <div>
             <h3 className="font-cinzel text-base sm:text-lg font-bold text-white">
-              Test Before You Pay
+              Campus Collection &amp; DuitNow QR
             </h3>
             <p className="text-xs sm:text-sm text-[#D8C7B8] mt-1">
-              We bring official tester strips to every pickup hub so you can spray and evaluate the scent before paying.
+              Collect your compounded bottle at any campus hub and pay via DuitNow QR.
             </p>
           </div>
         </div>

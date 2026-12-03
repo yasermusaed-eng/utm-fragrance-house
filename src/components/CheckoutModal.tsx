@@ -417,7 +417,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           <Dialog.Description className="text-xs text-[#C5B3A3] mt-0.5">
                             {submittedOrder
                               ? `Order ${submittedOrder.id} · Zero shipping fee campus collection`
-                              : `${DROP_CONFIG.dropNumber} · RM 0 Campus Pickup · Inspect Before Pay`}
+                              : `${DROP_CONFIG.dropNumber} · RM 0 Campus Pickup · DuitNow QR`}
                           </Dialog.Description>
                         </div>
                       </div>

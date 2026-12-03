@@ -395,7 +395,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                 .
               </li>
               <li>
-                Smell-test with official strips on the spot and pay via <strong className="text-white">DuitNow QR</strong>.
+                Complete payment via <strong className="text-white">DuitNow QR</strong>.
               </li>
             </ol>
           </div>

@@ -19,12 +19,6 @@ const FAQS: FAQItem[] = [
       `Each bottle is compounded as ${LINEUP_TIERS_WITH_OIL} for strong all-day hold. As with oil-rich extracts, humid or rainy heat can soften projection slightly faster, while cool air-conditioned rooms extend wear.`
   },
   {
-    id: 'faq-1',
-    question: 'Can I test and smell the perfumes before purchasing?',
-    answer:
-      'Yes. We bring tester strips and sample vials to all 3 pickup hubs (Arked Meranti, PSZ Library, and Melawis Apartment) so you can test on your skin before paying.'
-  },
-  {
     id: 'faq-3',
     question: 'How does physical campus fulfillment work?',
     answer:

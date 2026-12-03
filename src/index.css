@@ -581,6 +581,18 @@ textarea:focus-visible {
   contain-intrinsic-size: auto 540px;
 }
 
+/* Match dark burgundy theme on browser autofill (prevent yellow/white flash) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #160408 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 @media print {
   @page {
     size: A4 portrait;

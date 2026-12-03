@@ -5,7 +5,6 @@ import {
   Check,
   Minus,
   Plus,
-  ShoppingBag,
   Sparkle,
   Tag,
   Trash,
@@ -16,8 +15,6 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   INTENSE_OIL_PERCENT,
   OIL_CONCENTRATION,
-  OIL_CONCENTRATION_HIGH,
-  OIL_CONCENTRATION_OPTIONS,
   SIGNATURE_OIL_PERCENT,
   TIER_NAMES,
   formatRM,
@@ -114,8 +111,6 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
     subtotal,
     checkoutPreferredSize,
     updateQuantity,
-    updateStandardSize,
-    updateStandardOilPercent,
     removeItem,
     clearCart,
   } = useCart();
@@ -154,6 +149,14 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaOption>(
     () => getSavedCustomerPrefs()?.deliveryArea ?? OTHER_DELIVERY_AREA
   );
+  const [fulfillmentMode, setFulfillmentMode] = useState<'pickup' | 'delivery'>(() =>
+    isFreeDeliveryArea(getSavedCustomerPrefs()?.deliveryArea ?? OTHER_DELIVERY_AREA)
+      ? 'delivery'
+      : 'pickup'
+  );
+  const [viewportHeight, setViewportHeight] = useState<number | null>(() =>
+    typeof window !== 'undefined' && window.visualViewport ? window.visualViewport.height : null
+  );
   const [hasRememberedPrefs, setHasRememberedPrefs] = useState<boolean>(
     () => Boolean(getSavedCustomerPrefs()?.name || getSavedCustomerPrefs()?.phone)
   );
@@ -187,6 +190,19 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
       bodyRef.current.scrollTop = 0;
     }
   }, [submittedOrder]);
+
+  useEffect(() => {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    if (!vv) return;
+    const syncHeight = () => setViewportHeight(vv.height);
+    syncHeight();
+    vv.addEventListener('resize', syncHeight);
+    vv.addEventListener('scroll', syncHeight);
+    return () => {
+      vv.removeEventListener('resize', syncHeight);
+      vv.removeEventListener('scroll', syncHeight);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -224,9 +240,16 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
     [selectedHubId]
   );
 
+  const normalizeQuickOrderPhone = (raw: string) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return validateMalaysianPhone('');
+    const compact = trimmed.replace(/[\s\u00A0().\-\u2010-\u2015\u2212]/g, '');
+    return validateMalaysianPhone(/^1\d{8,9}$/.test(compact) ? `+60${compact}` : trimmed);
+  };
+
   const phoneLiveCheck = useMemo(() => {
     if (!phone.trim()) return null;
-    return validateMalaysianPhone(phone);
+    return normalizeQuickOrderPhone(phone);
   }, [phone]);
 
   const navigateOrHash = (page: PageId) => {
@@ -267,7 +290,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
           phone: 'Please enter a valid Malaysian WhatsApp number (e.g. +60 12-3456789).',
         }));
       } else {
-        const res = validateMalaysianPhone(value);
+        const res = normalizeQuickOrderPhone(value);
         setErrors((prev) => ({ ...prev, phone: res.isValid ? undefined : res.error }));
       }
     }
@@ -278,12 +301,17 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
     if (!phone.trim()) {
       setErrors((prev) => ({
         ...prev,
-        phone: 'Please enter a valid Malaysian WhatsApp number (e.g. +60 12-3456789).',
+        phone: 'Please enter a valid Malaysian WhatsApp number (e.g. 12-3456789).',
       }));
       return;
     }
-    const res = validateMalaysianPhone(phone);
-    setErrors((prev) => ({ ...prev, phone: res.isValid ? undefined : res.error }));
+    const res = normalizeQuickOrderPhone(phone);
+    if (res.isValid) {
+      setPhone(res.normalized.replace(/^\+60/, ''));
+      setErrors((prev) => ({ ...prev, phone: undefined }));
+    } else {
+      setErrors((prev) => ({ ...prev, phone: res.error }));
+    }
   };
 
   const handleEmailChange = (value: string) => {
@@ -342,7 +370,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
       nextErrors.name = 'Please enter your full name.';
     }
 
-    const phoneResult = validateMalaysianPhone(phone);
+    const phoneResult = normalizeQuickOrderPhone(phone);
     if (!phoneResult.isValid) {
       nextErrors.phone = phoneResult.error;
     }
@@ -378,12 +406,17 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
       setErrors(nextErrors);
       setTouched({ name: true, phone: true, email: Boolean(email.trim()) });
       if (nextErrors.name) {
+        nameInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         nameInputRef.current?.focus();
       } else if (nextErrors.phone) {
+        phoneInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         phoneInputRef.current?.focus();
       } else if (nextErrors.email) {
         setShowExtras(true);
-        setTimeout(() => emailInputRef.current?.focus(), 40);
+        setTimeout(() => {
+          emailInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          emailInputRef.current?.focus();
+        }, 40);
       }
       return;
     }
@@ -412,7 +445,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
 
       const localSaved = saveMultiItemOrder({
         studentName: cleanName,
-        studentPhone: phoneResult.formatted,
+        studentPhone: phoneResult.normalized,
         studentEmail: email.trim() || undefined,
         collegeHostel: 'Campus Hub',
         items: orderItems,
@@ -440,7 +473,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
 
       saveCustomerPrefs({
         name: cleanName,
-        phone: phoneResult.formatted,
+        phone: phoneResult.normalized,
         email: email.trim(),
         hubId: selectedHubId,
         deliveryArea,
@@ -487,52 +520,35 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
           exit={{ y: '100%' }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
           data-testid="mobile-order-sheet"
-          className="fixed inset-x-0 bottom-0 z-50 w-full max-h-[95dvh] print:static print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-t-[10px] border-t border-[#D4AF37]/35 overflow-hidden flex flex-col focus:outline-none"
+          style={{
+            maxHeight: viewportHeight ? `${Math.round(viewportHeight * 0.92)}px` : '92dvh',
+          }}
+          className="fixed inset-x-0 bottom-0 z-50 w-full max-h-[92dvh] print:static print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-t-[10px] border-t border-[#D4AF37]/35 overflow-hidden flex flex-col focus:outline-none"
         >
-          {/* Compact Header */}
-          <div className="no-print px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#1d050c] border-b border-[#D4AF37]/20 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#240710] border border-[#D4AF37]/35 flex items-center justify-center text-[#F6E3B4] shrink-0">
-                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-              </div>
+          {/* Drag Handle + Compact Header */}
+          <div className="no-print bg-[#1d050c] border-b border-[#D4AF37]/20 shrink-0">
+            <div className="w-10 h-1 rounded-full bg-[#D4AF37]/40 mx-auto mt-2 mb-0.5" aria-hidden="true" />
+            <div className="px-4 py-1.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <Dialog.Title className="font-cinzel text-base font-bold text-white leading-tight truncate">
-                    {submittedOrder ? 'Order Confirmation' : 'Quick Order'}
-                  </Dialog.Title>
-                  {!submittedOrder && (
-                    <span
-                      data-testid="mobile-sheet-stock-pill"
-                      className="text-[11px] font-semibold px-2 py-0.5 rounded border border-[#D4AF37]/30 bg-[#140306] text-[#E2D4C6] lining-nums shrink-0"
-                    >
-                      30ml:{' '}
-                      <strong className={soldOut30ml ? 'text-rose-300' : 'text-[#F6E3B4]'}>
-                        {soldOut30ml ? 'Sold out' : `${stockBySize['30ml'].left} of ${stockBySize['30ml'].total} left`}
-                      </strong>
-                      {' · '}
-                      50ml:{' '}
-                      <strong className={soldOut50ml ? 'text-rose-300' : 'text-[#F6E3B4]'}>
-                        {soldOut50ml ? 'Sold out' : `${stockBySize['50ml'].left} of ${stockBySize['50ml'].total} left`}
-                      </strong>
-                    </span>
-                  )}
-                </div>
+                <Dialog.Title className="font-cinzel text-base font-bold text-white leading-tight truncate">
+                  {submittedOrder ? 'Order Confirmation' : 'Quick Order'}
+                </Dialog.Title>
                 <Dialog.Description className="sr-only">
-                  Single-screen mobile order form with pickup details and instant receipt.
+                  Single-screen mobile order form with pickup or delivery details and instant receipt.
                 </Dialog.Description>
               </div>
-            </div>
 
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                aria-label="Close order sheet"
-                data-testid="mobile-sheet-close"
-                className="btn-gold-outline min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </Dialog.Close>
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Close order sheet"
+                  data-testid="mobile-sheet-close"
+                  className="min-w-[44px] min-h-[44px] -mr-2 rounded-lg text-[#D8C7B8] hover:text-white hover:bg-[#240710] flex items-center justify-center cursor-pointer shrink-0 tactile-press"
+                >
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </Dialog.Close>
+            </div>
           </div>
 
           {/* Body */}
@@ -562,7 +578,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   bodyRef.current = el as unknown as HTMLDivElement | null;
                 }}
                 data-testid="mobile-sheet-body"
-                className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-1.5 sm:py-2 space-y-1.5 sm:space-y-2"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-3"
               >
                 <input
                   type="text"
@@ -639,9 +655,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-2">
                       {SIZE_OPTIONS.map((opt) => {
                         const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
+                        const sizeLeft = stockBySize[opt.size].left;
                         const unitPrice = getCatalogPrice(draftProduct.id, opt.size, draftOil);
                         const isSelected = effectiveDraftSize === opt.size && !isSizeSoldOut;
                         return (
@@ -652,22 +669,69 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                             onClick={() => setDraftSize(opt.size)}
                             aria-pressed={isSelected}
                             data-testid={`mobile-size-${opt.size}`}
-                            className={`min-h-[44px] px-2 py-1 rounded-lg text-xs font-semibold flex items-center justify-between gap-1 cursor-pointer tactile-press lining-nums disabled:opacity-40 disabled:cursor-not-allowed ${
+                            className={`min-h-[54px] px-2.5 py-2 rounded-lg text-xs font-semibold flex flex-col justify-between gap-1 cursor-pointer tactile-press lining-nums disabled:opacity-45 disabled:cursor-not-allowed ${
                               isSelected
                                 ? 'btn-gold-active'
                                 : 'btn-gold-option hover:text-white'
                             }`}
                           >
-                            <span className="truncate text-left">
-                              {opt.size} · {opt.sprayEstimate}
-                              {opt.badge && !isSizeSoldOut ? ' ★' : ''}
-                            </span>
-                            <span className={`whitespace-nowrap shrink-0 font-bold ${isSizeSoldOut ? 'text-rose-300' : ''}`}>
-                              {isSizeSoldOut ? 'Sold out' : formatRM(unitPrice)}
-                            </span>
+                            <div className="w-full flex items-baseline justify-between gap-1">
+                              <span className="font-bold text-sm">{opt.size}</span>
+                              <span className={`font-bold whitespace-nowrap ${isSizeSoldOut ? 'text-rose-300' : ''}`}>
+                                {isSizeSoldOut ? 'Sold out' : formatRM(unitPrice)}
+                              </span>
+                            </div>
+                            <div className="w-full flex items-baseline justify-between gap-1 text-[11px] font-medium">
+                              <span className={isSelected ? 'text-[#140306]/85' : 'text-[#D8C7B8]'}>
+                                {opt.sprayEstimate}
+                              </span>
+                              <span className={isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]/80' : 'text-[#C5B3A3]'}>
+                                {isSizeSoldOut ? 'Sold out' : `${sizeLeft} left`}
+                              </span>
+                            </div>
                           </button>
                         );
                       })}
+                    </div>
+
+                    {/* Visible Strength Segmented Control */}
+                    <div
+                      role="group"
+                      aria-label="Concentration strength"
+                      className="grid grid-cols-2 gap-2"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={draftOil === SIGNATURE_OIL_PERCENT}
+                        onClick={() => setDraftOil(SIGNATURE_OIL_PERCENT)}
+                        data-testid="mobile-tier-signature"
+                        className={`min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press ${
+                          draftOil === SIGNATURE_OIL_PERCENT
+                            ? 'btn-gold-active'
+                            : 'btn-gold-option hover:text-white'
+                        }`}
+                      >
+                        <span className="font-bold">{TIER_NAMES.signature}</span>
+                        <span className={`text-[11px] ${draftOil === SIGNATURE_OIL_PERCENT ? 'text-[#140306]/80' : 'text-[#D8C7B8]'}`}>
+                          {SIGNATURE_OIL_PERCENT}% oil
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={draftOil === INTENSE_OIL_PERCENT}
+                        onClick={() => setDraftOil(INTENSE_OIL_PERCENT)}
+                        data-testid="mobile-tier-intense"
+                        className={`min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight lining-nums cursor-pointer tactile-press ${
+                          draftOil === INTENSE_OIL_PERCENT
+                            ? 'btn-gold-active'
+                            : 'btn-gold-option hover:text-white'
+                        }`}
+                      >
+                        <span className="font-bold">{TIER_NAMES.intense}</span>
+                        <span className={`text-[11px] ${draftOil === INTENSE_OIL_PERCENT ? 'text-[#140306]/80' : 'text-[#D8C7B8]'}`}>
+                          {INTENSE_OIL_PERCENT}% oil +{formatRM(draftIntenseDelta)}
+                        </span>
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -751,12 +815,12 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   </ul>
                 )}
 
-                {/* Essential Fields: Name, WhatsApp, Pickup Hub */}
+                {/* Essential Fields: Name, WhatsApp */}
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                  <div className="flex items-center justify-between gap-2 mb-1">
                     <label
                       htmlFor="mobile-checkout-name"
-                      className="text-xs font-medium text-[#E2D4C6]"
+                      className="text-xs font-semibold text-[#F6E3B4]"
                     >
                       Full Name <span className="text-[#D4AF37]">*</span>
                     </label>
@@ -765,7 +829,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         type="button"
                         onClick={handleClearRemembered}
                         data-testid="mobile-clear-saved-details"
-                        className="min-h-[44px] px-2.5 -my-2 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/35 hover:text-white cursor-pointer shrink-0"
+                        className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/35 hover:text-white cursor-pointer shrink-0"
                       >
                         Saved · Clear
                       </button>
@@ -787,7 +851,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'mobile-checkout-name-error' : undefined}
                     placeholder="e.g. Aina Syafiqah"
-                    className={`w-full min-h-[44px] px-3 rounded-lg bg-[#160408] border text-base sm:text-sm text-white placeholder-[#7A6B60] focus:outline-none ${
+                    className={`w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border text-base text-white placeholder-[#9C8A7D] focus:outline-none ${
                       errors.name
                         ? 'border-rose-400 focus:border-rose-400'
                         : 'border-[#D4AF37]/30 focus:border-[#D4AF37]'
@@ -806,42 +870,53 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-0.5">
-                    <label
-                      htmlFor="mobile-checkout-phone"
-                      className="text-xs font-medium text-[#E2D4C6]"
+                  <label
+                    htmlFor="mobile-checkout-phone"
+                    className="text-xs font-semibold text-[#F6E3B4] block mb-1"
+                  >
+                    WhatsApp <span className="text-[#D4AF37]">*</span>
+                  </label>
+                  <div
+                    className={`flex items-center min-h-[48px] rounded-lg bg-[#160408] border overflow-hidden ${
+                      errors.phone
+                        ? 'border-rose-400 focus-within:border-rose-400'
+                        : 'border-[#D4AF37]/30 focus-within:border-[#D4AF37]'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="px-3 text-base font-semibold text-[#F6E3B4] border-r border-[#D4AF37]/25 bg-[#1d050c] self-stretch flex items-center shrink-0 lining-nums"
                     >
-                      WhatsApp (+60) <span className="text-[#D4AF37]">*</span>
-                    </label>
-                    {phoneLiveCheck?.isValid && !errors.phone && (
-                      <span className="text-xs text-emerald-300 inline-flex items-center gap-1 shrink-0">
-                        <Check className="w-3 h-3" aria-hidden="true" />
-                        <span>Valid</span>
+                      +60
+                    </span>
+                    <input
+                      id="mobile-checkout-phone"
+                      ref={phoneInputRef}
+                      type="tel"
+                      name="tel-national"
+                      autoComplete="tel-national"
+                      inputMode="tel"
+                      enterKeyHint="done"
+                      maxLength={24}
+                      required
+                      value={phone}
+                      onChange={(e) => handlePhoneChange(e.target.value)}
+                      onBlur={handlePhoneBlur}
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={errors.phone ? 'mobile-checkout-phone-error' : undefined}
+                      placeholder="12-3456789"
+                      className="flex-1 min-w-0 min-h-[48px] px-3 bg-transparent text-base text-white placeholder-[#9C8A7D] focus:outline-none lining-nums"
+                    />
+                    {touched.phone && phoneLiveCheck?.isValid && !errors.phone && (
+                      <span
+                        data-testid="mobile-phone-valid-icon"
+                        aria-label="Valid WhatsApp number"
+                        className="pr-3 text-emerald-400 flex items-center shrink-0"
+                      >
+                        <Check className="w-4 h-4" aria-hidden="true" />
                       </span>
                     )}
                   </div>
-                  <input
-                    id="mobile-checkout-phone"
-                    ref={phoneInputRef}
-                    type="tel"
-                    name="tel"
-                    autoComplete="tel"
-                    inputMode="tel"
-                    enterKeyHint="done"
-                    maxLength={24}
-                    required
-                    value={phone}
-                    onChange={(e) => handlePhoneChange(e.target.value)}
-                    onBlur={handlePhoneBlur}
-                    aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={errors.phone ? 'mobile-checkout-phone-error' : undefined}
-                    placeholder="+60 12-3456789"
-                    className={`w-full min-h-[44px] px-3 rounded-lg bg-[#160408] border text-base sm:text-sm text-white placeholder-[#7A6B60] focus:outline-none ${
-                      errors.phone
-                        ? 'border-rose-400 focus:border-rose-400'
-                        : 'border-[#D4AF37]/30 focus:border-[#D4AF37]'
-                    }`}
-                  />
                   {errors.phone && (
                     <p
                       id="mobile-checkout-phone-error"
@@ -854,92 +929,126 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   )}
                 </div>
 
-                {/* Delivery Area Dropdown (free areas keep config as source of truth) */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-0.5">
-                    <label
-                      htmlFor="mobile-delivery-area"
-                      className="text-xs font-medium text-[#E2D4C6]"
-                    >
-                      Delivery Area
-                    </label>
-                    {isFreeDelivery && (
-                      <span
-                        data-testid="checkout-delivery-status"
-                        className="text-xs font-semibold text-emerald-300 shrink-0"
-                      >
-                        {FREE_DELIVERY_BADGE_TEXT}
-                      </span>
-                    )}
-                  </div>
-                  <select
-                    id="mobile-delivery-area"
-                    data-testid="delivery-area-select"
-                    value={deliveryArea}
-                    onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
-                    className="w-full min-h-[44px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base sm:text-sm text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
-                  >
-                    {DELIVERY_AREA_OPTIONS.map((area) => (
-                      <option key={area} value={area} className="bg-[#160408] text-white">
-                        {area}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Pickup Hub (3 options, Arked Meranti highlighted as Recommended) */}
-                <div>
-                  <span className="text-xs font-medium text-[#E2D4C6] block mb-0.5">
-                    Campus Pickup (RM 0)
+                {/* Receiving the Order: Campus Pickup | Delivery Segmented Control */}
+                <div className="space-y-2">
+                  <span className="text-xs font-semibold text-[#F6E3B4] block">
+                    Receiving Order
                   </span>
                   <div
-                    role="radiogroup"
-                    aria-label="Campus pickup station"
-                    className="grid grid-cols-3 gap-1.5"
+                    role="group"
+                    aria-label="Receiving method"
+                    className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#160408] border border-[#D4AF37]/25"
                   >
-                    {CHECKOUT_HUBS.map((hub) => {
-                      const isSelected = selectedHubId === hub.id;
-                      return (
-                        <button
-                          key={hub.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          data-testid={`mobile-hub-${hub.id}`}
-                          onClick={() => setSelectedHubId(hub.id)}
-                          className={`min-h-[44px] px-1 py-1 rounded-lg text-center flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press min-w-0 ${
-                            isSelected
-                              ? 'btn-gold-active'
-                              : 'btn-gold-option hover:text-white'
-                          }`}
-                        >
-                          <span className="text-xs font-semibold truncate max-w-full">
-                            {hub.shortName}
-                          </span>
-                          {hub.recommended ? (
-                            <span
-                              className={`text-xs font-semibold tracking-tight truncate max-w-full ${
-                                isSelected ? 'text-[#240710]' : 'text-[#D4AF37]'
-                              }`}
-                            >
-                              Recommended
-                            </span>
-                          ) : (
-                            <span
-                              className={`text-xs ${
-                                isSelected ? 'text-[#240710]/85' : 'text-[#B8A79A]'
-                              }`}
-                            >
-                              RM 0
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                    <button
+                      type="button"
+                      data-testid="mobile-mode-pickup"
+                      aria-pressed={fulfillmentMode === 'pickup'}
+                      onClick={() => {
+                        setFulfillmentMode('pickup');
+                        setDeliveryArea(OTHER_DELIVERY_AREA);
+                      }}
+                      className={`min-h-[44px] px-3 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                        fulfillmentMode === 'pickup'
+                          ? 'btn-gold-active'
+                          : 'text-[#D8C7B8] hover:text-white'
+                      }`}
+                    >
+                      Campus pickup
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="mobile-mode-delivery"
+                      aria-pressed={fulfillmentMode === 'delivery'}
+                      onClick={() => {
+                        setFulfillmentMode('delivery');
+                        if (!isFreeDeliveryArea(deliveryArea)) {
+                          setDeliveryArea('Melawis Apartments');
+                        }
+                      }}
+                      className={`min-h-[44px] px-3 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                        fulfillmentMode === 'delivery'
+                          ? 'btn-gold-active'
+                          : 'text-[#D8C7B8] hover:text-white'
+                      }`}
+                    >
+                      Delivery
+                    </button>
                   </div>
+
+                  {fulfillmentMode === 'pickup' ? (
+                    <div
+                      role="radiogroup"
+                      aria-label="Campus pickup station"
+                      className="grid grid-cols-3 gap-1.5"
+                    >
+                      {CHECKOUT_HUBS.map((hub) => {
+                        const isSelected = selectedHubId === hub.id;
+                        return (
+                          <button
+                            key={hub.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            data-testid={`mobile-hub-${hub.id}`}
+                            onClick={() => setSelectedHubId(hub.id)}
+                            className={`min-h-[48px] px-1.5 py-1.5 rounded-lg text-center flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press min-w-0 ${
+                              isSelected
+                                ? 'btn-gold-active'
+                                : 'btn-gold-option hover:text-white'
+                            }`}
+                          >
+                            <span className="text-xs font-semibold truncate max-w-full">
+                              {hub.shortName}
+                            </span>
+                            {hub.recommended && (
+                              <span
+                                className={`text-[11px] font-semibold tracking-tight truncate max-w-full mt-0.5 ${
+                                  isSelected ? 'text-[#240710]' : 'text-[#D4AF37]'
+                                }`}
+                              >
+                                Recommended
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label
+                          htmlFor="mobile-delivery-area"
+                          className="text-xs font-medium text-[#D8C7B8]"
+                        >
+                          Delivery Area
+                        </label>
+                        {isFreeDelivery && (
+                          <span
+                            data-testid="checkout-delivery-status"
+                            className="text-xs font-semibold text-emerald-300 shrink-0"
+                          >
+                            {FREE_DELIVERY_BADGE_TEXT}
+                          </span>
+                        )}
+                      </div>
+                      <select
+                        id="mobile-delivery-area"
+                        data-testid="delivery-area-select"
+                        value={deliveryArea}
+                        onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
+                        className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                      >
+                        {DELIVERY_AREA_OPTIONS.map((area) => (
+                          <option key={area} value={area} className="bg-[#160408] text-white">
+                            {isFreeDeliveryArea(area) ? `${area} (Free)` : area}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
 
-                {/* Collapsed Extras Drawer (keeps 320x568 zero-scroll) */}
+                {/* Collapsed Optional Drawer */}
                 <div>
                   <button
                     type="button"
@@ -949,9 +1058,9 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     className="btn-gold-option w-full min-h-[44px] px-3 rounded-lg flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer"
                   >
                     <span className="truncate">
-                      {isCartEmpty
-                        ? `${TIER_NAMES.intense} (+${formatRM(draftIntenseDelta)}), promo, email & notes`
-                        : 'Promo code, email, notes & FAQ'}
+                      {appliedPromo && discountAmount > 0
+                        ? `VIP code applied -${formatRM(discountAmount)}`
+                        : 'Email, VIP code & notes (optional)'}
                     </span>
                     <CaretDown
                       className={`w-4 h-4 text-[#D4AF37] shrink-0 transition-transform duration-200 ease-out ${
@@ -966,128 +1075,49 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       data-testid="mobile-extras-panel"
                       className="mt-2 p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/20 space-y-3"
                     >
-                      {isCartEmpty ? (
-                        <div>
-                          <span className="text-xs font-medium text-[#E2D4C6] block mb-1">
-                            Blend Tier
-                          </span>
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {OIL_CONCENTRATION_OPTIONS.map((oilPct) => {
-                              const isSelected = draftOil === oilPct;
-                              const tierName = getTierName(oilPct);
-                              const extraCost =
-                                oilPct === OIL_CONCENTRATION_HIGH
-                                  ? draftIntenseDelta
-                                  : 0;
-                              return (
-                                <button
-                                  key={oilPct}
-                                  type="button"
-                                  aria-pressed={isSelected}
-                                  onClick={() => setDraftOil(oilPct)}
-                                  className={`min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer ${
-                                    isSelected
-                                      ? 'btn-gold-active'
-                                      : 'btn-gold-option hover:text-white'
-                                  }`}
-                                >
-                                  <span>
-                                    {tierName}{extraCost > 0 ? ` (+${formatRM(extraCost)})` : ''}
-                                  </span>
-                                  <span className={`text-[11px] font-medium ${isSelected ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
-                                    {oilPct}% oil
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : (
-                        items.some((it) => it.type === 'standard') && (
-                          <div className="space-y-2">
-                            {items.map((item) => {
-                              if (item.type !== 'standard') return null;
-                              const intenseDelta = getIntenseUpgradeDelta(item.productId, item.size);
-                              return (
-                                <div
-                                  key={`opt-${item.id}`}
-                                  className="p-2 rounded-lg bg-[#160408] border border-[#D4AF37]/20 space-y-1.5"
-                                >
-                                  <span className="text-xs font-semibold text-[#E2D4C6] block truncate">
-                                    {item.name} options
-                                  </span>
-                                  <div className="grid grid-cols-2 gap-1.5">
-                                    {SIZE_OPTIONS.map((opt) => (
-                                      <button
-                                        key={opt.size}
-                                        type="button"
-                                        onClick={() => updateStandardSize(item.id, opt.size)}
-                                        className={`min-h-[44px] px-2 rounded text-xs font-semibold cursor-pointer ${
-                                          item.size === opt.size
-                                            ? 'btn-gold-active'
-                                            : 'btn-gold-option'
-                                        }`}
-                                      >
-                                        {opt.size}
-                                      </button>
-                                    ))}
-                                  </div>
-                                  <div className="grid grid-cols-2 gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        updateStandardOilPercent(item.id, OIL_CONCENTRATION)
-                                      }
-                                      className={`min-h-[44px] px-2 py-1 rounded text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer ${
-                                        item.oilPercent === OIL_CONCENTRATION
-                                          ? 'btn-gold-active'
-                                          : 'btn-gold-option'
-                                      }`}
-                                    >
-                                      <span>{TIER_NAMES.signature}</span>
-                                      <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
-                                        {SIGNATURE_OIL_PERCENT}% oil
-                                      </span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        updateStandardOilPercent(
-                                          item.id,
-                                          OIL_CONCENTRATION_HIGH
-                                        )
-                                      }
-                                      className={`min-h-[44px] px-2 py-1 rounded text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer ${
-                                        item.oilPercent === OIL_CONCENTRATION_HIGH
-                                          ? 'btn-gold-active'
-                                          : 'btn-gold-option'
-                                      }`}
-                                    >
-                                      <span>{TIER_NAMES.intense} (+{formatRM(intenseDelta)})</span>
-                                      <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION_HIGH ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
-                                        {INTENSE_OIL_PERCENT}% oil
-                                      </span>
-                                    </button>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )
-                      )}
+                      <div>
+                        <label
+                          htmlFor="mobile-checkout-email"
+                          className="text-xs font-semibold text-[#F6E3B4] block mb-1"
+                        >
+                          Email (Optional)
+                        </label>
+                        <input
+                          id="mobile-checkout-email"
+                          ref={emailInputRef}
+                          type="email"
+                          name="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          maxLength={254}
+                          value={email}
+                          onChange={(e) => handleEmailChange(e.target.value)}
+                          onBlur={handleEmailBlur}
+                          aria-invalid={Boolean(errors.email)}
+                          placeholder="e.g. aina@graduate.utm.my"
+                          className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white placeholder-[#9C8A7D] focus:outline-none focus:border-[#D4AF37]"
+                        />
+                        {errors.email && (
+                          <p role="alert" className="text-xs text-rose-300 mt-1 break-words">
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
 
                       <div>
                         <label
                           htmlFor="mobile-checkout-promo"
-                          className="text-xs font-medium text-[#E2D4C6] flex items-center gap-1.5 mb-1"
+                          className="text-xs font-semibold text-[#F6E3B4] flex items-center gap-1.5 mb-1"
                         >
                           <Tag className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-                          <span>VIP Promo Code</span>
+                          <span>Discount Code from Survey (Optional)</span>
                         </label>
                         <div className="flex gap-2">
                           <input
                             id="mobile-checkout-promo"
                             type="text"
+                            autoCapitalize="characters"
+                            autoComplete="off"
                             maxLength={32}
                             enterKeyHint="done"
                             value={promoInput}
@@ -1102,12 +1132,12 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                               }
                             }}
                             placeholder="SURVEY20"
-                            className="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base sm:text-sm text-white placeholder-[#7A6B60] uppercase focus:outline-none focus:border-[#D4AF37]"
+                            className="flex-1 min-w-0 min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white placeholder-[#9C8A7D] uppercase focus:outline-none focus:border-[#D4AF37]"
                           />
                           <button
                             type="button"
                             onClick={handleApplyPromo}
-                            className="btn-gold-outline min-h-[44px] px-4 rounded-lg text-xs uppercase tracking-wider shrink-0 cursor-pointer"
+                            className="btn-gold-outline min-h-[48px] px-4 rounded-lg text-xs uppercase tracking-wider shrink-0 cursor-pointer"
                           >
                             Apply
                           </button>
@@ -1126,37 +1156,8 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
 
                       <div>
                         <label
-                          htmlFor="mobile-checkout-email"
-                          className="text-xs font-medium text-[#E2D4C6] block mb-1"
-                        >
-                          Email (Optional)
-                        </label>
-                        <input
-                          id="mobile-checkout-email"
-                          ref={emailInputRef}
-                          type="email"
-                          name="email"
-                          autoComplete="email"
-                          inputMode="email"
-                          maxLength={254}
-                          value={email}
-                          onChange={(e) => handleEmailChange(e.target.value)}
-                          onBlur={handleEmailBlur}
-                          aria-invalid={Boolean(errors.email)}
-                          placeholder="e.g. aina@graduate.utm.my"
-                          className="w-full min-h-[44px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base sm:text-sm text-white placeholder-[#7A6B60] focus:outline-none focus:border-[#D4AF37]"
-                        />
-                        {errors.email && (
-                          <p role="alert" className="text-xs text-rose-300 mt-1 break-words">
-                            {errors.email}
-                          </p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label
                           htmlFor="mobile-checkout-notes"
-                          className="text-xs font-medium text-[#E2D4C6] block mb-1"
+                          className="text-xs font-semibold text-[#F6E3B4] block mb-1"
                         >
                           Notes / Preferred Time
                         </label>
@@ -1167,7 +1168,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder="e.g. Free after 4pm at Arked Meranti"
-                          className="w-full px-3 py-2 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base sm:text-sm text-white placeholder-[#7A6B60] focus:outline-none focus:border-[#D4AF37] resize-none"
+                          className="w-full px-3 py-2.5 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white placeholder-[#9C8A7D] focus:outline-none focus:border-[#D4AF37] resize-none"
                         />
                       </div>
 
@@ -1178,17 +1179,17 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
               </form>
 
               {/* Sticky Submit Footer */}
-              <div className="no-print shrink-0 bg-[#160408] border-t border-[#D4AF37]/25 px-3.5 sm:px-4 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] space-y-1.5">
+              <div className="no-print shrink-0 bg-[#160408] border-t border-[#D4AF37]/25 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#C5B3A3] truncate min-w-0">
+                  <span className="text-[#D8C7B8] truncate min-w-0">
                     {discountAmount > 0
-                      ? `VIP -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : 'DuitNow QR'}`
+                      ? `Discount -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : `${selectedHub.shortName} · DuitNow QR`}`
                       : isFreeDelivery
-                        ? `${deliveryArea} · ${FREE_DELIVERY_BADGE_TEXT}`
+                        ? `${deliveryArea} · ${FREE_DELIVERY_BADGE_TEXT} · DuitNow QR`
                         : `${selectedHub.shortName} · DuitNow QR`}
                   </span>
                   <div className="flex items-baseline gap-1 shrink-0">
-                    <span className="text-[#C5B3A3]">Total:</span>
+                    <span className="text-[#D8C7B8]">Total:</span>
                     <strong
                       data-testid="checkout-summary-total"
                       className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums"
@@ -1203,7 +1204,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   form="mobile-checkout-form"
                   disabled={isSubmitting || remainingSlots <= 0 || effectiveQty > remainingSlots}
                   data-testid="checkout-submit-button"
-                  className="btn-gold-primary w-full min-h-[44px] sm:min-h-[48px] px-4 py-2.5 sm:py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed lining-nums"
+                  className="btn-gold-primary w-full min-h-[52px] px-4 py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed lining-nums"
                 >
                   <Sparkle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{isSubmitting ? 'Submitting Order...' : `Confirm Order · ${formatRM(grandTotal)}`}</span>

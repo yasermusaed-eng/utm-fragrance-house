@@ -15,7 +15,7 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     step: '03',
-    title: 'Test & Pay on Campus',
+    title: 'Collect & Pay on Campus',
     desc: `Align timing on WhatsApp at Arked Meranti, PSZ Library, or Melawis Apartment (${formatRM(0)} pickup fee).`,
   },
 ];

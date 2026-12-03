@@ -43,7 +43,7 @@ export const ContactPage: React.FC<ContactPageProps> = React.memo(({ onOpenOrder
         <p className="text-sm sm:text-base text-[#E2D4C6] leading-relaxed lining-nums">
           Available in <strong className="text-[#F6E3B4]">{LINEUP_TIERS_LABEL}</strong>{' '}
           <span className="text-xs sm:text-sm text-[#B8A79A]">({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)</span>{' '}
-          from {formatRM(MIN_BOTTLE_PRICE)}. Smell-test at collection with {formatRM(0)} pickup at Arked Meranti, PSZ Library, or Melawis Apartment (Taman U).
+          from {formatRM(MIN_BOTTLE_PRICE)}, with {formatRM(0)} pickup at Arked Meranti, PSZ Library, or Melawis Apartment (Taman U).
         </p>
 
         <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

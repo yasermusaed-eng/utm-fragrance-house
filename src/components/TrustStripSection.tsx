@@ -34,10 +34,10 @@ export const TrustStripSection: React.FC<TrustStripSectionProps> = React.memo(({
             <ShieldCheck className="w-4 h-4 text-[#D4AF37] shrink-0 mt-1" aria-hidden="true" />
             <div className="min-w-0">
               <h2 className="text-xs font-semibold text-[#F6E3B4]">
-                Smell Test &amp; Payment
+                QR Payment Only
               </h2>
               <p className="text-xs sm:text-sm text-[#D8C7B8] mt-1 leading-relaxed">
-                Test with strips in person first. Payment is by QR only (DuitNow QR).
+                Payment is by DuitNow QR only. Instant transfer from any Malaysian bank or eWallet.
               </p>
             </div>
           </div>
