@@ -1031,6 +1031,57 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               )}
                             </div>
 
+                            {/* Optional VIP Voucher Code */}
+                            <div>
+                              <label
+                                htmlFor="checkout-promo"
+                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                              >
+                                Campus Survey VIP Code <span className="text-[#B8A79A] font-normal">(Optional)</span>
+                              </label>
+                              <div className="flex gap-2">
+                                <div className="relative flex-1">
+                                  <Tag
+                                    className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                    aria-hidden="true"
+                                  />
+                                  <input
+                                    id="checkout-promo"
+                                    type="text"
+                                    autoCapitalize="characters"
+                                    autoComplete="off"
+                                    maxLength={32}
+                                    value={promoInput}
+                                    onChange={(e) => {
+                                      setPromoInput(e.target.value.toUpperCase());
+                                      setPromoError('');
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleApplyPromo();
+                                      }
+                                    }}
+                                    placeholder="e.g. UTMVIP20"
+                                    className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-base sm:text-sm text-white uppercase placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none"
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={handleApplyPromo}
+                                  className="btn-gold-outline min-h-[44px] px-4 rounded-lg text-xs uppercase tracking-wider cursor-pointer shrink-0"
+                                >
+                                  Apply
+                                </button>
+                              </div>
+                              {promoError && (
+                                <p className="mt-1.5 text-xs text-rose-300">{promoError}</p>
+                              )}
+                              {promoSuccess && (
+                                <p className="mt-1.5 text-xs text-emerald-300">{promoSuccess}</p>
+                              )}
+                            </div>
+
                             {/* Delivery Area Selector (Dropdown) */}
                             <div>
                               <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -1112,55 +1163,6 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
 
                             {/* Contextual Buyer Doubts FAQ Accordion */}
                             <CheckoutFaqBox onOpenFullFaq={handleGoToFullFaq} />
-
-                            {/* Optional VIP Voucher Code */}
-                            <div>
-                              <label
-                                htmlFor="checkout-promo"
-                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
-                              >
-                                Campus Survey VIP Code <span className="text-[#B8A79A] font-normal">(Optional)</span>
-                              </label>
-                              <div className="flex gap-2">
-                                <div className="relative flex-1">
-                                  <Tag
-                                    className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                                    aria-hidden="true"
-                                  />
-                                  <input
-                                    id="checkout-promo"
-                                    type="text"
-                                    maxLength={32}
-                                    value={promoInput}
-                                    onChange={(e) => {
-                                      setPromoInput(e.target.value.toUpperCase());
-                                      setPromoError('');
-                                    }}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        handleApplyPromo();
-                                      }
-                                    }}
-                                    placeholder="e.g. UTMVIP20"
-                                    className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-sm text-white uppercase placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none"
-                                  />
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={handleApplyPromo}
-                                  className="btn-gold-outline min-h-[44px] px-4 rounded-lg text-xs uppercase tracking-wider cursor-pointer shrink-0"
-                                >
-                                  Apply
-                                </button>
-                              </div>
-                              {promoError && (
-                                <p className="mt-1.5 text-xs text-rose-300">{promoError}</p>
-                              )}
-                              {promoSuccess && (
-                                <p className="mt-1.5 text-xs text-emerald-300">{promoSuccess}</p>
-                              )}
-                            </div>
 
                             {/* Notes */}
                             <div>

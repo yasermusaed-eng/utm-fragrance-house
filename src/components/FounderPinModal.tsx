@@ -166,7 +166,7 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
           ) : (
             <>
               <Dialog.Description className="mt-1.5 text-xs sm:text-sm text-[#D8C7B8] text-center leading-relaxed">
-                Google Sheets sync is not configured yet (<code className="text-[#F6E3B4]">VITE_SHEETS_WEBAPP_URL</code> missing). Back up existing browser orders before deploying your Apps Script URL.
+                Google Sheets isn&apos;t connected yet. Orders are saved only in this browser, so export a backup regularly.
               </Dialog.Description>
 
               <div className="mt-5 space-y-3">
@@ -204,7 +204,7 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
                   className="btn-gold-outline w-full min-h-[44px] rounded-lg text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  <span>Open Local Backup Dashboard</span>
+                  <span>Open Browser-Only Dashboard</span>
                 </button>
               </div>
             </>

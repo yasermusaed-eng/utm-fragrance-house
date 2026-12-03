@@ -166,8 +166,8 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                         : 'btn-gold-option hover:text-white'
                     }`}
                   >
-                    <span>
-                      {opt.size}
+                    <span className="text-left leading-tight">
+                      {opt.size} · {opt.sprayEstimate}
                       {opt.badge && !isSizeSoldOut ? ' *' : ''}
                     </span>
                     <span className={isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}>

@@ -119,6 +119,8 @@ export interface ProfitDashboardMetrics {
   awaitingPaymentCount: number;
   awaitingPaymentBottles: number;
   awaitingPaymentRevenue: number;
+  awaitingPaymentEstimatedProfit: number;
+  awaitingPaymentPendingCostCount: number;
   overdueAwaitingPaymentCount: number;
 
   // Total custom orders needing ml / oil% entry (all active statuses)
@@ -565,6 +567,8 @@ export function computeProfitDashboardMetrics(
   let awaitingPaymentCount = 0;
   let awaitingPaymentBottles = 0;
   let awaitingPaymentRevenue = 0;
+  let awaitingPaymentEstimatedProfit = 0;
+  let awaitingPaymentPendingCostCount = 0;
   let overdueAwaitingPaymentCount = 0;
   let awaitingCostOrdersCount = 0;
 
@@ -606,6 +610,12 @@ export function computeProfitDashboardMetrics(
       awaitingPaymentCount += 1;
       awaitingPaymentBottles += analyzed.totalBottles;
       awaitingPaymentRevenue += analyzed.revenue;
+      if (analyzed.profit !== null) {
+        awaitingPaymentEstimatedProfit += analyzed.profit;
+      }
+      if (analyzed.costPending) {
+        awaitingPaymentPendingCostCount += 1;
+      }
       if (analyzed.isOverdueAwaitingPayment) {
         overdueAwaitingPaymentCount += 1;
       }
@@ -724,6 +734,8 @@ export function computeProfitDashboardMetrics(
     awaitingPaymentCount,
     awaitingPaymentBottles,
     awaitingPaymentRevenue,
+    awaitingPaymentEstimatedProfit,
+    awaitingPaymentPendingCostCount,
     overdueAwaitingPaymentCount,
     awaitingCostOrdersCount,
     statusCounts: Array.from(statusMap.values()),

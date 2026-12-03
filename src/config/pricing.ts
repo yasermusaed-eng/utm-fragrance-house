@@ -101,6 +101,13 @@ export const MAX_INTENSE_30_PRICE = Math.max(...ALL_ENTRIES.map((e) => e.intense
 export const MIN_INTENSE_50_PRICE = Math.min(...ALL_ENTRIES.map((e) => e.intense50));
 export const MAX_INTENSE_50_PRICE = Math.max(...ALL_ENTRIES.map((e) => e.intense50));
 
+export const ACCEPTED_PAYMENT_METHODS = ['DuitNow QR'] as const;
+export const PAYMENT_METHOD_LABEL = ACCEPTED_PAYMENT_METHODS[0];
+export const SPRAYS_PER_SIZE: Record<BottleSize, number> = {
+  '30ml': 230,
+  '50ml': 380,
+};
+
 export function getCatalogPrice(
   productId: string,
   size: BottleSize,

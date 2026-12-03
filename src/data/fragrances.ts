@@ -6,6 +6,7 @@ import {
   MAX_SIGNATURE_30_PRICE,
   MAX_SIGNATURE_50_PRICE,
   SIGNATURE_OIL_PERCENT,
+  SPRAYS_PER_SIZE,
   getCatalogPrice,
   type BottleSize,
   type ValidConcentration,
@@ -72,7 +73,7 @@ export const SIZE_OPTIONS: SizeOption[] = [
     ml: 30,
     label: 'Pocket Edition',
     description: 'Compact 30ml bottle built for backpacks, gym bags, and daily carry.',
-    sprayEstimate: '~360 sprays (~2 months daily)'
+    sprayEstimate: `${SPRAYS_PER_SIZE['30ml']} sprays`
   },
   {
     size: '50ml',
@@ -80,7 +81,7 @@ export const SIZE_OPTIONS: SizeOption[] = [
     label: 'Popular Bottle',
     badge: 'Most Popular',
     description: 'Full 50ml bottle lasting 3–4 months of daily campus wear.',
-    sprayEstimate: '~600 sprays (3–4 months daily)'
+    sprayEstimate: `${SPRAYS_PER_SIZE['50ml']} sprays`
   }
 ];
 

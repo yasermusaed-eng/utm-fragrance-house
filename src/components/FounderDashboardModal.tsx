@@ -567,22 +567,22 @@ Could you please confirm your reservation? Thank you! 🙏`;
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/82" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 surface-modal rounded-[10px] border border-[#D4AF37]/30 overflow-hidden max-h-[92vh] flex flex-col focus:outline-none">
-          {/* Header */}
-          <div className="p-5 sm:p-6 bg-[#1d050c] border-b border-[#D4AF37]/30 flex items-center justify-between gap-3">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 surface-modal rounded-none sm:rounded-[10px] border-0 sm:border sm:border-[#D4AF37]/30 overflow-hidden h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col focus:outline-none">
+          {/* Compact 1-Row Header */}
+          <div className="px-3.5 py-2.5 sm:px-6 sm:py-4 bg-[#1d050c] border-b border-[#D4AF37]/30 flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <BrandEmblem
                 decorative
                 loading="eager"
-                size={40}
-                className="w-10 h-10"
+                size={36}
+                className="w-9 h-9 sm:w-10 sm:h-10"
               />
               <div className="min-w-0">
-                <Dialog.Title className="font-cinzel text-lg sm:text-xl font-bold text-white">
-                  Laboratory Inventory &amp; Operations Command
+                <Dialog.Title className="font-cinzel text-sm sm:text-xl font-bold text-white truncate">
+                  Founder Operations
                 </Dialog.Title>
-                <Dialog.Description className="text-xs text-[#D8C7B8]">
-                  Founder Real-Time Stock • Bottles, Oil &amp; Alcohol Consumed • 1-Click WhatsApp Follow-up
+                <Dialog.Description className="hidden sm:block text-xs text-[#D8C7B8] truncate">
+                  Real-Time Stock • Profit &amp; Cost • Customer Orders
                 </Dialog.Description>
               </div>
             </div>
@@ -591,16 +591,16 @@ Could you please confirm your reservation? Thank you! 🙏`;
               <button
                 type="button"
                 aria-label="Close founder dashboard"
-                className="w-11 h-11 flex items-center justify-center text-[#B8A79A] hover:text-white rounded-lg hover:bg-[#240710] tactile-press cursor-pointer shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-[#B8A79A] hover:text-white rounded-lg hover:bg-[#240710] tactile-press cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </Dialog.Close>
           </div>
 
-          {/* Operations Sync Toolbar */}
-          <div className="px-4 sm:px-6 py-2.5 bg-[#190409] border-b border-[#D4AF37]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2.5">
+          {/* Merged Status & Actions Row */}
+          <div className="px-3.5 sm:px-6 py-2 bg-[#190409] border-b border-[#D4AF37]/25 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-semibold ${
                   sheetsConfigured
@@ -613,24 +613,29 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     sheetsConfigured ? 'bg-emerald-400' : 'bg-amber-400'
                   }`}
                 />
-                <span>{sheetsConfigured ? 'Google Sheets Live' : 'Local Backup Mode (Phase A)'}</span>
+                <span>{sheetsConfigured ? 'Google Sheets Live' : 'Not syncing to Google Sheets'}</span>
               </span>
+              {!sheetsConfigured && (
+                <span className="text-[#B8A79A]">
+                  Orders saved only in this browser.
+                </span>
+              )}
               <span data-testid="dashboard-last-updated" className="text-[#B8A79A] lining-nums">
-                Last updated:{' '}
+                Updated:{' '}
                 <strong className="text-[#E8D5C4]">
                   {lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}
                 </strong>
-                {sheetsConfigured ? ' · Auto-refresh 60s' : ''}
+                {sheetsConfigured ? ' · 60s auto' : ''}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => void refreshData(false)}
                 disabled={isLoading}
                 data-testid="dashboard-refresh-button"
-                className="min-h-[44px] px-3 py-2 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <ArrowsClockwise className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{isLoading ? 'Refreshing...' : 'Refresh'}</span>
@@ -640,10 +645,10 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 type="button"
                 onClick={handleExportJSONBackup}
                 data-testid="founder-export-json-button"
-                className="min-h-[44px] px-3 py-2 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <DownloadSimple className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Export Orders JSON</span>
+                <span>Export</span>
               </button>
 
               {sheetsConfigured && (
@@ -651,7 +656,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                   type="button"
                   onClick={handleSignOut}
                   data-testid="dashboard-signout-button"
-                  className="min-h-[44px] px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-[#D8C7B8] hover:text-white hover:border-[#D4AF37]/40 tactile-press inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[#D8C7B8] hover:text-white hover:border-[#D4AF37]/40 tactile-press inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <SignOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Lock</span>
@@ -661,40 +666,40 @@ Could you please confirm your reservation? Thank you! 🙏`;
           </div>
 
           {/* Tab Navigation */}
-          <div className="px-4 sm:px-6 pt-2 border-b border-[#D4AF37]/30 bg-[#160408] flex items-center gap-4 overflow-x-auto">
+          <div className="px-3.5 sm:px-6 border-b border-[#D4AF37]/30 bg-[#160408] flex items-center gap-2 sm:gap-4 overflow-x-auto shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('inventory')}
-              className={`min-h-[44px] py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap tactile-press cursor-pointer ${activeTab === 'inventory'
-                ? 'border-[#D4AF37] text-[#F6E3B4]'
+              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 tactile-press cursor-pointer ${activeTab === 'inventory'
+                ? 'border-[#D4AF37] text-[#F6E3B4] bg-[#240710]/60'
                 : 'border-transparent text-[#B8A79A] hover:text-white'
                 }`}
             >
-              <Cube className="w-4 h-4" aria-hidden="true" />
+              <Cube className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Raw Materials &amp; Stock</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('orders')}
-              className={`min-h-[44px] py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap tactile-press cursor-pointer ${activeTab === 'orders'
-                ? 'border-[#D4AF37] text-[#F6E3B4]'
+              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 tactile-press cursor-pointer ${activeTab === 'orders'
+                ? 'border-[#D4AF37] text-[#F6E3B4] bg-[#240710]/60'
                 : 'border-transparent text-[#B8A79A] hover:text-white'
                 }`}
             >
-              <Package className="w-4 h-4" aria-hidden="true" />
+              <Package className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Customer Orders ({orders.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('vouchers')}
-              className={`min-h-[44px] py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap tactile-press cursor-pointer ${activeTab === 'vouchers'
-                ? 'border-[#D4AF37] text-[#F6E3B4]'
+              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 tactile-press cursor-pointer ${activeTab === 'vouchers'
+                ? 'border-[#D4AF37] text-[#F6E3B4] bg-[#240710]/60'
                 : 'border-transparent text-[#B8A79A] hover:text-white'
                 }`}
             >
-              <Tag className="w-4 h-4" aria-hidden="true" />
+              <Tag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>VIP Survey Vouchers ({allVouchers.length})</span>
               {redeemedVouchersCount > 0 && (
                 <span className="bg-emerald-950 text-emerald-300 text-xs px-2 py-0.5 rounded-lg font-bold">
@@ -705,7 +710,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
           </div>
 
           {/* Body */}
-          <div className="p-6 overflow-y-auto space-y-6 text-left">
+          <div className="flex-1 min-h-0 p-4 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden space-y-6 text-left">
             {fetchError && (
               <div
                 role="alert"
@@ -859,6 +864,15 @@ Could you please confirm your reservation? Thank you! 🙏`;
                   {profitMetrics.awaitingPaymentCount} order(s) · {profitMetrics.awaitingPaymentBottles} bottle(s)
                   {profitMetrics.overdueAwaitingPaymentCount > 0
                     ? ` · ${profitMetrics.overdueAwaitingPaymentCount} >24h`
+                    : ''}
+                </div>
+                <div
+                  data-testid="dashboard-awaiting-estimated-profit"
+                  className="text-xs text-emerald-300/90 mt-1 lining-nums"
+                >
+                  Est. profit if paid: {formatRMDecimal(profitMetrics.awaitingPaymentEstimatedProfit)}
+                  {profitMetrics.awaitingPaymentPendingCostCount > 0
+                    ? ` (+ ${profitMetrics.awaitingPaymentPendingCostCount} awaiting cost entry)`
                     : ''}
                 </div>
               </div>
@@ -1873,25 +1887,13 @@ Could you please confirm your reservation? Thank you! 🙏`;
               </div>
             )}
 
-          </div>
-
-          {/* Footer */}
-          <div className="p-4 bg-[#1b050b] border-t border-[#D4AF37]/25 flex flex-wrap items-center justify-between gap-3 text-xs text-[#B8A79A]">
-            <span>
+            <p className="pt-3 border-t border-[#D4AF37]/20 text-xs text-[#B8A79A]">
               {activeTab === 'inventory'
                 ? 'Raw materials update automatically as orders are placed. Use "Edit Initial Stock" to adjust starting inventory.'
                 : activeTab === 'orders'
                   ? 'Tip: If a customer ignores you on WhatsApp, switch their status to "Ghosted" to immediately free their bottle slot.'
                   : 'All 129 survey codes are registered. The website rejects invalid codes and prevents reusing codes.'}
-            </span>
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                className="min-h-[44px] px-5 py-2 rounded-[10px] bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer shrink-0"
-              >
-                Close Dashboard
-              </button>
-            </Dialog.Close>
+            </p>
           </div>
 
         </Dialog.Content>

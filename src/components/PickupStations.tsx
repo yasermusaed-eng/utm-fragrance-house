@@ -81,7 +81,7 @@ export const PickupStations: React.FC = React.memo(() => {
 
               <div className="pt-4 mt-5 border-t border-white/10 flex items-center gap-2 text-xs text-[#D8C7B8]">
                 <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <span>Smell-test &amp; Cash / DuitNow QR on pickup</span>
+                <span>Smell-test &amp; DuitNow QR only</span>
               </div>
             </div>
           );

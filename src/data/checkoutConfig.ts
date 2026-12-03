@@ -43,9 +43,9 @@ export const CHECKOUT_FAQS = [
   },
   {
     id: 'checkout-faq-payment',
-    question: 'What payment methods do you accept at collection?',
+    question: 'What payment methods do you accept?',
     answer:
-      'We accept DuitNow QR (instant bank transfer from any Malaysian bank / Touch n Go eWallet) as well as exact cash upon collection at our campus stations.',
+      'Payment is by QR only (DuitNow QR / Touch n Go eWallet / any Malaysian banking app). We do not accept cash.',
   },
   {
     id: 'checkout-faq-custom',

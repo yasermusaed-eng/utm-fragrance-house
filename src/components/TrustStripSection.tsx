@@ -37,7 +37,7 @@ export const TrustStripSection: React.FC<TrustStripSectionProps> = React.memo(({
                 Smell Test &amp; Payment
               </h2>
               <p className="text-xs sm:text-sm text-[#D8C7B8] mt-1 leading-relaxed">
-                Test with strips in person first, then pay via DuitNow QR or exact cash.
+                Test with strips in person first. Payment is by QR only (DuitNow QR).
               </p>
             </div>
           </div>

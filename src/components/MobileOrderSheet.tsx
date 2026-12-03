@@ -658,8 +658,8 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                                 : 'btn-gold-option hover:text-white'
                             }`}
                           >
-                            <span className="truncate">
-                              {opt.size}
+                            <span className="truncate text-left">
+                              {opt.size} · {opt.sprayEstimate}
                               {opt.badge && !isSizeSoldOut ? ' ★' : ''}
                             </span>
                             <span className={`whitespace-nowrap shrink-0 font-bold ${isSizeSoldOut ? 'text-rose-300' : ''}`}>
@@ -1182,10 +1182,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-[#C5B3A3] truncate min-w-0">
                     {discountAmount > 0
-                      ? `VIP -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : 'DuitNow / Cash'}`
+                      ? `VIP -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : 'DuitNow QR'}`
                       : isFreeDelivery
                         ? `${deliveryArea} · ${FREE_DELIVERY_BADGE_TEXT}`
-                        : `${selectedHub.shortName} · DuitNow / Cash`}
+                        : `${selectedHub.shortName} · DuitNow QR`}
                   </span>
                   <div className="flex items-baseline gap-1 shrink-0">
                     <span className="text-[#C5B3A3]">Total:</span>

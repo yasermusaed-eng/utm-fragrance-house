@@ -65,6 +65,10 @@ Gross profit per unit = Selling Price (RM) - Unit cost (RM)
 - **Melawis Apartments**
 - **Desa Skudai**
 
+### Bottle Spray Counts
+- `30ml` = `230 sprays`
+- `50ml` = `380 sprays`
+
 ## 5. Single-Source-of-Truth & Implementation Rules
 
 1. **Centralized Config Only:** Store prices, tier names, unit-cost constants, and free delivery areas in **one** single config file (`src/config/pricing.ts` or the consolidated existing pricing config file such as `src/config/fragranceConfig.ts`). Every other file (UI cards, modals, cart, checkout, receipts, founder analytics/profit views, and WhatsApp formatters) must import from that single module—never duplicate or hardcode prices or surcharge offsets in components or JSON duplicates.

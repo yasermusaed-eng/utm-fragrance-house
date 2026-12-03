@@ -84,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
     >
       <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Brand Crest (5-click founder portal) & Logo */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
+        <div className="flex items-center gap-3 min-w-0 flex-1 lg:flex-initial">
           <button
             type="button"
             onClick={onCrestClick}

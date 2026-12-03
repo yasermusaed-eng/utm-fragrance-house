@@ -352,8 +352,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
             <div className="flex items-start justify-between gap-3 text-[#C5B3A3] lining-nums">
               <span>
                 {isFreeArea
-                  ? `${order.deliveryArea} · Pay via DuitNow QR or Cash`
-                  : `Campus Pickup (${order.pickupStation}) · Pay via DuitNow QR or Cash`}
+                  ? `${order.deliveryArea} · Pay via DuitNow QR`
+                  : `Campus Pickup (${order.pickupStation}) · Pay via DuitNow QR`}
               </span>
               <span className="text-emerald-300 font-semibold whitespace-nowrap shrink-0">
                 {isFreeArea ? FREE_DELIVERY_BADGE_TEXT : formatRM(0)}
@@ -395,7 +395,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                 .
               </li>
               <li>
-                Smell-test with official strips on the spot and pay via <strong className="text-white">DuitNow QR or exact cash</strong>.
+                Smell-test with official strips on the spot and pay via <strong className="text-white">DuitNow QR</strong>.
               </li>
             </ol>
           </div>
