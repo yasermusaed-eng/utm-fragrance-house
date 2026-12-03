@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
 import { ArrowsDownUp, CaretLeft, CaretRight, MagnifyingGlass, X } from '@phosphor-icons/react';
 import {
   PRODUCTS,
@@ -37,6 +37,20 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(0);
+  const gridTopRef = useRef<HTMLDivElement>(null);
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    setCurrentPage(nextPage);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => {
+      gridTopRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  }, []);
   const [hasLoadedQuickView, setHasLoadedQuickView] = useState<boolean>(false);
   const [quickViewState, setQuickViewState] = useState<{
     product: Product;
@@ -218,7 +232,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
           ))}
         </div>
       ) : visibleProducts.length > 0 ? (
-        <div className="space-y-6">
+        <div ref={gridTopRef} className="space-y-6 scroll-mt-24">
           <div className="flex items-center justify-between text-xs px-1 text-[#C5B3A3] flex-wrap gap-2">
             <span className="lining-nums">
               Showing <strong className="text-[#F6E3B4]">{pageStart + 1}–{pageStart + visibleProducts.length}</strong> of {filteredProducts.length} fragrances
@@ -251,7 +265,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
               <button
                 type="button"
                 disabled={safePage === 0}
-                onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
+                onClick={() => handlePageChange(Math.max(0, safePage - 1))}
                 className="btn-gold-outline tactile-press px-4 py-2.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <CaretLeft className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
@@ -265,7 +279,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
               <button
                 type="button"
                 disabled={safePage >= totalPages - 1}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
+                onClick={() => handlePageChange(Math.min(totalPages - 1, safePage + 1))}
                 className="btn-gold-outline tactile-press px-4 py-2.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span>Next 3</span>
