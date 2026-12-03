@@ -23,7 +23,7 @@ import {
   getTierName,
 } from '../config/fragranceConfig';
 import {
-  DELIVERY_AREA_OPTIONS,
+  FREE_DELIVERY_AREAS,
   FREE_DELIVERY_BADGE_TEXT,
   OTHER_DELIVERY_AREA,
   isFreeDeliveryArea,
@@ -1046,16 +1046,19 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       <select
                         id="mobile-delivery-area"
                         data-testid="delivery-area-select"
-                        value={deliveryArea}
+                        value={isFreeDeliveryArea(deliveryArea) ? deliveryArea : FREE_DELIVERY_AREAS[0]}
                         onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
                         className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
                       >
-                        {DELIVERY_AREA_OPTIONS.map((area) => (
+                        {FREE_DELIVERY_AREAS.map((area) => (
                           <option key={area} value={area} className="bg-[#160408] text-white">
-                            {isFreeDeliveryArea(area) ? `${area} (Free)` : area}
+                            {area} (Free)
                           </option>
                         ))}
                       </select>
+                      <p className="text-xs text-[#C5B3A3] mt-1.5">
+                        Delivery is only for Melawis Apartments &amp; Desa Skudai. Otherwise, choose Campus pickup.
+                      </p>
                     </div>
                   )}
                 </div>

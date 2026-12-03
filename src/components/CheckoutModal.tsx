@@ -1114,13 +1114,19 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               >
                                 {DELIVERY_AREA_OPTIONS.map((area) => (
                                   <option key={area} value={area} className="bg-[#160408] text-white">
-                                    {area}
+                                    {isFreeDeliveryArea(area)
+                                      ? `${area} (Free delivery)`
+                                      : 'Other area (Campus pickup only)'}
                                   </option>
                                 ))}
                               </select>
+                              <p className="text-xs text-[#C5B3A3] mt-1.5">
+                                Delivery is available only for Melawis Apartments &amp; Desa Skudai. Otherwise, pick up on campus.
+                              </p>
                             </div>
 
-                            {/* Campus Hub Selection (Strictly 3 hubs, Arked Meranti marked Recommended) */}
+                            {/* Campus Hub Selection (Strictly 3 hubs, shown when not using Melawis/Desa delivery) */}
+                            {!isFreeDeliveryArea(deliveryArea) && (
                             <div>
                               <span className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2">
                                 Campus Pickup Hub <span className="text-emerald-300 normal-case font-medium">(RM 0)</span>
@@ -1165,6 +1171,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 })}
                               </div>
                             </div>
+                            )}
 
                             {/* Contextual Buyer Doubts FAQ Accordion */}
                             <CheckoutFaqBox onOpenFullFaq={handleGoToFullFaq} />
