@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useMemo, useState } from 'react';
 import { ArrowsDownUp, MagnifyingGlass, X } from '@phosphor-icons/react';
 import {
   PRODUCTS,
@@ -10,11 +10,14 @@ import {
   LINEUP_TIERS_LABEL,
   SIGNATURE_OIL_PERCENT,
 } from '../config/fragranceConfig';
+import { lazyWithRetry, preloadCriticalOverlays } from '../utils/lazyWithRetry';
+import { ErrorBoundary } from './ErrorBoundary';
 import { FragranceCard } from './FragranceCard';
 import { FragranceCardSkeleton } from './FragranceCardSkeleton';
 
-const ProductQuickViewModal = lazy(() =>
-  import('./ProductQuickViewModal').then((m) => ({ default: m.ProductQuickViewModal }))
+const ProductQuickViewModal = lazyWithRetry(
+  () => import('./ProductQuickViewModal').then((m) => ({ default: m.ProductQuickViewModal })),
+  'ProductQuickViewModal'
 );
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
@@ -41,6 +44,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
   } | null>(null);
 
   const handleOpenQuickView = useCallback((product: Product, initialSize: BottleSize) => {
+    preloadCriticalOverlays();
     setHasLoadedQuickView(true);
     setQuickViewState({ product, initialSize });
   }, []);
@@ -260,20 +264,26 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
       )}
 
       {hasLoadedQuickView && (
-        <Suspense fallback={null}>
-          <ProductQuickViewModal
-            product={quickViewState?.product ?? null}
-            products={filteredProducts.length > 0 ? filteredProducts : PRODUCTS}
-            initialSize={quickViewState?.initialSize ?? '50ml'}
-            onSelectProduct={(prod) =>
-              setQuickViewState((prev) => ({
-                product: prod,
-                initialSize: prev?.initialSize ?? '50ml',
-              }))
-            }
-            onClose={() => setQuickViewState(null)}
-          />
-        </Suspense>
+        <ErrorBoundary
+          variant="overlay"
+          title="Quick View"
+          onReset={() => setQuickViewState(null)}
+        >
+          <Suspense fallback={null}>
+            <ProductQuickViewModal
+              product={quickViewState?.product ?? null}
+              products={filteredProducts.length > 0 ? filteredProducts : PRODUCTS}
+              initialSize={quickViewState?.initialSize ?? '50ml'}
+              onSelectProduct={(prod) =>
+                setQuickViewState((prev) => ({
+                  product: prod,
+                  initialSize: prev?.initialSize ?? '50ml',
+                }))
+              }
+              onClose={() => setQuickViewState(null)}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
       </div>
     </section>

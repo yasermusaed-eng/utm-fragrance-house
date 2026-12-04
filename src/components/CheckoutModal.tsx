@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
@@ -48,7 +48,7 @@ import {
   getProductById,
   getProductPrice,
 } from '../data/fragrances';
-import { validatePromoCode, markCodeAsUsed, type DiscountCode } from '../data/discountCodes';
+import { validateVoucherInSheets, type DiscountCode } from '../utils/sheetsApi';
 import { useCart } from '../context/CartContext';
 import { usePublicStock } from '../context/StockContext';
 import {
@@ -69,9 +69,12 @@ import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 import { MobileOrderSheet } from './MobileOrderSheet';
 import { CHECKOUT_HUBS } from '../data/checkoutConfig';
 import { CheckoutFaqBox } from './checkoutShared';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useOverlayLock } from '../utils/overlayManager';
 
-const ReceiptView = lazy(() =>
-  import('./ReceiptView').then((m) => ({ default: m.ReceiptView }))
+const ReceiptView = lazyWithRetry(
+  () => import('./ReceiptView').then((m) => ({ default: m.ReceiptView })),
+  'ReceiptView'
 );
 
 interface CheckoutModalProps {
@@ -138,6 +141,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   const [appliedPromo, setAppliedPromo] = useState<DiscountCode | null>(null);
   const [promoError, setPromoError] = useState('');
   const [promoSuccess, setPromoSuccess] = useState('');
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submittedOrder, setSubmittedOrder] = useState<OrderRecord | null>(null);
   const [websiteHp, setWebsiteHp] = useState('');
@@ -220,23 +224,30 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     setErrors((prev) => ({ ...prev, email: res.isValid ? undefined : res.error }));
   };
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = async () => {
+    if (isApplyingPromo) return;
     setPromoError('');
     setPromoSuccess('');
     if (!promoInput.trim()) {
       setPromoError('Please enter a survey discount code.');
       return;
     }
-    const result = validatePromoCode(promoInput);
-    if (!result.isValid || !result.discount) {
-      setPromoError(result.message);
-      return;
+    setIsApplyingPromo(true);
+    try {
+      const result = await validateVoucherInSheets(promoInput);
+      if (!result.isValid || !result.discount) {
+        setAppliedPromo(null);
+        setPromoError(result.message);
+        return;
+      }
+      setAppliedPromo(result.discount);
+      const savedRm = Math.round(preDiscountTotal * (result.discount.discountPercent / 100));
+      setPromoSuccess(
+        `Survey Discount Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
+      );
+    } finally {
+      setIsApplyingPromo(false);
     }
-    setAppliedPromo(result.discount);
-    const savedRm = Math.round(preDiscountTotal * (result.discount.discountPercent / 100));
-    setPromoSuccess(
-      `Survey Discount Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
-    );
   };
 
   const handleContinueFromStep1 = () => {
@@ -342,12 +353,14 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
         });
         return;
       }
+      if (syncedOrder.voucherRejected) {
+        setAppliedPromo(null);
+        setPromoSuccess('');
+        setPromoError(syncedOrder.rejectionMessage || 'This code has already been used');
+        return;
+      }
       if (syncedOrder.serverStockBySize) {
         applyServerStockSnapshot(syncedOrder.serverStockBySize);
-      }
-
-      if (appliedPromo) {
-        markCodeAsUsed(appliedPromo.code, syncedOrder.id);
       }
 
       clearCart();
@@ -379,28 +392,26 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   };
 
   const currentPhase: 1 | 2 | 3 = submittedOrder ? 3 : checkoutStep;
+  useOverlayLock(isCheckoutOpen, 'checkout-modal');
 
   return (
     <MotionConfig reducedMotion="user">
       <Dialog.Root open={isCheckoutOpen} onOpenChange={handleOpenChange}>
-        <AnimatePresence>
-          {isCheckoutOpen && (
-            <Dialog.Portal forceMount>
-              <Dialog.Overlay asChild>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="no-print fixed inset-0 z-50 bg-black/82"
-                />
-              </Dialog.Overlay>
-              <Dialog.Content asChild>
-                <motion.div
-                  initial={{ opacity: 0, scale: 1.02, y: 6 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.985, y: 8 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
+        {isCheckoutOpen && (
+          <Dialog.Portal>
+            <Dialog.Overlay asChild>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.18 }}
+                className="no-print fixed inset-0 z-50 bg-black/82"
+              />
+            </Dialog.Overlay>
+            <Dialog.Content asChild>
+              <motion.div
+                initial={{ opacity: 0, scale: 1.02, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
                   data-testid="checkout-modal-content"
                   className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-[10px] border border-[#D4AF37]/35 overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
                 >
@@ -1073,10 +1084,11 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 </div>
                                 <button
                                   type="button"
-                                  onClick={handleApplyPromo}
-                                  className="btn-gold-outline min-h-[44px] px-4 rounded-lg text-xs uppercase tracking-wider cursor-pointer shrink-0"
+                                  onClick={() => void handleApplyPromo()}
+                                  disabled={isApplyingPromo}
+                                  className="btn-gold-outline min-h-[44px] px-4 rounded-lg text-xs uppercase tracking-wider cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
                                 >
-                                  Apply
+                                  {isApplyingPromo ? 'Checking...' : 'Apply'}
                                 </button>
                               </div>
                               {promoError && (
@@ -1377,11 +1389,10 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                       )}
                     </AnimatePresence>
                   </div>
-                </motion.div>
-              </Dialog.Content>
-            </Dialog.Portal>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
       </Dialog.Root>
     </MotionConfig>
   );

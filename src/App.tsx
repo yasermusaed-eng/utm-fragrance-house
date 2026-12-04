@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { IconContext } from '@phosphor-icons/react';
 import { CartProvider, useCartActions, useCartHosts } from './context/CartContext';
 import { StockProvider } from './context/StockContext';
@@ -11,59 +11,76 @@ import { Footer } from './components/Footer';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { CartToast } from './components/CartToast';
 import { SubpageShell } from './components/SubpageShell';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { getHashForPage, parsePageFromHash, type PageId } from './config/navigation';
 import type { BottleSize } from './data/fragrances';
+import { lazyWithRetry, scheduleOverlayPreload } from './utils/lazyWithRetry';
 import {
   type DashboardSheetsPayload,
   getFounderSessionToken,
   isSheetsConfigured,
 } from './utils/sheetsApi';
 
-const FragranceList = lazy(() =>
-  import('./components/FragranceList').then((m) => ({ default: m.FragranceList }))
+const FragranceList = lazyWithRetry(
+  () => import('./components/FragranceList').then((m) => ({ default: m.FragranceList })),
+  'FragranceList'
 );
-const PricingSection = lazy(() =>
-  import('./components/PricingSection').then((m) => ({ default: m.PricingSection }))
+const PricingSection = lazyWithRetry(
+  () => import('./components/PricingSection').then((m) => ({ default: m.PricingSection })),
+  'PricingSection'
 );
-const CustomBlendSection = lazy(() =>
-  import('./components/CustomBlendSection').then((m) => ({ default: m.CustomBlendSection }))
+const CustomBlendSection = lazyWithRetry(
+  () => import('./components/CustomBlendSection').then((m) => ({ default: m.CustomBlendSection })),
+  'CustomBlendSection'
 );
-const ValueCards = lazy(() =>
-  import('./components/ValueCards').then((m) => ({ default: m.ValueCards }))
+const ValueCards = lazyWithRetry(
+  () => import('./components/ValueCards').then((m) => ({ default: m.ValueCards })),
+  'ValueCards'
 );
-const CompoundingCraft = lazy(() =>
-  import('./components/CompoundingCraft').then((m) => ({ default: m.CompoundingCraft }))
+const CompoundingCraft = lazyWithRetry(
+  () => import('./components/CompoundingCraft').then((m) => ({ default: m.CompoundingCraft })),
+  'CompoundingCraft'
 );
-const PickupStations = lazy(() =>
-  import('./components/PickupStations').then((m) => ({ default: m.PickupStations }))
+const PickupStations = lazyWithRetry(
+  () => import('./components/PickupStations').then((m) => ({ default: m.PickupStations })),
+  'PickupStations'
 );
-const FAQ = lazy(() =>
-  import('./components/FAQ').then((m) => ({ default: m.FAQ }))
+const FAQ = lazyWithRetry(
+  () => import('./components/FAQ').then((m) => ({ default: m.FAQ })),
+  'FAQ'
 );
-const ContactPage = lazy(() =>
-  import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
+const ContactPage = lazyWithRetry(
+  () => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })),
+  'ContactPage'
 );
 
-const CartDrawer = lazy(() =>
-  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+const CartDrawer = lazyWithRetry(
+  () => import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer })),
+  'CartDrawer'
 );
-const CheckoutModal = lazy(() =>
-  import('./components/CheckoutModal').then((m) => ({ default: m.CheckoutModal }))
+const CheckoutModal = lazyWithRetry(
+  () => import('./components/CheckoutModal').then((m) => ({ default: m.CheckoutModal })),
+  'CheckoutModal'
 );
-const FounderPinModal = lazy(() =>
-  import('./components/FounderPinModal').then((m) => ({ default: m.FounderPinModal }))
+const FounderPinModal = lazyWithRetry(
+  () => import('./components/FounderPinModal').then((m) => ({ default: m.FounderPinModal })),
+  'FounderPinModal'
 );
-const FounderDashboardModal = lazy(() =>
-  import('./components/FounderDashboardModal').then((m) => ({ default: m.FounderDashboardModal }))
+const FounderDashboardModal = lazyWithRetry(
+  () => import('./components/FounderDashboardModal').then((m) => ({ default: m.FounderDashboardModal })),
+  'FounderDashboardModal'
 );
 
 const LazyCartDrawerHost: React.FC<{ onBrowseCollection: () => void }> = ({ onBrowseCollection }) => {
   const { hasOpenedDrawer } = useCartHosts();
+  const { setDrawerOpen } = useCartActions();
   if (!hasOpenedDrawer) return null;
   return (
-    <Suspense fallback={null}>
-      <CartDrawer onBrowseCollection={onBrowseCollection} />
-    </Suspense>
+    <ErrorBoundary variant="overlay" title="Scent Bag" onReset={() => setDrawerOpen(false)}>
+      <Suspense fallback={null}>
+        <CartDrawer onBrowseCollection={onBrowseCollection} />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 
@@ -71,11 +88,14 @@ const LazyCheckoutHost: React.FC<{ onNavigatePage: (page: PageId) => void }> = (
   onNavigatePage,
 }) => {
   const { hasOpenedCheckout } = useCartHosts();
+  const { setCheckoutOpen } = useCartActions();
   if (!hasOpenedCheckout) return null;
   return (
-    <Suspense fallback={null}>
-      <CheckoutModal onNavigatePage={onNavigatePage} />
-    </Suspense>
+    <ErrorBoundary variant="overlay" title="Checkout" onReset={() => setCheckoutOpen(false)}>
+      <Suspense fallback={null}>
+        <CheckoutModal onNavigatePage={onNavigatePage} />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 
@@ -124,7 +144,9 @@ const StorefrontShell: React.FC = () => {
   const crestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    const cancelPreload = scheduleOverlayPreload();
     return () => {
+      cancelPreload();
       if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
     };
   }, []);
@@ -309,34 +331,45 @@ const StorefrontShell: React.FC = () => {
       <LazyCheckoutHost onNavigatePage={handleNavigatePage} />
 
       {isPinModalOpen && (
-        <Suspense fallback={null}>
-          <FounderPinModal
-            isOpen={isPinModalOpen}
-            onClose={() => setIsPinModalOpen(false)}
-            onSuccess={(sheetPayload) => {
-              setInitialDashboardData(sheetPayload);
-              setIsDashboardOpen(true);
-            }}
-          />
-        </Suspense>
+        <ErrorBoundary variant="overlay" title="Founder Vault" onReset={() => setIsPinModalOpen(false)}>
+          <Suspense fallback={null}>
+            <FounderPinModal
+              isOpen={isPinModalOpen}
+              onClose={() => setIsPinModalOpen(false)}
+              onSuccess={(sheetPayload) => {
+                setInitialDashboardData(sheetPayload);
+                setIsDashboardOpen(true);
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {isDashboardOpen && (
-        <Suspense fallback={null}>
-          <FounderDashboardModal
-            isOpen={isDashboardOpen}
-            initialSheetData={initialDashboardData}
-            onRequireAuth={() => {
-              setIsDashboardOpen(false);
-              setInitialDashboardData(null);
-              setIsPinModalOpen(true);
-            }}
-            onClose={() => {
-              setIsDashboardOpen(false);
-              setInitialDashboardData(null);
-            }}
-          />
-        </Suspense>
+        <ErrorBoundary
+          variant="overlay"
+          title="Founder Dashboard"
+          onReset={() => {
+            setIsDashboardOpen(false);
+            setInitialDashboardData(null);
+          }}
+        >
+          <Suspense fallback={null}>
+            <FounderDashboardModal
+              isOpen={isDashboardOpen}
+              initialSheetData={initialDashboardData}
+              onRequireAuth={() => {
+                setIsDashboardOpen(false);
+                setInitialDashboardData(null);
+                setIsPinModalOpen(true);
+              }}
+              onClose={() => {
+                setIsDashboardOpen(false);
+                setInitialDashboardData(null);
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   );

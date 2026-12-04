@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
   CaretLeft,
@@ -29,6 +29,7 @@ import {
 } from '../config/fragranceConfig';
 import { useCart } from '../context/CartContext';
 import { usePublicStock } from '../context/StockContext';
+import { useOverlayLock } from '../utils/overlayManager';
 import { ProductMedia } from './ProductMedia';
 
 interface ProductQuickViewModalProps {
@@ -324,6 +325,7 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
   onClose,
 }) => {
   const isOpen = Boolean(product);
+  useOverlayLock(isOpen, 'quick-view');
   const currentIdx = product ? products.findIndex((p) => p.id === product.id) : -1;
   const hasSiblings = Boolean(product && onSelectProduct && products.length > 1 && currentIdx >= 0);
 
@@ -367,61 +369,48 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
           if (!open) onClose();
         }}
       >
-        <AnimatePresence>
-          {product && (
-            <Dialog.Portal forceMount>
-              <Dialog.Overlay asChild>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-50 bg-black/82"
+        {product && (
+          <Dialog.Portal>
+            <Dialog.Overlay asChild>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-50 bg-black/82"
+              />
+            </Dialog.Overlay>
+
+            <Dialog.Content asChild>
+              <motion.div
+                initial={{ opacity: 0, scale: 1.02, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+                className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 surface-modal rounded-[10px] border border-[#D4AF37]/40 overflow-hidden focus:outline-none"
+              >
+                <Dialog.Close asChild>
+                  <button
+                    type="button"
+                    aria-label="Close product quick view"
+                    className="btn-gold-outline absolute top-3.5 right-3.5 z-30 w-11 h-11 rounded-lg flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </Dialog.Close>
+
+                <QuickViewBody
+                  key={product.id}
+                  product={product}
+                  initialSize={initialSize}
+                  hasSiblings={hasSiblings}
+                  indexLabel={indexLabel}
+                  onPrev={handlePrev}
+                  onNext={handleNext}
+                  onClose={onClose}
                 />
-              </Dialog.Overlay>
-
-              <Dialog.Content asChild>
-                <motion.div
-                  initial={{ opacity: 0, scale: 1.02, y: 6 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98, y: 8 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 surface-modal rounded-[10px] border border-[#D4AF37]/40 overflow-hidden focus:outline-none"
-                >
-                  <Dialog.Close asChild>
-                    <button
-                      type="button"
-                      aria-label="Close product quick view"
-                      className="btn-gold-outline absolute top-3.5 right-3.5 z-30 w-11 h-11 rounded-lg flex items-center justify-center cursor-pointer"
-                    >
-                      <X className="w-5 h-5" aria-hidden="true" />
-                    </button>
-                  </Dialog.Close>
-
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={product.id}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <QuickViewBody
-                        product={product}
-                        initialSize={initialSize}
-                        hasSiblings={hasSiblings}
-                        indexLabel={indexLabel}
-                        onPrev={handlePrev}
-                        onNext={handleNext}
-                        onClose={onClose}
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </motion.div>
-              </Dialog.Content>
-            </Dialog.Portal>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
       </Dialog.Root>
     </MotionConfig>
   );

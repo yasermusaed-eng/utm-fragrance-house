@@ -10,6 +10,10 @@
 var TIMEZONE = 'Asia/Kuala_Lumpur';
 var DROP_MAX_BOTTLES = 100;
 var DEFAULT_STATUSES_LIST = ['Awaiting payment', 'Paid', 'Compounded', 'Delivered', 'Ghosted'];
+var VOUCHER_SAFE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+var VOUCHER_BRAND_NAME = 'NUZA Fragrance House';
+var VOUCHER_SENDER_NAME = 'NUZA Fragrance House';
+var VOUCHER_DEFAULT_URL = 'https://nuzafh.com';
 
 var CATALOG_PRODUCTS = [
   { id: 'dior-sauvage', name: 'Dior Sauvage', s30: 49, s50: 69, i30: 59, i50: 79 },
@@ -88,6 +92,20 @@ var ORDER_ITEMS_HEADERS = [
   'Notes',
 ];
 
+var VOUCHERS_HEADERS = [
+  'Code',
+  'Discount_Percent',
+  'Email',
+  'Survey_Language',
+  'Status',
+  'Used_At',
+  'Order_ID',
+  'Email_Status',
+  'Email_Sent_At',
+  'Email_Error',
+  'Notes',
+];
+
 /**
  * Run once manually in the Apps Script editor to initialize tabs, headers,
  * Settings defaults/prices from nuza-pricing-costs, status data validation,
@@ -112,6 +130,13 @@ function setup() {
 
   var summarySheet = getOrCreateSheet_(ss, 'Summary');
   buildSummarySheet_(summarySheet);
+
+  var vouchersSheet = getOrCreateSheet_(ss, 'Vouchers');
+  ensureHeaders_(vouchersSheet, VOUCHERS_HEADERS, 6);
+  if (vouchersSheet.getMaxRows() > 1) {
+    vouchersSheet.getRange(2, 9, vouchersSheet.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+  }
+  applyStatusValidation_(vouchersSheet, 5, ['Unused', 'Used']);
 
   Logger.log('NUZA Sheets setup completed cleanly.');
 }
@@ -490,6 +515,9 @@ function doPost(e) {
     if (action === 'createOrder') {
       return handleCreateOrder_(payload);
     }
+    if (action === 'validateVoucher') {
+      return handleValidateVoucher_(payload);
+    }
 
     // All founder actions require server-verified Script Property token
     if (!isTokenValid_(payload.token)) {
@@ -511,6 +539,9 @@ function doPost(e) {
     }
     if (action === 'saveStock') {
       return handleSaveStock_(payload);
+    }
+    if (action === 'reissueVoucher') {
+      return handleReissueVoucher_(payload);
     }
 
     return jsonOut_({ ok: false, error: 'Unsupported action.' });
@@ -748,6 +779,7 @@ function handleCreateOrder_(payload) {
 
     var settings = readSettingsMap_(settingsSheet);
     var ordersLastRow = ordersSheet.getLastRow();
+    var vouchersSheet = getOrCreateSheet_(ss, 'Vouchers');
 
     if (clientRequestId && ordersLastRow >= 2) {
       var existingIdRows = ordersSheet.getRange(2, 1, ordersLastRow - 1, 24).getValues();
@@ -763,6 +795,27 @@ function handleCreateOrder_(payload) {
             stockBySize: toPublicStockBySize_(dupStock),
           });
         }
+      }
+    }
+
+    // Validate voucher inside LockService before modifying inventory or orders
+    var matchedVoucher = null;
+    if (discountCode) {
+      matchedVoucher = findVoucherByCode_(vouchersSheet, discountCode);
+      if (!matchedVoucher) {
+        return jsonOut_({
+          ok: false,
+          voucherError: true,
+          error: 'Invalid voucher code. Please check your email.',
+        });
+      }
+      if (matchedVoucher.status === 'Used') {
+        return jsonOut_({
+          ok: false,
+          voucherError: true,
+          used: true,
+          error: 'This code has already been used',
+        });
       }
     }
 
@@ -935,8 +988,9 @@ function handleCreateOrder_(payload) {
       }
     }
 
-    var requestedDiscount = Math.max(0, Number(payload.discountAmount) || 0);
-    var safeDiscount = discountCode ? Math.min(subtotal, Math.round(requestedDiscount * 100) / 100) : 0;
+    var safeDiscount = matchedVoucher
+      ? Math.min(subtotal, Math.round(subtotal * (matchedVoucher.discountPercent / 100)))
+      : 0;
     var finalTotal = Math.max(0, Math.round((subtotal - safeDiscount) * 100) / 100);
     var extraOrderCost = Math.max(0, Number(settings.extra_cost_per_order) || 0);
     var perOrderBagExtra = String(settings.bag_mode) === 'per_order' ? Number(settings.perfume_bag_cost) : 0;
@@ -984,6 +1038,12 @@ function handleCreateOrder_(payload) {
       var nextItemRow = itemsSheet.getLastRow() + 1;
       itemsSheet.getRange(nextItemRow, 1, itemRows.length, ORDER_ITEMS_HEADERS.length).setValues(itemRows);
       itemsSheet.getRange(nextItemRow, 2, itemRows.length, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+    }
+
+    // Mark voucher Used inside the same LockService lock
+    if (matchedVoucher) {
+      vouchersSheet.getRange(matchedVoucher.rowNum, 5, 1, 3).setValues([['Used', now, sanitizeCell_(orderId)]]);
+      vouchersSheet.getRange(matchedVoucher.rowNum, 6).setNumberFormat('yyyy-mm-dd hh:mm:ss');
     }
 
     var afterStock = computeStockBySize_(ordersSheet, itemsSheet, settings);
@@ -1113,10 +1173,13 @@ function handleGetDashboard_() {
   var stock30 = Number(settings.stock_30ml !== undefined ? settings.stock_30ml : 50);
   var stock50 = Number(settings.stock_50ml !== undefined ? settings.stock_50ml : 50);
   var costSettings = toFrontendCostSettings_(settings);
+  var vouchersSheet = ss.getSheetByName('Vouchers');
+  var vouchers = readAllVouchers_(vouchersSheet);
 
   return jsonOut_({
     ok: true,
     orders: orders,
+    vouchers: vouchers,
     labStock: {
       initialBottles: stock30 + stock50,
       initialBottles30ml: stock30,
@@ -1359,4 +1422,532 @@ function handleSaveStock_(payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// =============================================================================
+// VOUCHERS: SINGLE SOURCE OF TRUTH & LOCK-SAFE VALIDATION / REISSUE
+// =============================================================================
+
+function normalizeVoucherPercent_(val) {
+  if (typeof val === 'number' && isFinite(val)) {
+    return val > 0 && val <= 1 ? Math.round(val * 100) : Math.round(val);
+  }
+  var s = String(val || '').replace('%', '').trim();
+  var n = Number(s);
+  return isFinite(n) && n > 0 ? Math.round(n) : 20;
+}
+
+function findVoucherByCode_(vouchersSheet, targetCode) {
+  if (!vouchersSheet || vouchersSheet.getLastRow() < 2) return null;
+  var normalized = cleanStr_(targetCode, 32).toUpperCase();
+  if (!normalized) return null;
+
+  var lastRow = vouchersSheet.getLastRow();
+  var rows = vouchersSheet.getRange(2, 1, lastRow - 1, VOUCHERS_HEADERS.length).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var code = unsanitizeCell_(rows[i][0]).trim().toUpperCase();
+    if (code === normalized) {
+      var rawStatus = String(rows[i][4] || 'Unused').trim().toLowerCase();
+      return {
+        rowNum: i + 2,
+        code: code,
+        discountPercent: normalizeVoucherPercent_(rows[i][1]),
+        email: unsanitizeCell_(rows[i][2]).trim(),
+        surveyLanguage: cleanStr_(rows[i][3], 20) || 'English',
+        status: rawStatus === 'used' ? 'Used' : 'Unused',
+        usedAt: rows[i][5] instanceof Date ? rows[i][5].toISOString() : String(rows[i][5] || ''),
+        orderId: unsanitizeCell_(rows[i][6]).trim(),
+        emailStatus: cleanStr_(rows[i][7], 20),
+        emailSentAt: rows[i][8] instanceof Date ? rows[i][8].toISOString() : String(rows[i][8] || ''),
+        emailError: unsanitizeCell_(rows[i][9]),
+        notes: unsanitizeCell_(rows[i][10]),
+      };
+    }
+  }
+  return null;
+}
+
+function readAllVouchers_(vouchersSheet) {
+  if (!vouchersSheet || vouchersSheet.getLastRow() < 2) return [];
+  var rows = vouchersSheet.getRange(2, 1, vouchersSheet.getLastRow() - 1, VOUCHERS_HEADERS.length).getValues();
+  var list = [];
+  for (var i = 0; i < rows.length; i++) {
+    var code = unsanitizeCell_(rows[i][0]).trim().toUpperCase();
+    if (!code) continue;
+    var rawStatus = String(rows[i][4] || 'Unused').trim().toLowerCase();
+    list.push({
+      code: code,
+      discountPercent: normalizeVoucherPercent_(rows[i][1]),
+      email: unsanitizeCell_(rows[i][2]).trim(),
+      surveyLanguage: cleanStr_(rows[i][3], 20) || 'English',
+      status: rawStatus === 'used' ? 'Used' : 'Unused',
+      usedAt: rows[i][5] instanceof Date ? rows[i][5].toISOString() : String(rows[i][5] || ''),
+      orderId: unsanitizeCell_(rows[i][6]).trim(),
+      emailStatus: cleanStr_(rows[i][7], 20),
+      emailSentAt: rows[i][8] instanceof Date ? rows[i][8].toISOString() : String(rows[i][8] || ''),
+      emailError: unsanitizeCell_(rows[i][9]),
+      notes: unsanitizeCell_(rows[i][10]),
+    });
+  }
+  return list;
+}
+
+/**
+ * Public endpoint: returns ONLY valid/invalid + discountPercent,
+ * never the full code list or any customer email addresses.
+ */
+function handleValidateVoucher_(payload) {
+  var code = cleanStr_(payload.code, 32).toUpperCase();
+  if (!code) {
+    return jsonOut_({ ok: false, valid: false, error: 'Please enter a voucher code.' });
+  }
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var vouchersSheet = ss.getSheetByName('Vouchers');
+  var match = findVoucherByCode_(vouchersSheet, code);
+  if (!match) {
+    return jsonOut_({
+      ok: false,
+      valid: false,
+      error: 'Invalid voucher code. Please check your email.',
+    });
+  }
+  if (match.status === 'Used') {
+    return jsonOut_({
+      ok: false,
+      valid: false,
+      used: true,
+      error: 'This code has already been used',
+    });
+  }
+
+  return jsonOut_({
+    ok: true,
+    valid: true,
+    code: match.code,
+    discountPercent: match.discountPercent,
+  });
+}
+
+function generateUniqueVoucherCode_(existingSet, prefix) {
+  var pfx = prefix || 'VIP20-';
+  for (var attempt = 0; attempt < 200; attempt++) {
+    var suffix = '';
+    for (var i = 0; i < 4; i++) {
+      var idx = Math.floor(Math.random() * VOUCHER_SAFE_ALPHABET.length);
+      suffix += VOUCHER_SAFE_ALPHABET.charAt(idx);
+    }
+    var candidate = pfx + suffix;
+    if (!existingSet[candidate]) {
+      return candidate;
+    }
+  }
+  throw new Error('Unable to generate a unique voucher code.');
+}
+
+function handleReissueVoucher_(payload) {
+  var oldCode = cleanStr_(payload.code, 32).toUpperCase();
+  if (!oldCode) {
+    return jsonOut_({ ok: false, error: 'Voucher code is required.' });
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var vouchersSheet = getOrCreateSheet_(ss, 'Vouchers');
+    var allVouchers = readAllVouchers_(vouchersSheet);
+    var existingSet = {};
+    for (var i = 0; i < allVouchers.length; i++) {
+      existingSet[allVouchers[i].code] = true;
+    }
+
+    var match = findVoucherByCode_(vouchersSheet, oldCode);
+    if (!match) {
+      return jsonOut_({ ok: false, error: 'Voucher code not found.' });
+    }
+
+    var now = new Date();
+    var dateStamp = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd');
+    var prefix = 'VIP' + match.discountPercent + '-';
+    var newCode = generateUniqueVoucherCode_(existingSet, prefix);
+
+    var oldUsedAt = match.usedAt ? vouchersSheet.getRange(match.rowNum, 6).getValue() : now;
+    var oldNotes = match.notes ? match.notes + ' | ' : '';
+    vouchersSheet.getRange(match.rowNum, 5, 1, 2).setValues([['Used', oldUsedAt]]);
+    if (!match.usedAt) {
+      vouchersSheet.getRange(match.rowNum, 6).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+    }
+    vouchersSheet.getRange(match.rowNum, 11).setValue(sanitizeCell_(oldNotes + 'Reissued ' + dateStamp + ' -> ' + newCode));
+
+    var nextRow = Math.max(2, vouchersSheet.getLastRow() + 1);
+    vouchersSheet.getRange(nextRow, 1, 1, VOUCHERS_HEADERS.length).setValues([[
+      sanitizeCell_(newCode),
+      match.discountPercent,
+      sanitizeCell_(match.email),
+      sanitizeCell_(match.surveyLanguage || 'English'),
+      'Unused',
+      '',
+      '',
+      '',
+      '',
+      '',
+      sanitizeCell_('Replacement for ' + oldCode),
+    ]]);
+
+    return jsonOut_({
+      ok: true,
+      oldCode: oldCode,
+      newCode: newCode,
+      vouchers: readAllVouchers_(vouchersSheet),
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// =============================================================================
+// SPREADSHEET MENU ONLY: VOUCHER MAILER (NEVER REACHABLE FROM doGet / doPost)
+// =============================================================================
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Voucher Mailer')
+    .addItem('Send test to me (Row 1)', 'sendTestVoucherEmailMenu')
+    .addItem('Send to unsent rows', 'sendUnsentVoucherEmailsMenu')
+    .addSeparator()
+    .addItem('Check remaining quota', 'checkVoucherMailerQuotaMenu')
+    .addItem('Set Reply-To Email', 'setVoucherReplyToMenu')
+    .addToUi();
+}
+
+function getVoucherReplyTo_() {
+  var configured = PropertiesService.getScriptProperties().getProperty('REPLY_TO_EMAIL');
+  if (configured && isValidEmailAddress_(configured)) {
+    return configured.trim();
+  }
+  return Session.getActiveUser().getEmail() || '';
+}
+
+function isValidEmailAddress_(email) {
+  if (!email) return false;
+  var s = String(email).trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}
+
+function buildVoucherEmailTemplate_(row) {
+  var code = String(row.code || '').trim().toUpperCase();
+  var pct = normalizeVoucherPercent_(row.discountPercent);
+  var url = VOUCHER_DEFAULT_URL;
+  var isMalay = String(row.surveyLanguage || '').trim().toLowerCase() === 'malay';
+
+  var subjectTemplate = isMalay
+    ? 'Baucar {{Discount_Percent}}% Diskaun {{Brand_Name}} Anda!'
+    : 'Your {{Brand_Name}} {{Discount_Percent}}% VIP Voucher!';
+
+  var textTemplate = isMalay
+    ? [
+        'Salam & Hai!',
+        '',
+        'Anda menerima e-mel ini kerana anda telah menyertai tinjauan wangian kampus kami baru-baru ini.',
+        'Sebagai tanda penghargaan dari {{Brand_Name}}, berikut ialah baucar diskaun {{Discount_Percent}}% sekali guna khas untuk anda:',
+        '',
+        'KOD DISKAUN VIP ANDA: {{Discount_Code}}',
+        'NILAI: {{Discount_Percent}}% OFF untuk mana-mana botol Drop 01',
+        'PENGAMBILAN KAMPUS: Percuma di Arked Meranti / Foyer Perpustakaan PSZ (Penghantaran percuma di Melawis Apartments & Desa Skudai)',
+        '',
+        'Cara menebus:',
+        '1. Layari laman web rasmi kami: {{Website_URL}}',
+        '2. Pilih wangian dan saiz botol pilihan anda.',
+        '3. Masukkan kod {{Discount_Code}} di ruangan Kod Promo semasa checkout untuk diskaun {{Discount_Percent}}% serta-merta.',
+        '',
+        'Nota: Setiap kod hanya boleh digunakan sekali sahaja.',
+        '',
+        'Terima kasih,',
+        '{{Sender_Name}}',
+        '{{Website_URL}}',
+        '',
+        '---',
+        'Untuk berhenti menerima e-mel daripada kami, sila balas e-mel ini dengan subjek "Berhenti".',
+      ].join('\n')
+    : [
+        'Greetings from {{Brand_Name}}!',
+        '',
+        'You received this email because you participated in our UTM campus fragrance survey.',
+        'As promised, here is your exclusive, one-time {{Discount_Percent}}% VIP discount voucher:',
+        '',
+        'YOUR VIP DISCOUNT CODE: {{Discount_Code}}',
+        'VALUE: {{Discount_Percent}}% OFF any Drop 01 bottle',
+        'CAMPUS PICKUP: Free at Arked Meranti / PSZ Library Foyer (Free delivery to Melawis Apartments & Desa Skudai)',
+        '',
+        'How to redeem:',
+        '1. Visit our website: {{Website_URL}}',
+        '2. Select your fragrance and bottle size.',
+        '3. Enter {{Discount_Code}} in the Promo Code field at checkout to apply {{Discount_Percent}}% off instantly.',
+        '',
+        'Note: Each code is valid for one-time use only.',
+        '',
+        'Warm regards,',
+        '{{Sender_Name}}',
+        '{{Website_URL}}',
+        '',
+        '---',
+        'To stop receiving emails from us, simply reply to this email with "Unsubscribe".',
+      ].join('\n');
+
+  function applyTokens(str) {
+    return str
+      .replace(/\{\{Discount_Code\}\}/g, code)
+      .replace(/\{\{Discount_Percent\}\}/g, String(pct))
+      .replace(/\{\{Website_URL\}\}/g, url)
+      .replace(/\{\{Brand_Name\}\}/g, VOUCHER_BRAND_NAME)
+      .replace(/\{\{Sender_Name\}\}/g, VOUCHER_SENDER_NAME);
+  }
+
+  var subject = applyTokens(subjectTemplate);
+  var plainBody = applyTokens(textTemplate);
+  var htmlBody = isMalay
+    ? [
+        '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1f1618;line-height:1.6;">',
+        '<h2 style="color:#4a1020;margin-bottom:8px;">' + VOUCHER_BRAND_NAME + '</h2>',
+        '<p>Salam &amp; Hai!</p>',
+        '<p>Anda menerima e-mel ini kerana anda telah menyertai tinjauan wangian kampus kami baru-baru ini.</p>',
+        '<div style="background:#f8f3e8;border:1px solid #d4af37;border-radius:8px;padding:16px;margin:16px 0;text-align:center;">',
+        '<div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#6b4f1d;">Kod Diskaun VIP (' + pct + '% OFF)</div>',
+        '<div style="font-size:24px;font-weight:bold;letter-spacing:2px;color:#240710;margin:6px 0;">' + code + '</div>',
+        '<div style="font-size:12px;color:#5a4638;">Sekali guna sahaja &middot; Sah di <a href="' + url + '" style="color:#4a1020;">' + url + '</a></div>',
+        '</div>',
+        '<p><strong>Cara menebus:</strong><br/>1. Layari <a href="' + url + '">' + url + '</a><br/>2. Pilih wangian dan saiz botol.<br/>3. Masukkan kod <strong>' + code + '</strong> di ruangan Kod Promo.</p>',
+        '<p>Terima kasih,<br/><strong>' + VOUCHER_SENDER_NAME + '</strong></p>',
+        '<hr style="border:none;border-top:1px solid #e5ddd5;margin:20px 0;"/>',
+        '<p style="font-size:11px;color:#7a6b63;">Untuk berhenti menerima e-mel daripada kami, balas e-mel ini dengan &ldquo;Berhenti&rdquo;.</p>',
+        '</div>',
+      ].join('')
+    : [
+        '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1f1618;line-height:1.6;">',
+        '<h2 style="color:#4a1020;margin-bottom:8px;">' + VOUCHER_BRAND_NAME + '</h2>',
+        '<p>Greetings from ' + VOUCHER_BRAND_NAME + '!</p>',
+        '<p>You received this email because you participated in our UTM campus fragrance survey.</p>',
+        '<div style="background:#f8f3e8;border:1px solid #d4af37;border-radius:8px;padding:16px;margin:16px 0;text-align:center;">',
+        '<div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#6b4f1d;">Your VIP Discount Code (' + pct + '% OFF)</div>',
+        '<div style="font-size:24px;font-weight:bold;letter-spacing:2px;color:#240710;margin:6px 0;">' + code + '</div>',
+        '<div style="font-size:12px;color:#5a4638;">One-time use only &middot; Redeem at <a href="' + url + '" style="color:#4a1020;">' + url + '</a></div>',
+        '</div>',
+        '<p><strong>How to redeem:</strong><br/>1. Visit <a href="' + url + '">' + url + '</a><br/>2. Choose your fragrance and bottle size.<br/>3. Enter <strong>' + code + '</strong> in the Promo Code field at checkout.</p>',
+        '<p>Warm regards,<br/><strong>' + VOUCHER_SENDER_NAME + '</strong></p>',
+        '<hr style="border:none;border-top:1px solid #e5ddd5;margin:20px 0;"/>',
+        '<p style="font-size:11px;color:#7a6b63;">To stop receiving emails from us, simply reply to this email with &ldquo;Unsubscribe&rdquo;.</p>',
+        '</div>',
+      ].join('');
+
+  return { subject: subject, plainBody: plainBody, htmlBody: htmlBody };
+}
+
+function checkVoucherMailerQuotaMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var quota = MailApp.getRemainingDailyQuota();
+  var replyTo = getVoucherReplyTo_();
+  ui.alert(
+    'Voucher Mailer Quota',
+    'Remaining daily MailApp quota: ' + quota + ' recipient(s).\nCurrent Reply-To: ' + (replyTo || '(none set)'),
+    ui.ButtonSet.OK
+  );
+}
+
+function setVoucherReplyToMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var current = getVoucherReplyTo_();
+  var resp = ui.prompt(
+    'Set Reply-To Email',
+    'Enter the Reply-To email address for Voucher Mailer (current: ' + (current || 'none') + '):',
+    ui.ButtonSet.OK_CANCEL
+  );
+  if (resp.getSelectedButton() !== ui.Button.OK) return;
+  var email = resp.getResponseText().trim();
+  if (!isValidEmailAddress_(email)) {
+    ui.alert('Invalid Email', 'Please enter a valid email address.', ui.ButtonSet.OK);
+    return;
+  }
+  PropertiesService.getScriptProperties().setProperty('REPLY_TO_EMAIL', email);
+  ui.alert('Saved', 'Reply-To email updated to: ' + email, ui.ButtonSet.OK);
+}
+
+function sendTestVoucherEmailMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Vouchers');
+  if (!sheet || sheet.getLastRow() < 2) {
+    ui.alert('Vouchers Tab Empty', 'Please import vouchers into the Vouchers tab first.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var myEmail = Session.getActiveUser().getEmail();
+  if (!isValidEmailAddress_(myEmail)) {
+    ui.alert('No Owner Email', 'Could not determine your Google account email for the test send.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var rowVals = sheet.getRange(2, 1, 1, VOUCHERS_HEADERS.length).getValues()[0];
+  var sample = {
+    code: unsanitizeCell_(rowVals[0]).trim().toUpperCase(),
+    discountPercent: normalizeVoucherPercent_(rowVals[1]),
+    surveyLanguage: cleanStr_(rowVals[3], 20) || 'English',
+  };
+  if (!sample.code) {
+    ui.alert('Row 1 Empty', 'Row 2 (first voucher row) has no Code.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var quota = MailApp.getRemainingDailyQuota();
+  if (quota < 1) {
+    ui.alert('Quota Reached', 'Remaining daily MailApp quota is 0. Try again after 24 hours.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var msg = buildVoucherEmailTemplate_(sample);
+  var replyTo = getVoucherReplyTo_();
+  MailApp.sendEmail({
+    to: myEmail,
+    subject: '[TEST] ' + msg.subject,
+    body: msg.plainBody,
+    htmlBody: msg.htmlBody,
+    name: VOUCHER_SENDER_NAME,
+    replyTo: replyTo || myEmail,
+  });
+
+  ui.alert(
+    'Test Email Sent',
+    'Sent test email using Row 1 (' + sample.code + ', ' + sample.surveyLanguage + ') to your own address: ' + myEmail + '\nRemaining quota: ' + MailApp.getRemainingDailyQuota(),
+    ui.ButtonSet.OK
+  );
+}
+
+function sendUnsentVoucherEmailsMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Vouchers');
+  if (!sheet || sheet.getLastRow() < 2) {
+    ui.alert('Vouchers Tab Empty', 'Please import vouchers into the Vouchers tab first.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var startMs = new Date().getTime();
+  var lastRow = sheet.getLastRow();
+  var rows = sheet.getRange(2, 1, lastRow - 1, VOUCHERS_HEADERS.length).getValues();
+
+  var sentEmails = {};
+  var eligibleCount = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var em = unsanitizeCell_(rows[i][2]).trim().toLowerCase();
+    var eStatus = String(rows[i][7] || '').trim().toLowerCase();
+    var vStatus = String(rows[i][4] || 'Unused').trim().toLowerCase();
+    var code = unsanitizeCell_(rows[i][0]).trim();
+    if (eStatus === 'sent' && em) {
+      sentEmails[em] = true;
+    } else if (eStatus !== 'sent' && vStatus !== 'used' && code && isValidEmailAddress_(em) && !sentEmails[em]) {
+      eligibleCount++;
+    }
+  }
+
+  var quotaBefore = MailApp.getRemainingDailyQuota();
+  if (eligibleCount === 0) {
+    ui.alert('Nothing to Send', 'No eligible unsent, unused voucher rows remain.', ui.ButtonSet.OK);
+    return;
+  }
+  if (quotaBefore <= 0) {
+    ui.alert('Daily Quota Reached', 'MailApp.getRemainingDailyQuota() is 0. Please run again after 24 hours.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var confirm = ui.alert(
+    'Confirm Voucher Mailer Send',
+    'Eligible unsent vouchers: ' + eligibleCount + '\nRemaining daily email quota: ' + quotaBefore + '\n\nSend 1 email per recipient (1s pause between sends) now?',
+    ui.ButtonSet.YES_NO
+  );
+  if (confirm !== ui.Button.YES) return;
+
+  var replyTo = getVoucherReplyTo_();
+  var sentCount = 0;
+  var skippedCount = 0;
+  var failedCount = 0;
+  var stoppedReason = '';
+
+  for (var r = 0; r < rows.length; r++) {
+    var sheetRow = r + 2;
+    var rowEmailStatus = String(rows[r][7] || '').trim();
+    if (rowEmailStatus.toLowerCase() === 'sent') continue;
+
+    var rowCode = unsanitizeCell_(rows[r][0]).trim().toUpperCase();
+    var rowEmail = unsanitizeCell_(rows[r][2]).trim();
+    var rowEmailNorm = rowEmail.toLowerCase();
+    var rowStatus = String(rows[r][4] || 'Unused').trim().toLowerCase();
+
+    if (!rowCode) {
+      sheet.getRange(sheetRow, 8, 1, 3).setValues([['Skipped', '', 'Empty voucher code']]);
+      skippedCount++;
+      continue;
+    }
+    if (rowStatus === 'used') {
+      sheet.getRange(sheetRow, 8, 1, 3).setValues([['Skipped', '', 'Voucher already Used']]);
+      skippedCount++;
+      continue;
+    }
+    if (!isValidEmailAddress_(rowEmail)) {
+      sheet.getRange(sheetRow, 8, 1, 3).setValues([['Skipped', '', 'Invalid or empty email']]);
+      skippedCount++;
+      continue;
+    }
+    if (sentEmails[rowEmailNorm]) {
+      sheet.getRange(sheetRow, 8, 1, 3).setValues([['Skipped', '', 'Duplicate email address']]);
+      skippedCount++;
+      continue;
+    }
+
+    if (MailApp.getRemainingDailyQuota() <= 0) {
+      stoppedReason = 'Daily MailApp quota reached (0 remaining). Run again after 24 hours to continue.';
+      break;
+    }
+    if (new Date().getTime() - startMs > 270000) {
+      stoppedReason = 'Paused safely before Apps Script 6-minute execution limit. Run again to continue.';
+      break;
+    }
+
+    try {
+      var msg = buildVoucherEmailTemplate_({
+        code: rowCode,
+        discountPercent: rows[r][1],
+        surveyLanguage: rows[r][3],
+      });
+      MailApp.sendEmail({
+        to: rowEmail,
+        subject: msg.subject,
+        body: msg.plainBody,
+        htmlBody: msg.htmlBody,
+        name: VOUCHER_SENDER_NAME,
+        replyTo: replyTo || undefined,
+      });
+      var sentNow = new Date();
+      sheet.getRange(sheetRow, 8, 1, 3).setValues([['Sent', sentNow, '']]);
+      sheet.getRange(sheetRow, 9).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+      sentEmails[rowEmailNorm] = true;
+      sentCount++;
+      Utilities.sleep(1000);
+    } catch (err) {
+      var errMsg = err && err.message ? String(err.message) : 'MailApp send failed';
+      sheet.getRange(sheetRow, 8, 1, 3).setValues([['Failed', '', sanitizeCell_(errMsg)]]);
+      failedCount++;
+    }
+  }
+
+  var quotaLeft = MailApp.getRemainingDailyQuota();
+  ui.alert(
+    'Voucher Mailer Summary',
+    'Sent: ' + sentCount +
+    '\nSkipped: ' + skippedCount +
+    '\nFailed: ' + failedCount +
+    '\nRemaining daily quota: ' + quotaLeft +
+    (stoppedReason ? '\n\n' + stoppedReason : ''),
+    ui.ButtonSet.OK
+  );
 }

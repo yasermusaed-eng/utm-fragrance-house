@@ -14,6 +14,7 @@ import {
 import { useCart } from '../context/CartContext';
 import { formatRM, getTierName } from '../config/fragranceConfig';
 import { PRODUCTS } from '../data/fragrances';
+import { useOverlayLock } from '../utils/overlayManager';
 import { ProductMedia } from './ProductMedia';
 
 interface CartDrawerProps {
@@ -33,6 +34,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
     clearCart,
   } = useCart();
 
+  useOverlayLock(isDrawerOpen, 'cart-drawer');
+
   const handleBrowseCollection = () => {
     setDrawerOpen(false);
     if (onBrowseCollection) {
@@ -45,26 +48,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
   return (
     <MotionConfig reducedMotion="user">
       <Dialog.Root open={isDrawerOpen} onOpenChange={setDrawerOpen}>
-        <AnimatePresence>
-          {isDrawerOpen && (
-            <Dialog.Portal forceMount>
-              <Dialog.Overlay asChild>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-50 bg-black/80"
-                />
-              </Dialog.Overlay>
+        {isDrawerOpen && (
+          <Dialog.Portal>
+            <Dialog.Overlay asChild>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-50 bg-black/80"
+              />
+            </Dialog.Overlay>
 
-              <Dialog.Content asChild>
-                <motion.div
-                  initial={{ x: '100%' }}
-                  animate={{ x: 0 }}
-                  exit={{ x: '100%' }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  data-testid="cart-drawer"
+            <Dialog.Content asChild>
+              <motion.div
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+                data-testid="cart-drawer"
                   className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md surface-modal border-l border-[#D4AF37]/35 flex flex-col focus:outline-none"
                 >
                   {/* Header */}
@@ -317,11 +317,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                       </div>
                     </div>
                   )}
-                </motion.div>
-              </Dialog.Content>
-            </Dialog.Portal>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
       </Dialog.Root>
     </MotionConfig>
   );

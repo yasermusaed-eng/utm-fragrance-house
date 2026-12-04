@@ -1,17 +1,19 @@
 import React, {
   Suspense,
-  lazy,
   useCallback,
   useState,
   type RefObject,
 } from 'react';
 import { List, ShoppingBag, Sparkle } from '@phosphor-icons/react';
 import { BrandEmblem } from './BrandEmblem';
+import { ErrorBoundary } from './ErrorBoundary';
 import { MENU_NAV_ITEMS, type PageId } from '../config/navigation';
 import { useCartActions, useCartBadge } from '../context/CartContext';
+import { lazyWithRetry, preloadCriticalOverlays } from '../utils/lazyWithRetry';
 
-const MobileMenuDrawer = lazy(() =>
-  import('./MobileMenuDrawer').then((m) => ({ default: m.MobileMenuDrawer }))
+const MobileMenuDrawer = lazyWithRetry(
+  () => import('./MobileMenuDrawer').then((m) => ({ default: m.MobileMenuDrawer })),
+  'MobileMenuDrawer'
 );
 
 interface NavbarProps {
@@ -28,7 +30,7 @@ const PROGRESS_BAR_STYLE: React.CSSProperties = {
 };
 
 const prefetchCartDrawer = () => {
-  void import('./CartDrawer');
+  preloadCriticalOverlays();
 };
 
 const CartBadgeButton: React.FC = React.memo(() => {
@@ -176,15 +178,21 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
       </div>
 
       {hasOpenedMobileMenu && (
-        <Suspense fallback={null}>
-          <MobileMenuDrawer
-            open={mobileMenuOpen}
-            onOpenChange={setMobileMenuOpen}
-            activePage={activePage}
-            onSelectPage={onNavigatePage}
-            onOpenOrder={onOpenOrder}
-          />
-        </Suspense>
+        <ErrorBoundary
+          variant="overlay"
+          title="Menu"
+          onReset={() => setMobileMenuOpen(false)}
+        >
+          <Suspense fallback={null}>
+            <MobileMenuDrawer
+              open={mobileMenuOpen}
+              onOpenChange={setMobileMenuOpen}
+              activePage={activePage}
+              onSelectPage={onNavigatePage}
+              onOpenOrder={onOpenOrder}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {/* Flat Champagne-Gold Scroll Progress Hairline */}

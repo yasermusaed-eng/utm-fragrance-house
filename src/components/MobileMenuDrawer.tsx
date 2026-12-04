@@ -5,6 +5,7 @@ import { BrandEmblem } from './BrandEmblem';
 import { DROP_CONFIG } from '../config/fragranceConfig';
 import { MENU_NAV_ITEMS, type PageId } from '../config/navigation';
 import { useCartActions, useCartBadge } from '../context/CartContext';
+import { useOverlayLock } from '../utils/overlayManager';
 
 interface MobileMenuDrawerProps {
   open: boolean;
@@ -23,6 +24,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
 }) => {
   const totalItems = useCartBadge();
   const { openDrawer } = useCartActions();
+  useOverlayLock(open, 'mobile-menu-drawer');
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

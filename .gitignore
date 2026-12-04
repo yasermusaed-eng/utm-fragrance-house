@@ -28,3 +28,6 @@ dist-ssr
 .env
 credentials.json
 token.json
+
+# Customer voucher exports (never commit customer emails)
+vouchers-export.csv

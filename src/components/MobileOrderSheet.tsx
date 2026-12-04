@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   CaretDown,
@@ -11,7 +11,7 @@ import {
   WarningCircle,
   X,
 } from '@phosphor-icons/react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   INTENSE_OIL_PERCENT,
   OIL_CONCENTRATION,
@@ -34,7 +34,7 @@ import { type PageId } from '../config/navigation';
 import { useCart } from '../context/CartContext';
 import { usePublicStock } from '../context/StockContext';
 import { CHECKOUT_HUBS } from '../data/checkoutConfig';
-import { validatePromoCode, markCodeAsUsed, type DiscountCode } from '../data/discountCodes';
+import { validateVoucherInSheets, type DiscountCode } from '../utils/sheetsApi';
 import { PRODUCTS, SIZE_OPTIONS, type BottleSize } from '../data/fragrances';
 import { validateMalaysianPhone, validateOptionalEmail } from '../utils/checkoutValidation';
 import { disposeConfettiBurst, fireManagedConfetti } from '../utils/confettiBurst';
@@ -52,9 +52,12 @@ import {
   type OrderRecord,
 } from '../utils/orderTracker';
 import { CheckoutFaqBox } from './checkoutShared';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useOverlayLock } from '../utils/overlayManager';
 
-const ReceiptView = lazy(() =>
-  import('./ReceiptView').then((m) => ({ default: m.ReceiptView }))
+const ReceiptView = lazyWithRetry(
+  () => import('./ReceiptView').then((m) => ({ default: m.ReceiptView })),
+  'ReceiptView'
 );
 
 interface MobileOrderSheetProps {
@@ -71,6 +74,7 @@ interface FieldErrors {
 export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({ onNavigatePage }) => {
   const { isCheckoutOpen, setCheckoutOpen } = useCart();
 
+  useOverlayLock(isCheckoutOpen, 'mobile-order-sheet');
   useEffect(() => () => disposeConfettiBurst(), []);
 
   const handleOpenChange = (open: boolean) => {
@@ -83,14 +87,12 @@ export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({ onNavigatePa
   return (
     <MotionConfig reducedMotion="user">
       <Dialog.Root open={isCheckoutOpen} onOpenChange={handleOpenChange}>
-        <AnimatePresence>
-          {isCheckoutOpen && (
-            <MobileOrderSheetContent
-              onClose={() => handleOpenChange(false)}
-              onNavigatePage={onNavigatePage}
-            />
-          )}
-        </AnimatePresence>
+        {isCheckoutOpen && (
+          <MobileOrderSheetContent
+            onClose={() => handleOpenChange(false)}
+            onNavigatePage={onNavigatePage}
+          />
+        )}
       </Dialog.Root>
     </MotionConfig>
   );
@@ -167,6 +169,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const [appliedPromo, setAppliedPromo] = useState<DiscountCode | null>(null);
   const [promoError, setPromoError] = useState<string>('');
   const [promoSuccess, setPromoSuccess] = useState<string>('');
+  const [isApplyingPromo, setIsApplyingPromo] = useState<boolean>(false);
 
   const [touched, setTouched] = useState<{ name: boolean; phone: boolean; email: boolean }>({
     name: false,
@@ -351,23 +354,30 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
     nameInputRef.current?.focus();
   };
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = async () => {
+    if (isApplyingPromo) return;
     setPromoError('');
     setPromoSuccess('');
     if (!promoInput.trim()) {
       setPromoError('Please enter a survey discount code.');
       return;
     }
-    const result = validatePromoCode(promoInput);
-    if (!result.isValid || !result.discount) {
-      setPromoError(result.message);
-      return;
+    setIsApplyingPromo(true);
+    try {
+      const result = await validateVoucherInSheets(promoInput);
+      if (!result.isValid || !result.discount) {
+        setAppliedPromo(null);
+        setPromoError(result.message);
+        return;
+      }
+      setAppliedPromo(result.discount);
+      const savedRm = Math.round(preDiscountTotal * (result.discount.discountPercent / 100));
+      setPromoSuccess(
+        `Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
+      );
+    } finally {
+      setIsApplyingPromo(false);
     }
-    setAppliedPromo(result.discount);
-    const savedRm = Math.round(preDiscountTotal * (result.discount.discountPercent / 100));
-    setPromoSuccess(
-      `Applied (${result.discount.discountPercent}% off · -${formatRM(savedRm)})`
-    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -479,6 +489,13 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         });
         return;
       }
+      if (syncedOrder.voucherRejected) {
+        setAppliedPromo(null);
+        setPromoSuccess('');
+        setPromoError(syncedOrder.rejectionMessage || 'This code has already been used');
+        setShowExtras(true);
+        return;
+      }
       if (syncedOrder.serverStockBySize) {
         applyServerStockSnapshot(syncedOrder.serverStockBySize);
       }
@@ -491,10 +508,6 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         deliveryArea,
       });
       setHasRememberedPrefs(true);
-
-      if (appliedPromo) {
-        markCodeAsUsed(appliedPromo.code, syncedOrder.id);
-      }
 
       if (!isCartEmpty) {
         clearCart();
@@ -515,12 +528,11 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const slotCapError = errors.capacity || '';
 
   return (
-    <Dialog.Portal forceMount>
+    <Dialog.Portal>
       <Dialog.Overlay asChild>
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           className="no-print fixed inset-0 z-50 bg-black/82"
         />
@@ -529,7 +541,6 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         <motion.div
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
-          exit={{ y: '100%' }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
           data-testid="mobile-order-sheet"
           style={{
@@ -1152,10 +1163,11 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           />
                           <button
                             type="button"
-                            onClick={handleApplyPromo}
-                            className="btn-gold-outline min-h-[48px] px-4 rounded-lg text-xs uppercase tracking-wider shrink-0 cursor-pointer"
+                            onClick={() => void handleApplyPromo()}
+                            disabled={isApplyingPromo}
+                            className="btn-gold-outline min-h-[48px] px-4 rounded-lg text-xs uppercase tracking-wider shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                           >
-                            Apply
+                            {isApplyingPromo ? 'Checking...' : 'Apply'}
                           </button>
                         </div>
                         {promoError && (

@@ -163,6 +163,7 @@ export interface OrderRecord {
   extraOrderCost?: number;
   rejectedByStock?: boolean;
   stockRejected?: boolean;
+  voucherRejected?: boolean;
   rejectionMessage?: string;
   serverStockBySize?: StockBySizeSnapshot;
 }
@@ -737,6 +738,16 @@ export async function submitOrderWithResilientSync(
       stockRejected: true,
       rejectionMessage: res.error || 'Selected bottle size has run out.',
       serverStockBySize: res.stockBySize,
+    };
+  }
+
+  if (!res.ok && res.voucherError) {
+    removePendingRetryOrder(clientRequestId);
+    removeStoredOrderById(order.localId || order.id);
+    return {
+      ...order,
+      voucherRejected: true,
+      rejectionMessage: res.error || 'This code has already been used',
     };
   }
 

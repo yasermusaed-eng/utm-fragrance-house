@@ -34,6 +34,25 @@ export function clearFounderSessionToken(): void {
   }
 }
 
+export interface VoucherRecord {
+  code: string;
+  discountPercent: number;
+  email: string;
+  surveyLanguage: string;
+  status: 'Unused' | 'Used';
+  usedAt?: string;
+  orderId?: string;
+  emailStatus?: string;
+  emailSentAt?: string;
+  emailError?: string;
+  notes?: string;
+}
+
+export interface DiscountCode {
+  code: string;
+  discountPercent: number;
+}
+
 export interface SheetsPostResponse {
   ok: boolean;
   error?: string;
@@ -41,12 +60,20 @@ export interface SheetsPostResponse {
   unauthorized?: boolean;
   duplicate?: boolean;
   stockError?: boolean;
+  voucherError?: boolean;
+  valid?: boolean;
+  used?: boolean;
+  code?: string;
+  discountPercent?: number;
+  oldCode?: string;
+  newCode?: string;
   shortfall50ml?: boolean;
   orderId?: string;
   certificateRange?: string;
   status?: OrderRecord['status'];
   order?: OrderRecord;
   orders?: OrderRecord[];
+  vouchers?: VoucherRecord[];
   labStock?: LabInventoryStock;
   stockBySize?: StockBySizeSnapshot;
   costSettings?: CostSettings;
@@ -226,6 +253,7 @@ export interface DashboardSheetsPayload {
   error?: string;
   unauthorized?: boolean;
   orders?: OrderRecord[];
+  vouchers?: VoucherRecord[];
   labStock?: LabInventoryStock;
   stockBySize?: StockBySizeSnapshot;
   costSettings?: CostSettings;
@@ -289,6 +317,63 @@ export async function saveLabStockInSheets(
       action: 'saveStock',
       token: token.trim(),
       stock,
+    },
+    12000
+  );
+}
+
+export async function validateVoucherInSheets(inputCode: string): Promise<{
+  isValid: boolean;
+  used?: boolean;
+  discount?: DiscountCode;
+  message: string;
+}> {
+  const normalized = inputCode.trim().toUpperCase();
+  if (!normalized) {
+    return { isValid: false, message: 'Please enter a voucher code.' };
+  }
+  if (!SHEETS_WEBAPP_URL) {
+    return {
+      isValid: false,
+      message: 'Voucher verification is unavailable right now. Please try again later.',
+    };
+  }
+
+  const res = await postToSheets(
+    {
+      action: 'validateVoucher',
+      code: normalized,
+    },
+    10000
+  );
+
+  if (res.ok && res.valid && res.discountPercent) {
+    return {
+      isValid: true,
+      discount: {
+        code: res.code || normalized,
+        discountPercent: res.discountPercent,
+      },
+      message: `VIP ${res.discountPercent}% Survey Reward Applied! (-${res.discountPercent}%)`,
+    };
+  }
+
+  return {
+    isValid: false,
+    used: Boolean(res.used),
+    message: res.error || 'Could not verify voucher code. Please try again.',
+  };
+}
+
+export async function reissueVoucherInSheets(
+  token: string,
+  code: string
+): Promise<SheetsPostResponse> {
+  return postToSheets(
+    {
+      action: 'reissueVoucher',
+      token: token.trim(),
+      code: code.trim().toUpperCase(),
     },
     12000
   );

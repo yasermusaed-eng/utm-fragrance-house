@@ -21,6 +21,7 @@ import {
 } from '@phosphor-icons/react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BrandEmblem } from './BrandEmblem';
+import { useOverlayLock } from '../utils/overlayManager';
 import {
   clearStoredOrders,
   computeOperationsSummary,
@@ -43,12 +44,13 @@ import {
   fetchDashboardFromSheets,
   getFounderSessionToken,
   isSheetsConfigured,
+  reissueVoucherInSheets,
   saveLabStockInSheets,
   updateCustomCostInSheets,
   updateOrderStatusInSheets,
+  type VoucherRecord,
 } from '../utils/sheetsApi';
 import { computeProfitDashboardMetrics } from '../utils/profitAnalytics';
-import { SURVEY_DISCOUNT_CODES, getUsedCodesMap } from '../data/discountCodes';
 import {
   OIL_CONCENTRATION,
   DROP_CONFIG,
@@ -86,7 +88,8 @@ export const FounderDashboardModal: React.FC<FounderDashboardModalProps> = ({
   const [summary, setSummary] = useState(() => getOperationsSummary());
   const [activeTab, setActiveTab] = useState<'inventory' | 'orders' | 'vouchers'>('inventory');
   const [voucherSearch, setVoucherSearch] = useState<string>('');
-  const [usedCodesMap, setUsedCodesMap] = useState<Record<string, string>>({});
+  const [vouchers, setVouchers] = useState<VoucherRecord[]>([]);
+  const [reissuingCode, setReissuingCode] = useState<string | null>(null);
   const [confirmClearOrders, setConfirmClearOrders] = useState<boolean>(false);
   const [dashboardNotice, setDashboardNotice] = useState<string>('');
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -129,7 +132,7 @@ export const FounderDashboardModal: React.FC<FounderDashboardModalProps> = ({
     }
     setSummary(computeOperationsSummary(sheetOrders, sheetStock, extraCost, incomingSettings));
     setStockForm(sheetStock);
-    setUsedCodesMap(getUsedCodesMap());
+    setVouchers(Array.isArray(payload.vouchers) ? payload.vouchers : []);
     setLastUpdated(new Date());
     setFetchError(null);
   }, []);
@@ -144,7 +147,7 @@ export const FounderDashboardModal: React.FC<FounderDashboardModalProps> = ({
         setActiveLabStock(loadedStock);
         setCostSettings(DEFAULT_COST_SETTINGS);
         setSummary(loadedSummary);
-        setUsedCodesMap(getUsedCodesMap());
+        setVouchers([]);
         setStockForm(loadedSummary.labStock);
         setLastUpdated(new Date());
         setFetchError(null);
@@ -180,6 +183,8 @@ export const FounderDashboardModal: React.FC<FounderDashboardModalProps> = ({
     },
     [applySheetPayload, sheetsConfigured]
   );
+
+  useOverlayLock(isOpen, 'founder-dashboard-modal');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -511,23 +516,20 @@ Could you please confirm your reservation? Thank you! 🙏`;
     document.body.removeChild(link);
   };
 
-  // Export 129 VIP Vouchers CSV for Mail Merge
+  // Export live Sheet Vouchers CSV
   const handleExportVouchersCSV = () => {
-    const vouchersList = Object.values(SURVEY_DISCOUNT_CODES);
-    const headers = ['Email', 'Discount_Code', 'Discount_Percent', 'Survey_Language', 'Status', 'Redeemed_Details'];
-    const rows = vouchersList.map(v => {
-      const redeemed = usedCodesMap[v.code];
-      return [
-        v.email,
-        v.code,
-        `${SURVEY_DISCOUNT_PERCENT}%`,
-        v.surveyLanguage,
-        redeemed ? 'Redeemed' : 'Unused',
-        `"${redeemed || ''}"`
-      ];
-    });
+    const headers = ['Email', 'Discount_Code', 'Discount_Percent', 'Survey_Language', 'Status', 'Used_At', 'Order_ID'];
+    const rows = vouchers.map((v) => [
+      v.email,
+      v.code,
+      `${v.discountPercent}%`,
+      v.surveyLanguage,
+      v.status,
+      `"${v.usedAt || ''}"`,
+      `"${v.orderId || ''}"`,
+    ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
@@ -537,6 +539,40 @@ Could you please confirm your reservation? Thank you! 🙏`;
     document.body.removeChild(link);
   };
 
+  const handleReissueVoucher = async (code: string) => {
+    if (reissuingCode) return;
+    if (!sheetsConfigured) {
+      setDashboardNotice('Connect Google Sheets Web App URL to reissue vouchers.');
+      return;
+    }
+    const token = getFounderSessionToken();
+    if (!token) {
+      clearFounderSessionToken();
+      onRequireAuth?.();
+      return;
+    }
+
+    setReissuingCode(code);
+    try {
+      const res = await reissueVoucherInSheets(token, code);
+      if (res.unauthorized) {
+        clearFounderSessionToken();
+        onRequireAuth?.();
+        return;
+      }
+      if (!res.ok) {
+        setDashboardNotice(res.error || `Could not reissue ${code}.`);
+        return;
+      }
+      if (Array.isArray(res.vouchers)) {
+        setVouchers(res.vouchers);
+      }
+      setDashboardNotice(`Reissued ${res.oldCode || code} -> New code: ${res.newCode}`);
+    } finally {
+      setReissuingCode(null);
+    }
+  };
+
   const handleConfirmClearOrders = () => {
     clearStoredOrders();
     setConfirmClearOrders(false);
@@ -544,11 +580,11 @@ Could you please confirm your reservation? Thank you! 🙏`;
     refreshData();
   };
 
-  // Vouchers list computation (memoized)
-  const allVouchers = useMemo(() => Object.values(SURVEY_DISCOUNT_CODES), []);
+  // Vouchers list computation (memoized from Google Sheet Vouchers tab)
+  const allVouchers = vouchers;
   const redeemedVouchersCount = useMemo(
-    () => allVouchers.filter((v) => !!usedCodesMap[v.code]).length,
-    [allVouchers, usedCodesMap]
+    () => allVouchers.filter((v) => v.status === 'Used').length,
+    [allVouchers]
   );
   const filteredVouchers = useMemo(() => {
     const q = voucherSearch.trim().toLowerCase();
@@ -1793,7 +1829,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                       <span>Survey VIP {SURVEY_DISCOUNT_PERCENT}% Voucher Registry ({allVouchers.length} Total)</span>
                     </h4>
                     <p className="text-xs text-[#B8A79A] mt-0.5">
-                      129 unique students from the campus surveys. Each code is one-time use only.
+                      Live single source of truth from the Google Sheet Vouchers tab. Each code is one-time use only.
                     </p>
                   </div>
 
@@ -1848,39 +1884,61 @@ Could you please confirm your reservation? Thank you! 🙏`;
                         <th className="py-2.5 px-3">Language</th>
                         <th className="py-2.5 px-3">Discount</th>
                         <th className="py-2.5 px-3">Status</th>
+                        <th className="py-2.5 px-3">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#D4AF37]/15 bg-[#140306]">
-                      {filteredVouchers.map(v => {
-                        const isRedeemed = !!usedCodesMap[v.code];
-                        return (
-                          <tr key={v.code} className="hover:bg-white/[0.02]">
-                            <td className="py-2.5 px-3 font-mono text-[#D4AF37] font-semibold">
-                              {v.code}
-                            </td>
-                            <td className="py-2.5 px-3 text-white">
-                              {v.email}
-                            </td>
-                            <td className="py-2.5 px-3 text-[#B8A79A]">
-                              {v.surveyLanguage}
-                            </td>
-                            <td className="py-2.5 px-3 font-semibold text-emerald-400 lining-nums">
-                              {v.discountPercent}% OFF
-                            </td>
-                            <td className="py-2.5 px-3">
-                              {isRedeemed ? (
-                                <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-950/80 text-amber-300 border border-amber-500/30">
-                                  Redeemed: {usedCodesMap[v.code]}
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
-                                  Unused (Active)
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {filteredVouchers.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-6 px-3 text-center text-[#B8A79A]">
+                            {sheetsConfigured
+                              ? 'No vouchers found in the Vouchers tab yet.'
+                              : 'Connect Google Sheets Web App URL to load live vouchers.'}
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredVouchers.map((v) => {
+                          const isRedeemed = v.status === 'Used';
+                          const isReissuing = reissuingCode === v.code;
+                          return (
+                            <tr key={v.code} className="hover:bg-white/[0.02]">
+                              <td className="py-2.5 px-3 font-mono text-[#D4AF37] font-semibold">
+                                {v.code}
+                              </td>
+                              <td className="py-2.5 px-3 text-white">
+                                {v.email}
+                              </td>
+                              <td className="py-2.5 px-3 text-[#B8A79A]">
+                                {v.surveyLanguage}
+                              </td>
+                              <td className="py-2.5 px-3 font-semibold text-emerald-400 lining-nums">
+                                {v.discountPercent}% OFF
+                              </td>
+                              <td className="py-2.5 px-3">
+                                {isRedeemed ? (
+                                  <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-950/80 text-amber-300 border border-amber-500/30">
+                                    Used{v.orderId ? ` · ${v.orderId}` : v.usedAt ? ` · ${String(v.usedAt).slice(0, 10)}` : ''}
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
+                                    Unused
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <button
+                                  type="button"
+                                  disabled={Boolean(reissuingCode)}
+                                  onClick={() => void handleReissueVoucher(v.code)}
+                                  className="btn-gold-outline min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                                >
+                                  {isReissuing ? 'Reissuing...' : 'Reissue code'}
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1892,7 +1950,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 ? 'Raw materials update automatically as orders are placed. Use "Edit Initial Stock" to adjust starting inventory.'
                 : activeTab === 'orders'
                   ? 'Tip: If a customer ignores you on WhatsApp, switch their status to "Ghosted" to immediately free their bottle slot.'
-                  : 'All 129 survey codes are registered. The website rejects invalid codes and prevents reusing codes.'}
+                  : 'Vouchers are validated and redeemed atomically in the Google Sheet under LockService.'}
             </p>
           </div>
 

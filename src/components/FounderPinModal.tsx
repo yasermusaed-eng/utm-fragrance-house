@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { DownloadSimple, Lock, ShieldCheck, WarningCircle, X } from '@phosphor-icons/react';
 import { downloadOrdersBackupJson, getStoredOrders } from '../utils/orderTracker';
+import { useOverlayLock } from '../utils/overlayManager';
 import {
   type DashboardSheetsPayload,
   fetchDashboardFromSheets,
@@ -25,6 +26,7 @@ export const FounderPinModal: React.FC<FounderPinModalProps> = ({
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  useOverlayLock(isOpen, 'founder-pin-modal');
 
   const sheetsConfigured = isSheetsConfigured();
   const localOrdersCount = isOpen && !sheetsConfigured ? getStoredOrders().length : 0;
