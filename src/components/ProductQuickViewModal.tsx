@@ -79,9 +79,9 @@ const QuickViewBody: React.FC<{
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 max-h-[90vh] overflow-y-auto">
+    <div className="flex flex-col md:grid md:grid-cols-12 max-h-[90dvh] overflow-y-auto overscroll-contain">
       {/* Left: Larger Showcase Image */}
-      <div className="md:col-span-5 relative aspect-square md:aspect-auto md:min-h-[420px] bg-[#100205] border-b md:border-b-0 md:border-r border-[#D4AF37]/25 overflow-hidden">
+      <div className="shrink-0 w-full md:col-span-5 relative aspect-square md:aspect-auto md:min-h-[420px] bg-[#100205] border-b md:border-b-0 md:border-r border-[#D4AF37]/25 overflow-hidden">
         <ProductMedia
           src={product.image}
           alt={`${product.name} — ${getTierName(selectedOil)} (${selectedOil}% oil) larger preview`}
@@ -105,8 +105,8 @@ const QuickViewBody: React.FC<{
       </div>
 
       {/* Right: Product Details, Notes & Add to Cart */}
-      <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
-        <div className="space-y-4 pr-8">
+      <div className="shrink-0 md:shrink md:col-span-7 p-5 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="space-y-4 md:pr-8">
           <div className="space-y-2">
             {hasSiblings && (
               <div className="flex items-center gap-2 mb-1">

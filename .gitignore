@@ -31,3 +31,4 @@ token.json
 
 # Customer voucher exports (never commit customer emails)
 vouchers-export.csv
+vouchers-import.csv
