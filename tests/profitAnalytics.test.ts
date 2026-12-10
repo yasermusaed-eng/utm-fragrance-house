@@ -282,3 +282,40 @@ test('custom blends: uncosted waits in revenue & excluded from profit; entering 
   assert.ok(Math.abs((analyzedCosted.cost ?? 0) - expectedCustomCost) < 1e-12);
   assert.ok(Math.abs((analyzedCosted.profit ?? 0) - (50 - expectedCustomCost)) < 1e-12);
 });
+
+test('UTM Hostels RM 3 delivery adds to order total and populates hostels delivery zone', () => {
+  const hostelOrder = makeOrder({
+    id: 'ORD-HOSTEL-1',
+    status: 'Paid',
+    deliveryArea: 'UTM Hostels',
+    deliveryFee: 3,
+    collegeHostel: 'Kolej Tun Fatimah (KTF)',
+    items: [
+      {
+        type: 'standard',
+        fragranceId: 'dior-sauvage',
+        fragranceName: 'Dior Sauvage',
+        fullName: 'Dior Sauvage',
+        brand: 'Dior',
+        size: '30ml',
+        tierName: 'Nuza Signature',
+        concentration: 30,
+        price: 49,
+        quantity: 1,
+      },
+    ],
+    originalPrice: 49,
+    totalPrice: 52, // RM 49 bottle + RM 3 delivery
+    totalBottles: 1,
+  });
+
+  const metrics = computeProfitDashboardMetrics([hostelOrder], BASE_STOCK, DEFAULT_COST_SETTINGS);
+  assert.equal(metrics.realizedRevenue, 52);
+  const hostelZone = metrics.byDeliveryZone.find((z) => z.key === 'hostels');
+  assert.ok(hostelZone);
+  assert.equal(hostelZone.orders, 1);
+  assert.equal(hostelZone.revenue, 52);
+  const dior = metrics.byPerfume.find((p) => p.key === 'Dior Sauvage');
+  assert.ok(dior);
+  assert.equal(dior.revenue, 49);
+});

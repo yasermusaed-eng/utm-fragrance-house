@@ -276,7 +276,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onBrowseCollection }) =>
                             Subtotal
                           </span>
                           <span className="text-xs text-[#B8A79A]">
-                            RM 0 campus pickup at designated hubs
+                            RM 0 campus pickup · RM 3 UTM Hostels
                           </span>
                         </div>
                         <span

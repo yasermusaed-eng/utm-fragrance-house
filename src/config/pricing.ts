@@ -254,8 +254,10 @@ export const INITIAL_BOTTLE_STOCK_BY_SIZE = {
 } as const;
 
 /**
- * Free delivery areas (easy to edit in one place).
- * "Other area" keeps existing campus pickup flow unchanged without inventing fees.
+ * Delivery areas & fees (Single Source of Truth).
+ * - Melawis Apartments & Desa Skudai: Free delivery (RM 0)
+ * - UTM Hostels (all residential colleges): RM 3 per delivery
+ * - "Other area" keeps existing campus pickup flow unchanged (RM 0)
  */
 export const FREE_DELIVERY_AREAS = [
   'Melawis Apartments',
@@ -263,15 +265,46 @@ export const FREE_DELIVERY_AREAS = [
 ] as const;
 
 export type FreeDeliveryArea = (typeof FREE_DELIVERY_AREAS)[number];
+export const UTM_HOSTELS_DELIVERY_AREA = 'UTM Hostels' as const;
+export const UTM_HOSTELS_DELIVERY_FEE = 3 as const;
 export const OTHER_DELIVERY_AREA = 'Other area' as const;
-export type DeliveryAreaOption = FreeDeliveryArea | typeof OTHER_DELIVERY_AREA;
+
+export type DeliveryAreaOption =
+  | FreeDeliveryArea
+  | typeof UTM_HOSTELS_DELIVERY_AREA
+  | typeof OTHER_DELIVERY_AREA;
+
+export const DELIVERY_SELECTABLE_AREAS: readonly (
+  | FreeDeliveryArea
+  | typeof UTM_HOSTELS_DELIVERY_AREA
+)[] = [
+  ...FREE_DELIVERY_AREAS,
+  UTM_HOSTELS_DELIVERY_AREA,
+] as const;
 
 export const DELIVERY_AREA_OPTIONS: readonly DeliveryAreaOption[] = [
   ...FREE_DELIVERY_AREAS,
+  UTM_HOSTELS_DELIVERY_AREA,
   OTHER_DELIVERY_AREA,
 ] as const;
 
+export const UTM_HOSTEL_COLLEGES = [
+  'Kolej Tun Fatimah (KTF)',
+  'Kolej Tun Hussein Onn (KTHO)',
+  'Kolej Tun Razak (KTR)',
+  'Kolej Tun Dr. Ismail (KTDI)',
+  'Kolej Tuanku Canselor (KTC)',
+  'Kolej Rahman Putra (KRP)',
+  "Kolej Dato' Onn Jaafar (KDOJ)",
+  'Kolej Datin Seri Endon (KDSE)',
+  'Kolej Perdana (KP)',
+  'Kolej 9 (K9)',
+  'Kolej 10 (K10)',
+  "Scholar's Inn / UTM Residence",
+] as const;
+
 export const FREE_DELIVERY_BADGE_TEXT = 'Delivery: Free' as const;
+export const HOSTEL_DELIVERY_BADGE_TEXT = `UTM Hostels Delivery (RM ${UTM_HOSTELS_DELIVERY_FEE})` as const;
 
 export function isFreeDeliveryArea(area?: string | null): area is FreeDeliveryArea {
   return Boolean(
@@ -279,7 +312,30 @@ export function isFreeDeliveryArea(area?: string | null): area is FreeDeliveryAr
   );
 }
 
+export function isUtmHostelDeliveryArea(
+  area?: string | null
+): area is typeof UTM_HOSTELS_DELIVERY_AREA {
+  return area === UTM_HOSTELS_DELIVERY_AREA;
+}
+
+export function isDeliveryArea(
+  area?: string | null
+): area is FreeDeliveryArea | typeof UTM_HOSTELS_DELIVERY_AREA {
+  return isFreeDeliveryArea(area) || isUtmHostelDeliveryArea(area);
+}
+
+export function getDeliveryFeeRM(area?: string | null): number {
+  return isUtmHostelDeliveryArea(area) ? UTM_HOSTELS_DELIVERY_FEE : 0;
+}
+
+export function getDeliveryStatusLabel(area?: string | null): string {
+  if (isFreeDeliveryArea(area)) return FREE_DELIVERY_BADGE_TEXT;
+  if (isUtmHostelDeliveryArea(area)) return HOSTEL_DELIVERY_BADGE_TEXT;
+  return 'Campus Pickup (RM 0)';
+}
+
 export function normalizeDeliveryArea(area?: string | null): DeliveryAreaOption {
   if (isFreeDeliveryArea(area)) return area;
+  if (isUtmHostelDeliveryArea(area)) return UTM_HOSTELS_DELIVERY_AREA;
   return OTHER_DELIVERY_AREA;
 }

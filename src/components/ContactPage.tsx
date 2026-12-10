@@ -9,7 +9,6 @@ import {
   formatRM,
 } from '../config/fragranceConfig';
 import { MIN_BOTTLE_PRICE } from '../data/fragrances';
-import { usePublicStock } from '../context/StockContext';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ContactPageProps {
@@ -17,9 +16,6 @@ interface ContactPageProps {
 }
 
 export const ContactPage: React.FC<ContactPageProps> = React.memo(({ onOpenOrder }) => {
-  const { stockBySize } = usePublicStock();
-  const s30 = stockBySize['30ml'];
-  const s50 = stockBySize['50ml'];
   const directWhatsappUrl = `https://wa.me/${WHATSAPP_ORDER_PHONE}?text=${encodeURIComponent(
     `Hi NUZA Fragrance House! I have a question about ${DROP_CONFIG.dropNumber} before placing my order.`
   )}`;
@@ -31,8 +27,7 @@ export const ContactPage: React.FC<ContactPageProps> = React.memo(({ onOpenOrder
       <div className="surface-panel rounded-[10px] p-6 sm:p-8 text-left space-y-4">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#240710] border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-[0.12em] text-[#F6E3B4] lining-nums">
           <span>
-            30ml: {s30.left <= 0 ? 'Sold out' : `${s30.left} of ${s30.total} left`} · 50ml:{' '}
-            {s50.left <= 0 ? 'Sold out' : `${s50.left} of ${s50.total} left`}
+            {DROP_CONFIG.dropNumber} · 30ml &amp; 50ml · {formatRM(0)} Pickup
           </span>
         </div>
 

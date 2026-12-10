@@ -93,7 +93,7 @@ def open_desktop_checkout_step2(page):
     page.goto(f"{BASE_URL}/#collection", wait_until="networkidle")
     card = page.locator('[data-testid^="product-card-"]').first
     card.scroll_into_view_if_needed()
-    card.get_by_role("button", name="Add to Cart").click()
+    card.locator("button:has-text('Add')").last.click()
     page.locator('header button:has-text("Order")').first.click()
     sheet = page.locator('[data-testid="checkout-modal-content"]')
     sheet.wait_for(state="visible", timeout=5000)

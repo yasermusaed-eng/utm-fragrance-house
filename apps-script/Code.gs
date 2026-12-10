@@ -37,6 +37,8 @@ var DEFAULT_SETTINGS = {
   bag_mode: 'per_bottle',
   extra_cost_per_order: 0,
   free_delivery_areas: 'Melawis Apartments, Desa Skudai',
+  utm_hostel_delivery_areas: 'UTM Hostels',
+  utm_hostel_delivery_fee: 3,
   order_statuses: 'Awaiting payment, Paid, Compounded, Delivered, Ghosted',
   stock_30ml: 50,
   stock_50ml: 50,
@@ -202,6 +204,8 @@ function initSettingsSheet_(sheet) {
     ['bag_mode', valOr('bag_mode', DEFAULT_SETTINGS.bag_mode), 'per_bottle (1 bag per bottle sold) or per_order'],
     ['extra_cost_per_order', valOr('extra_cost_per_order', DEFAULT_SETTINGS.extra_cost_per_order), 'Extra RM cost per active order (default 0)'],
     ['free_delivery_areas', valOr('free_delivery_areas', DEFAULT_SETTINGS.free_delivery_areas), 'Comma-separated free delivery zones'],
+    ['utm_hostel_delivery_areas', valOr('utm_hostel_delivery_areas', DEFAULT_SETTINGS.utm_hostel_delivery_areas), 'Flat-rate UTM Hostels delivery zone label'],
+    ['utm_hostel_delivery_fee', valOr('utm_hostel_delivery_fee', DEFAULT_SETTINGS.utm_hostel_delivery_fee), 'RM per delivery to all UTM Hostels'],
     ['order_statuses', valOr('order_statuses', DEFAULT_SETTINGS.order_statuses), 'Single source of truth workflow statuses'],
     ['stock_30ml', stock30, 'Starting 30ml bottle inventory'],
     ['stock_50ml', stock50, 'Starting 50ml bottle inventory'],
@@ -748,6 +752,7 @@ function handleCreateOrder_(payload) {
   var studentPhone = cleanStr_(payload.studentPhone, 24);
   var studentEmail = cleanStr_(payload.studentEmail, 120);
   var deliveryAreaRaw = cleanStr_(payload.deliveryArea, 60);
+  var collegeHostel = cleanStr_(payload.collegeHostel, 80);
   var pickupStation = cleanStr_(payload.pickupStation, 80) || 'Arked Meranti';
   var discountCode = cleanStr_(payload.discountCode, 32).toUpperCase();
   var notes = cleanStr_(payload.notes, 300);
@@ -891,9 +896,18 @@ function handleCreateOrder_(payload) {
       .split(',')
       .map(function (z) { return z.trim().toLowerCase(); })
       .filter(Boolean);
+    var utmHostelZones = String(settings.utm_hostel_delivery_areas || 'UTM Hostels')
+      .split(',')
+      .map(function (z) { return z.trim().toLowerCase(); })
+      .filter(Boolean);
     var isFreeDelivery = freeZones.indexOf(deliveryAreaRaw.toLowerCase()) !== -1;
-    var normalizedArea = isFreeDelivery ? deliveryAreaRaw : 'Other area';
-    var deliveryStatus = isFreeDelivery ? 'Delivery: Free' : 'Campus Pickup (RM 0)';
+    var isUtmHostelDelivery = !isFreeDelivery && utmHostelZones.indexOf(deliveryAreaRaw.toLowerCase()) !== -1;
+    var normalizedArea = isFreeDelivery ? deliveryAreaRaw : (isUtmHostelDelivery ? 'UTM Hostels' : 'Other area');
+    var deliveryFee = isUtmHostelDelivery ? Math.max(0, Number(settings.utm_hostel_delivery_fee || 3)) : 0;
+    var deliveryStatus = isFreeDelivery
+      ? 'Delivery: Free'
+      : (isUtmHostelDelivery ? 'UTM Hostels Delivery (RM ' + deliveryFee + ')' : 'Campus Pickup (RM 0)');
+    var effectiveStation = isUtmHostelDelivery ? (collegeHostel || pickupStation || 'UTM Hostels') : pickupStation;
 
     var subtotal = 0;
     var totalBottles = 0;
@@ -991,7 +1005,7 @@ function handleCreateOrder_(payload) {
     var safeDiscount = matchedVoucher
       ? Math.min(subtotal, Math.round(subtotal * (matchedVoucher.discountPercent / 100)))
       : 0;
-    var finalTotal = Math.max(0, Math.round((subtotal - safeDiscount) * 100) / 100);
+    var finalTotal = Math.max(0, Math.round((subtotal - safeDiscount + deliveryFee) * 100) / 100);
     var extraOrderCost = Math.max(0, Number(settings.extra_cost_per_order) || 0);
     var perOrderBagExtra = String(settings.bag_mode) === 'per_order' ? Number(settings.perfume_bag_cost) : 0;
     var orderTotalCost = hasUncostedCustom ? '' : (itemsUnitCostTotal + extraOrderCost + perOrderBagExtra);
@@ -1014,7 +1028,7 @@ function handleCreateOrder_(payload) {
       sanitizeCell_(normalizedArea),
       isFreeDelivery,
       deliveryStatus,
-      sanitizeCell_(pickupStation),
+      sanitizeCell_(effectiveStation),
       sanitizeCell_(discountCode),
       safeDiscount,
       subtotal,
@@ -1142,6 +1156,7 @@ function handleGetDashboard_() {
       var ts = o[1] instanceof Date ? o[1].toISOString() : String(o[1] || '');
       var dArea = unsanitizeCell_(o[6]) || 'Other area';
       var isFree = o[7] === true || String(o[7]).toUpperCase() === 'TRUE';
+      var isUtmHostel = dArea === 'UTM Hostels';
       orders.push({
         id: id,
         timestamp: ts,
@@ -1149,8 +1164,9 @@ function handleGetDashboard_() {
         studentName: unsanitizeCell_(o[3]),
         studentPhone: unsanitizeCell_(o[4]),
         studentEmail: unsanitizeCell_(o[5]) || undefined,
-        collegeHostel: 'Campus Hub',
+        collegeHostel: isUtmHostel ? (unsanitizeCell_(o[9]) || 'UTM Hostels') : 'Campus Hub',
         deliveryArea: dArea,
+        deliveryFee: isUtmHostel ? Number(settings.utm_hostel_delivery_fee || 3) : 0,
         deliveryFree: isFree,
         deliveryStatus: unsanitizeCell_(o[8]) || undefined,
         pickupStation: unsanitizeCell_(o[9]) || 'Arked Meranti',
@@ -1655,7 +1671,7 @@ function buildVoucherEmailTemplate_(row) {
         '',
         'KOD DISKAUN VIP ANDA: {{Discount_Code}}',
         'NILAI: {{Discount_Percent}}% OFF untuk mana-mana botol Drop 01',
-        'PENGAMBILAN KAMPUS: Percuma di Arked Meranti / Foyer Perpustakaan PSZ (Penghantaran percuma di Melawis Apartments & Desa Skudai)',
+        'PENGAMBILAN KAMPUS: Percuma di Arked Meranti / Foyer Perpustakaan PSZ (Penghantaran percuma di Melawis Apartments & Desa Skudai, RM 3 ke semua Kolej Kediaman UTM)',
         '',
         'Cara menebus:',
         '1. Layari laman web rasmi kami: {{Website_URL}}',
@@ -1679,7 +1695,7 @@ function buildVoucherEmailTemplate_(row) {
         '',
         'YOUR VIP DISCOUNT CODE: {{Discount_Code}}',
         'VALUE: {{Discount_Percent}}% OFF any Drop 01 bottle',
-        'CAMPUS PICKUP: Free at Arked Meranti / PSZ Library Foyer (Free delivery to Melawis Apartments & Desa Skudai)',
+        'CAMPUS PICKUP: Free at Arked Meranti / PSZ Library Foyer (Free delivery to Melawis Apartments & Desa Skudai, RM 3 to all UTM Hostels)',
         '',
         'How to redeem:',
         '1. Visit our website: {{Website_URL}}',

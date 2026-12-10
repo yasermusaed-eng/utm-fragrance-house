@@ -1,4 +1,4 @@
-import type { CostSettings, DeliveryAreaOption } from '../config/pricing';
+import { getDeliveryFeeRM, type CostSettings, type DeliveryAreaOption } from '../config/pricing';
 import type { LabInventoryStock, OrderRecord } from './orderTracker';
 import type { StockBySizeSnapshot } from './profitAnalytics';
 
@@ -181,6 +181,8 @@ export interface CreateOrderSheetPayload {
   studentPhone: string;
   studentEmail?: string;
   deliveryArea: DeliveryAreaOption;
+  deliveryFee: number;
+  collegeHostel?: string;
   pickupStation: string;
   discountCode?: string;
   discountAmount: number;
@@ -202,6 +204,8 @@ export function buildCreateOrderPayload(
     studentPhone: order.studentPhone.trim().slice(0, 24),
     studentEmail: order.studentEmail ? order.studentEmail.trim().slice(0, 120) : undefined,
     deliveryArea: order.deliveryArea || 'Other area',
+    deliveryFee: typeof order.deliveryFee === 'number' ? order.deliveryFee : getDeliveryFeeRM(order.deliveryArea),
+    collegeHostel: order.collegeHostel && order.collegeHostel !== 'Campus Hub' ? order.collegeHostel.trim().slice(0, 80) : undefined,
     pickupStation: order.pickupStation.trim().slice(0, 80),
     discountCode: order.discountCode ? order.discountCode.trim().slice(0, 32) : undefined,
     discountAmount: Number(order.discountAmount || 0),

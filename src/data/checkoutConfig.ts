@@ -37,9 +37,9 @@ export const CHECKOUT_HUBS: HubOption[] = [
 export const CHECKOUT_FAQS = [
   {
     id: 'checkout-faq-delivery',
-    question: 'How does physical campus fulfillment work?',
+    question: 'How do campus pickup and hostel delivery work?',
     answer:
-      'Zero shipping fees! Simply select your preferred campus hub when placing your order (Arked Meranti, PSZ Library Foyer, or Melawis Apartment, Taman U). When your batch serial is compounded, we coordinate with you via WhatsApp to align your pickup date and time.',
+      'Campus pickup at Arked Meranti, PSZ Library Foyer, or Melawis Apartment is RM 0. Free delivery is available for Melawis Apartments & Desa Skudai, and RM 3 flat-rate delivery covers all UTM Hostels. We coordinate with you via WhatsApp once compounded.',
   },
   {
     id: 'checkout-faq-payment',

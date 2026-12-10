@@ -119,7 +119,7 @@ export const PricingSection: React.FC<PricingSectionProps> = React.memo(({ onOpe
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                      <span>Free delivery to Melawis Apartments &amp; Desa Skudai, or RM 0 campus pickup</span>
+                      <span>Free delivery to Melawis Apartments &amp; Desa Skudai, RM 3 to all UTM Hostels, or RM 0 campus pickup</span>
                     </div>
                   </div>
                 </div>

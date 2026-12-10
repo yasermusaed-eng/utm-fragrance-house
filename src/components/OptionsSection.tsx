@@ -26,7 +26,7 @@ export const OptionsSection: React.FC<OptionsSectionProps> = React.memo(({
   onOpenCustomBlend,
   onOpenCollection,
 }) => {
-  const { stockBySize, soldOut30ml, soldOut50ml, customBlendUnavailable } = usePublicStock();
+  const { soldOut30ml, soldOut50ml, customBlendUnavailable } = usePublicStock();
   const tier30 = SIZE_OPTIONS[0];
   const tier50 = SIZE_OPTIONS[1];
   const min30 = getMinPriceForSize('30ml');
@@ -78,9 +78,9 @@ export const OptionsSection: React.FC<OptionsSectionProps> = React.memo(({
             <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed">
               {tier50.sprayEstimate} in <strong className="text-[#F6E3B4] font-semibold">{LINEUP_TIERS_LABEL}</strong>{' '}
               <span className="text-xs text-[#B8A79A]">({SIGNATURE_OIL_PERCENT}% / {INTENSE_OIL_PERCENT}% oil)</span>.{' '}
-              <span className="text-xs font-semibold text-[#F6E3B4] lining-nums">
-                {soldOut50ml ? 'Sold out' : `${stockBySize['50ml'].left} of ${stockBySize['50ml'].total} left`}
-              </span>
+              {soldOut50ml && (
+                <span className="text-xs font-semibold text-rose-300">Sold out</span>
+              )}
             </p>
           </div>
 
@@ -111,9 +111,9 @@ export const OptionsSection: React.FC<OptionsSectionProps> = React.memo(({
             <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed">
               {tier30.sprayEstimate} in <strong className="text-[#F6E3B4] font-semibold">{LINEUP_TIERS_LABEL}</strong>{' '}
               <span className="text-xs text-[#B8A79A]">({SIGNATURE_OIL_PERCENT}% / {INTENSE_OIL_PERCENT}% oil)</span>. Built for daily carry.{' '}
-              <span className="text-xs font-semibold text-[#F6E3B4] lining-nums">
-                {soldOut30ml ? 'Sold out' : `${stockBySize['30ml'].left} of ${stockBySize['30ml'].total} left`}
-              </span>
+              {soldOut30ml && (
+                <span className="text-xs font-semibold text-rose-300">Sold out</span>
+              )}
             </p>
           </div>
 

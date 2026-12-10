@@ -23,10 +23,16 @@ import {
   getTierName,
 } from '../config/fragranceConfig';
 import {
-  FREE_DELIVERY_AREAS,
+  DELIVERY_SELECTABLE_AREAS,
   FREE_DELIVERY_BADGE_TEXT,
+  HOSTEL_DELIVERY_BADGE_TEXT,
   OTHER_DELIVERY_AREA,
+  UTM_HOSTEL_COLLEGES,
+  UTM_HOSTELS_DELIVERY_FEE,
+  getDeliveryFeeRM,
+  isDeliveryArea,
   isFreeDeliveryArea,
+  isUtmHostelDeliveryArea,
   normalizeDeliveryArea,
   type DeliveryAreaOption,
 } from '../config/pricing';
@@ -151,8 +157,11 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaOption>(
     () => getSavedCustomerPrefs()?.deliveryArea ?? OTHER_DELIVERY_AREA
   );
+  const [selectedHostel, setSelectedHostel] = useState<string>(
+    () => getSavedCustomerPrefs()?.collegeHostel || UTM_HOSTEL_COLLEGES[0]
+  );
   const [fulfillmentMode, setFulfillmentMode] = useState<'pickup' | 'delivery'>(() =>
-    isFreeDeliveryArea(getSavedCustomerPrefs()?.deliveryArea ?? OTHER_DELIVERY_AREA)
+    isDeliveryArea(getSavedCustomerPrefs()?.deliveryArea ?? OTHER_DELIVERY_AREA)
       ? 'delivery'
       : 'pickup'
   );
@@ -240,12 +249,14 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const draftUnitPrice = getCatalogPrice(draftProduct.id, effectiveDraftSize, draftOil);
   const draftIntenseDelta = getIntenseUpgradeDelta(draftProduct.id, effectiveDraftSize);
   const isFreeDelivery = isFreeDeliveryArea(deliveryArea);
+  const isHostelDelivery = isUtmHostelDeliveryArea(deliveryArea);
+  const deliveryFee = getDeliveryFeeRM(deliveryArea);
   const effectiveQty = isCartEmpty ? draftQty : totalItems;
   const preDiscountTotal = isCartEmpty ? draftUnitPrice * draftQty : subtotal;
   const discountAmount = appliedPromo
     ? Math.round(preDiscountTotal * (appliedPromo.discountPercent / 100))
     : 0;
-  const grandTotal = Math.max(0, preDiscountTotal - discountAmount);
+  const grandTotal = Math.max(0, preDiscountTotal - discountAmount) + deliveryFee;
 
   const remainingSlots = stockBySize['30ml'].left + stockBySize['50ml'].left;
 
@@ -469,13 +480,17 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         studentName: cleanName,
         studentPhone: phoneResult.normalized,
         studentEmail: email.trim() || undefined,
-        collegeHostel: 'Campus Hub',
+        collegeHostel: isHostelDelivery ? selectedHostel : 'Campus Hub',
         items: orderItems,
         originalPrice: preDiscountTotal,
         discountCode: appliedPromo?.code,
         discountAmount,
         totalPrice: grandTotal,
-        pickupStation: selectedHub.name,
+        pickupStation: isHostelDelivery
+          ? selectedHostel
+          : isFreeDelivery
+            ? deliveryArea
+            : selectedHub.name,
         deliveryArea,
         notes: notes.trim(),
       });
@@ -506,6 +521,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         email: email.trim(),
         hubId: selectedHubId,
         deliveryArea,
+        ...(isHostelDelivery ? { collegeHostel: selectedHostel } : {}),
       });
       setHasRememberedPrefs(true);
 
@@ -623,7 +639,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   </div>
                 )}
 
-                {/* Item & Quantity Section */}
+                {/* Step 1: Item & Quantity Section */}
+                <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#D4AF37]">
+                  1 · Your Order
+                </div>
                 {isCartEmpty ? (
                   <div
                     data-testid="mobile-draft-item"
@@ -681,8 +700,6 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                       {SIZE_OPTIONS.map((opt) => {
                         const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
-                        const sizeLeft = stockBySize[opt.size].left;
-                        const sizeTotal = stockBySize[opt.size].total;
                         const unitPrice = getCatalogPrice(draftProduct.id, opt.size, draftOil);
                         const isSelected = effectiveDraftSize === opt.size && !isSizeSoldOut;
                         return (
@@ -709,9 +726,11 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                               <span className={isSelected ? 'text-[#140306]/85' : 'text-[#D8C7B8]'}>
                                 {opt.sprayEstimate}
                               </span>
-                              <span className={isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]/80' : 'text-[#C5B3A3]'}>
-                                {isSizeSoldOut ? 'Sold out' : `${sizeLeft}/${sizeTotal} left`}
-                              </span>
+                              {opt.badge && !isSizeSoldOut && (
+                                <span className={isSelected ? 'text-[#140306]/80 font-semibold' : 'text-[#D4AF37]'}>
+                                  Popular
+                                </span>
+                              )}
                             </div>
                           </button>
                         );
@@ -839,7 +858,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   </ul>
                 )}
 
-                {/* Essential Fields: Name, WhatsApp */}
+                {/* Step 2: Essential Fields: Name, WhatsApp */}
+                <div className="pt-1 text-[11px] uppercase tracking-[0.14em] font-bold text-[#D4AF37]">
+                  2 · Contact Details
+                </div>
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <label
@@ -985,7 +1007,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       aria-pressed={fulfillmentMode === 'delivery'}
                       onClick={() => {
                         setFulfillmentMode('delivery');
-                        if (!isFreeDeliveryArea(deliveryArea)) {
+                        if (!isDeliveryArea(deliveryArea)) {
                           setDeliveryArea('Melawis Apartments');
                         }
                       }}
@@ -1046,30 +1068,67 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         >
                           Delivery Area
                         </label>
-                        {isFreeDelivery && (
+                        {isFreeDelivery ? (
                           <span
                             data-testid="checkout-delivery-status"
                             className="text-xs font-semibold text-emerald-300 shrink-0"
                           >
                             {FREE_DELIVERY_BADGE_TEXT}
                           </span>
-                        )}
+                        ) : isHostelDelivery ? (
+                          <span
+                            data-testid="checkout-delivery-status"
+                            className="text-xs font-semibold text-[#F6E3B4] shrink-0"
+                          >
+                            {HOSTEL_DELIVERY_BADGE_TEXT}
+                          </span>
+                        ) : null}
                       </div>
                       <select
                         id="mobile-delivery-area"
                         data-testid="delivery-area-select"
-                        value={isFreeDeliveryArea(deliveryArea) ? deliveryArea : FREE_DELIVERY_AREAS[0]}
+                        value={isDeliveryArea(deliveryArea) ? deliveryArea : DELIVERY_SELECTABLE_AREAS[0]}
                         onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
                         className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
                       >
-                        {FREE_DELIVERY_AREAS.map((area) => (
+                        {DELIVERY_SELECTABLE_AREAS.map((area) => (
                           <option key={area} value={area} className="bg-[#160408] text-white">
-                            {area} (Free)
+                            {isFreeDeliveryArea(area)
+                              ? `${area} (Free)`
+                              : `${area} (+${formatRM(UTM_HOSTELS_DELIVERY_FEE)})`}
                           </option>
                         ))}
                       </select>
+
+                      {isHostelDelivery && (
+                        <div className="mt-2">
+                          <label
+                            htmlFor="mobile-utm-hostel"
+                            className="text-xs font-medium text-[#D8C7B8] block mb-1"
+                          >
+                            UTM Hostel (Kolej Kediaman)
+                          </label>
+                          <select
+                            id="mobile-utm-hostel"
+                            data-testid="utm-hostel-select"
+                            value={selectedHostel}
+                            onChange={(e) => setSelectedHostel(e.target.value)}
+                            className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                          >
+                            {UTM_HOSTEL_COLLEGES.map((college) => (
+                              <option key={college} value={college} className="bg-[#160408] text-white">
+                                {college}
+                              </option>
+                            ))}
+                            <option value="Other UTM Hostel" className="bg-[#160408] text-white">
+                              Other UTM Hostel (write in notes)
+                            </option>
+                          </select>
+                        </div>
+                      )}
+
                       <p className="text-xs text-[#C5B3A3] mt-1.5">
-                        Delivery is only for Melawis Apartments &amp; Desa Skudai. Otherwise, choose Campus pickup.
+                        Free delivery for Melawis Apartments &amp; Desa Skudai, or {formatRM(UTM_HOSTELS_DELIVERY_FEE)} per delivery to all UTM Hostels.
                       </p>
                     </div>
                   )}
@@ -1211,10 +1270,12 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-[#D8C7B8] truncate min-w-0">
                     {discountAmount > 0
-                      ? `Discount -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : `${selectedHub.shortName} · DuitNow QR`}`
+                      ? `Discount -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : isHostelDelivery ? `UTM Hostels (+${formatRM(deliveryFee)})` : `${selectedHub.shortName} · DuitNow QR`}`
                       : isFreeDelivery
                         ? `${deliveryArea} · ${FREE_DELIVERY_BADGE_TEXT} · DuitNow QR`
-                        : `${selectedHub.shortName} · DuitNow QR`}
+                        : isHostelDelivery
+                          ? `${selectedHostel} · +${formatRM(deliveryFee)} delivery · DuitNow QR`
+                          : `${selectedHub.shortName} · DuitNow QR`}
                   </span>
                   <div className="flex items-baseline gap-1 shrink-0">
                     <span className="text-[#D8C7B8]">Total:</span>

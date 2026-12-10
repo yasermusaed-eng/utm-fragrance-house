@@ -36,7 +36,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { addStandardItem } = useCartActions();
-  const { stockBySize, soldOut30ml, soldOut50ml } = usePublicStock();
+  const { soldOut30ml, soldOut50ml } = usePublicStock();
   const effectiveSize: BottleSize =
     selectedSize === '30ml' && soldOut30ml && !soldOut50ml
       ? '50ml'
@@ -118,12 +118,22 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
       {/* Concise Card Body */}
       <div className="p-3.5 sm:p-5 flex flex-col flex-1 justify-between gap-3 sm:gap-4">
         <div>
-          <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#D4AF37] block mb-1">
-            {fragrance.house}
-          </span>
-          <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] leading-snug">
-            {fragrance.name}
-          </h3>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#D4AF37] block mb-0.5 truncate">
+                {fragrance.house}
+              </span>
+              <h3 className="font-cinzel text-fluid-h3 font-bold text-white group-hover:text-[#F6E3B4] leading-snug">
+                {fragrance.name}
+              </h3>
+            </div>
+            <span
+              className="font-cinzel text-lg sm:text-xl font-bold text-[#F6E3B4] lining-nums shrink-0 pt-0.5"
+              data-testid={`card-price-${fragrance.slug}`}
+            >
+              {formatRM(currentPrice)}
+            </span>
+          </div>
           <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed mt-1.5 sm:mt-2 line-clamp-2">
             {fragrance.shortDescription}
           </p>
@@ -132,25 +142,12 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
         <div className="space-y-2.5 sm:space-y-3">
           {/* Size & Concentration */}
           <div className="surface-box p-2.5 sm:p-3 rounded-lg border border-[#D4AF37]/25 space-y-2 sm:space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs uppercase tracking-wider text-[#B8A79A] font-medium">
-                Size &amp; Concentration
-              </span>
-              <span
-                className="font-cinzel text-xl font-bold text-[#F6E3B4] lining-nums"
-                data-testid={`card-price-${fragrance.slug}`}
-              >
-                {formatRM(currentPrice)}
-              </span>
-            </div>
-
             <div
               role="group"
               aria-label={`Bottle size for ${fragrance.name}`}
               className="grid grid-cols-2 gap-2"
             >
               {SIZE_OPTIONS.map((opt) => {
-                const sizeStock = stockBySize[opt.size];
                 const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
                 const isSelected = effectiveSize === opt.size && !isSizeSoldOut;
                 const optTotal = getCatalogPrice(fragrance.id, opt.size, selectedOil);
@@ -181,15 +178,8 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                         {opt.sprayEstimate}
                       </span>
                     </span>
-                    <span className="flex flex-col items-end text-right leading-tight shrink-0">
-                      <span className={`whitespace-nowrap ${isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}`}>
-                        {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
-                      </span>
-                      {!isSizeSoldOut && (
-                        <span className={`text-[11px] font-semibold whitespace-nowrap ${isSelected ? 'text-[#140306]/80' : 'text-[#D4AF37]'}`}>
-                          {sizeStock.left}/{sizeStock.total} left
-                        </span>
-                      )}
+                    <span className={`whitespace-nowrap shrink-0 ${isSizeSoldOut ? 'text-rose-300' : isSelected ? 'text-[#140306]' : 'text-[#F6E3B4]'}`}>
+                      {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
                     </span>
                   </button>
                 );
@@ -264,8 +254,8 @@ export const FragranceCard: React.FC<FragranceCardProps> = React.memo(({
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                  <span>Add to Cart</span>
+                  <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="lining-nums">Add · {formatRM(currentPrice)}</span>
                 </>
               )}
             </button>

@@ -52,7 +52,7 @@ const QuickViewBody: React.FC<{
   const [selectedSize, setSelectedSize] = useState<BottleSize>(initialSize);
   const [selectedOil, setSelectedOil] = useState<ValidConcentration>(30);
   const { addStandardItem, openCheckoutAt } = useCart();
-  const { stockBySize, soldOut30ml, soldOut50ml } = usePublicStock();
+  const { soldOut30ml, soldOut50ml } = usePublicStock();
 
   const effectiveSize: BottleSize =
     selectedSize === '30ml' && soldOut30ml && !soldOut50ml
@@ -212,7 +212,6 @@ const QuickViewBody: React.FC<{
             className="grid grid-cols-2 gap-3"
           >
             {SIZE_OPTIONS.map((opt) => {
-              const sizeStock = stockBySize[opt.size];
               const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
               const isSelected = effectiveSize === opt.size && !isSizeSoldOut;
               const optTotal = getCatalogPrice(product.id, opt.size, selectedOil);
@@ -233,13 +232,8 @@ const QuickViewBody: React.FC<{
                       {isSizeSoldOut ? 'Sold out' : formatRM(optTotal)}
                     </span>
                   </div>
-                  <div className={`flex items-center justify-between gap-2 text-xs mt-0.5 lining-nums ${isSelected ? 'text-[#140306] font-medium' : 'text-[#B8A79A]'}`}>
-                    <span>{opt.label}</span>
-                    {!isSizeSoldOut && (
-                      <span className={`font-semibold whitespace-nowrap ${isSelected ? 'text-[#140306]/80' : 'text-[#D4AF37]'}`}>
-                        {sizeStock.left}/{sizeStock.total} left
-                      </span>
-                    )}
+                  <div className={`text-xs mt-0.5 lining-nums ${isSelected ? 'text-[#140306] font-medium' : 'text-[#B8A79A]'}`}>
+                    {opt.sprayEstimate}
                   </div>
                 </button>
               );
@@ -291,12 +285,12 @@ const QuickViewBody: React.FC<{
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="sticky bottom-0 z-20 -mx-5 px-5 py-3 bg-[#160408] border-t border-[#D4AF37]/30 md:static md:mx-0 md:p-0 md:bg-transparent md:border-t-0 flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
               disabled={isSelectedSoldOut}
               onClick={handleAddToCart}
-              className="flex-1 min-h-[48px] py-3.5 px-5 rounded-lg btn-gold-primary tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer lining-nums disabled:opacity-45 disabled:cursor-not-allowed"
+              className="flex-1 min-h-[48px] py-3 px-5 rounded-lg btn-gold-primary tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer lining-nums disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <ShoppingBag className="w-4 h-4" aria-hidden="true" />
               <span>{isSelectedSoldOut ? 'Sold Out' : `Add to Cart · ${formatRM(currentPrice)}`}</span>
@@ -305,7 +299,7 @@ const QuickViewBody: React.FC<{
               type="button"
               disabled={isSelectedSoldOut}
               onClick={handleBuyNow}
-              className="sm:w-auto min-h-[48px] py-3.5 px-5 rounded-lg btn-gold-outline tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
+              className="sm:w-auto min-h-[44px] sm:min-h-[48px] py-2.5 sm:py-3 px-5 rounded-lg btn-gold-outline tactile-press text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <span>{isSelectedSoldOut ? 'Unavailable' : 'Order Now'}</span>
               <ArrowRight className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />

@@ -11,7 +11,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '02',
     title: 'Compounded to Order',
-    desc: `Hand-compounded for ${DROP_CONFIG.dropNumber} with a numbered certificate (#01/${DROP_CONFIG.maxBottles}–#${DROP_CONFIG.maxBottles}/${DROP_CONFIG.maxBottles}).`,
+    desc: `Hand-compounded for ${DROP_CONFIG.dropNumber} with crimped silver atomizers and compounding certification.`,
   },
   {
     step: '03',

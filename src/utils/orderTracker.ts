@@ -14,10 +14,11 @@ import {
 } from '../config/fragranceConfig';
 import {
   DEFAULT_COST_SETTINGS,
-  FREE_DELIVERY_BADGE_TEXT,
   INITIAL_BOTTLE_STOCK_BY_SIZE,
   calculateUnitCostRM,
   doesStatusReserveStock,
+  getDeliveryFeeRM,
+  getDeliveryStatusLabel,
   isFreeDeliveryArea,
   normalizeDeliveryArea,
   normalizeOrderStatus,
@@ -149,6 +150,7 @@ export interface OrderRecord {
   totalPrice: number;
   pickupStation: string;
   deliveryArea?: DeliveryAreaOption;
+  deliveryFee?: number;
   deliveryFree?: boolean;
   deliveryStatus?: string;
   notes: string;
@@ -468,9 +470,11 @@ export function saveMultiItemOrder(order: {
   }
 
   const safeDiscountAmount = Math.max(0, Math.min(authoritativeSubtotal, order.discountAmount || 0));
-  const safeFinalTotal = Math.max(0, authoritativeSubtotal - safeDiscountAmount);
   const resolvedDeliveryArea = normalizeDeliveryArea(order.deliveryArea);
+  const deliveryFee = getDeliveryFeeRM(resolvedDeliveryArea);
   const deliveryFree = isFreeDeliveryArea(resolvedDeliveryArea);
+  const deliveryStatus = getDeliveryStatusLabel(resolvedDeliveryArea);
+  const safeFinalTotal = Math.max(0, authoritativeSubtotal - safeDiscountAmount) + deliveryFee;
 
   const claimedBefore = DROP_CLAIMED_BOTTLES + activeBottlesBefore;
   const startSerial = Math.min(DROP_CONFIG.maxBottles, claimedBefore + 1);
@@ -502,8 +506,9 @@ export function saveMultiItemOrder(order: {
     totalPrice: safeFinalTotal,
     pickupStation: order.pickupStation,
     deliveryArea: resolvedDeliveryArea,
+    deliveryFee,
     deliveryFree,
-    ...(deliveryFree ? { deliveryStatus: FREE_DELIVERY_BADGE_TEXT } : {}),
+    ...(deliveryFee > 0 || deliveryFree ? { deliveryStatus } : {}),
     notes: order.notes,
     certificateRange,
     oilConsumedMl: Number(totalOilConsumed.toFixed(1)),

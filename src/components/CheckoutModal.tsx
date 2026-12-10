@@ -8,7 +8,6 @@ import {
   CaretRight,
   Check,
   Envelope,
-  Fire,
   MapPin,
   Medal,
   Minus,
@@ -36,8 +35,14 @@ import {
 import {
   DELIVERY_AREA_OPTIONS,
   FREE_DELIVERY_BADGE_TEXT,
+  HOSTEL_DELIVERY_BADGE_TEXT,
   OTHER_DELIVERY_AREA,
+  UTM_HOSTEL_COLLEGES,
+  UTM_HOSTELS_DELIVERY_FEE,
+  getDeliveryFeeRM,
+  isDeliveryArea,
   isFreeDeliveryArea,
+  isUtmHostelDeliveryArea,
   normalizeDeliveryArea,
   type DeliveryAreaOption,
 } from '../config/pricing';
@@ -136,6 +141,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   const [email, setEmail] = useState('');
   const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz' | 'melawis'>('meranti');
   const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaOption>(OTHER_DELIVERY_AREA);
+  const [selectedHostel, setSelectedHostel] = useState<string>(UTM_HOSTEL_COLLEGES[0]);
   const [notes, setNotes] = useState('');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<DiscountCode | null>(null);
@@ -176,7 +182,9 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   const discountAmount = appliedPromo
     ? Math.round(preDiscountTotal * (appliedPromo.discountPercent / 100))
     : 0;
-  const grandTotal = Math.max(0, preDiscountTotal - discountAmount);
+  const deliveryFee = getDeliveryFeeRM(deliveryArea);
+  const isDelivery = isDeliveryArea(deliveryArea);
+  const grandTotal = Math.max(0, preDiscountTotal - discountAmount) + deliveryFee;
 
   useEffect(() => {
     if (modalBodyRef.current) {
@@ -333,13 +341,17 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
         studentName: name.trim(),
         studentPhone: phoneResult.formatted,
         studentEmail: email.trim() || undefined,
-        collegeHostel: 'Campus Hub',
+        collegeHostel: isUtmHostelDeliveryArea(deliveryArea) ? selectedHostel : 'Campus Hub',
         items: orderItems,
         originalPrice: preDiscountTotal,
         discountCode: appliedPromo?.code,
         discountAmount,
         totalPrice: grandTotal,
-        pickupStation: selectedHub.name,
+        pickupStation: isUtmHostelDeliveryArea(deliveryArea)
+          ? selectedHostel
+          : isFreeDeliveryArea(deliveryArea)
+            ? deliveryArea
+            : selectedHub.name,
         deliveryArea,
         notes: notes.trim(),
       });
@@ -1108,14 +1120,21 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 >
                                   Delivery Area
                                 </label>
-                                {isFreeDeliveryArea(deliveryArea) && (
+                                {isFreeDeliveryArea(deliveryArea) ? (
                                   <span
                                     data-testid="checkout-delivery-status"
                                     className="text-xs font-semibold text-emerald-300"
                                   >
                                     {FREE_DELIVERY_BADGE_TEXT}
                                   </span>
-                                )}
+                                ) : isUtmHostelDeliveryArea(deliveryArea) ? (
+                                  <span
+                                    data-testid="checkout-delivery-status"
+                                    className="text-xs font-semibold text-[#F6E3B4]"
+                                  >
+                                    {HOSTEL_DELIVERY_BADGE_TEXT}
+                                  </span>
+                                ) : null}
                               </div>
                               <select
                                 id="checkout-delivery-area"
@@ -1128,17 +1147,46 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   <option key={area} value={area} className="bg-[#160408] text-white">
                                     {isFreeDeliveryArea(area)
                                       ? `${area} (Free delivery)`
-                                      : 'Other area (Campus pickup only)'}
+                                      : isUtmHostelDeliveryArea(area)
+                                        ? `${area} (+${formatRM(UTM_HOSTELS_DELIVERY_FEE)} per delivery)`
+                                        : 'Other area (Campus pickup only)'}
                                   </option>
                                 ))}
                               </select>
                               <p className="text-xs text-[#C5B3A3] mt-1.5">
-                                Delivery is available only for Melawis Apartments &amp; Desa Skudai. Otherwise, pick up on campus.
+                                Free delivery for Melawis Apartments &amp; Desa Skudai, or {formatRM(UTM_HOSTELS_DELIVERY_FEE)} per delivery to all UTM Hostels. Otherwise, pick up on campus.
                               </p>
                             </div>
 
-                            {/* Campus Hub Selection (Strictly 3 hubs, shown when not using Melawis/Desa delivery) */}
-                            {!isFreeDeliveryArea(deliveryArea) && (
+                            {isUtmHostelDeliveryArea(deliveryArea) && (
+                              <div>
+                                <label
+                                  htmlFor="checkout-utm-hostel"
+                                  className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                                >
+                                  Select UTM Hostel (Kolej Kediaman)
+                                </label>
+                                <select
+                                  id="checkout-utm-hostel"
+                                  data-testid="utm-hostel-select"
+                                  value={selectedHostel}
+                                  onChange={(e) => setSelectedHostel(e.target.value)}
+                                  className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-sm text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                                >
+                                  {UTM_HOSTEL_COLLEGES.map((college) => (
+                                    <option key={college} value={college} className="bg-[#160408] text-white">
+                                      {college}
+                                    </option>
+                                  ))}
+                                  <option value="Other UTM Hostel" className="bg-[#160408] text-white">
+                                    Other UTM Hostel (specify in notes)
+                                  </option>
+                                </select>
+                              </div>
+                            )}
+
+                            {/* Campus Hub Selection (Strictly 3 hubs, shown when using campus pickup) */}
+                            {!isDelivery && (
                             <div>
                               <span className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2">
                                 Campus Pickup Hub <span className="text-emerald-300 normal-case font-medium">(RM 0)</span>
@@ -1217,13 +1265,8 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               <h3 className="font-cinzel text-base font-bold text-white">
                                 Order Summary
                               </h3>
-                              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F6E3B4] lining-nums">
-                                <Fire className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                                <span>
-                                  30ml: {soldOut30ml ? 'Sold out' : `${stockBySize['30ml'].left} of ${stockBySize['30ml'].total} left`}
-                                  {' · '}
-                                  50ml: {soldOut50ml ? 'Sold out' : `${stockBySize['50ml'].left} of ${stockBySize['50ml'].total} left`}
-                                </span>
+                              <span className="text-xs font-semibold text-[#F6E3B4] lining-nums">
+                                {totalItems} item{totalItems === 1 ? '' : 's'}
                               </span>
                             </div>
 
@@ -1340,6 +1383,14 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                     <span>{deliveryArea}</span>
                                   </span>
                                   <span className="text-emerald-300 font-semibold">{FREE_DELIVERY_BADGE_TEXT}</span>
+                                </div>
+                              ) : isUtmHostelDeliveryArea(deliveryArea) ? (
+                                <div className="flex items-center justify-between text-[#C5B3A3]">
+                                  <span className="flex items-center gap-1">
+                                    <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                                    <span>{deliveryArea} ({selectedHostel})</span>
+                                  </span>
+                                  <span className="text-[#F6E3B4] font-semibold lining-nums">+{formatRM(deliveryFee)}</span>
                                 </div>
                               ) : (
                                 <div className="flex items-center justify-between text-[#C5B3A3]">

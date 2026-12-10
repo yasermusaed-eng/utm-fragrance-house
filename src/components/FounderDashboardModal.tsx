@@ -64,7 +64,9 @@ import {
   FREE_DELIVERY_BADGE_TEXT,
   ORDER_STATUSES,
   calculateUnitCostRM,
+  getDeliveryStatusLabel,
   isFreeDeliveryArea,
+  isUtmHostelDeliveryArea,
   normalizeOrderStatus,
   type CostSettings,
   type OrderStatus,
@@ -403,9 +405,12 @@ export const FounderDashboardModal: React.FC<FounderDashboardModalProps> = ({
       : '';
     const itemsSummary = [bottleSummary, sampleSummary].filter(Boolean).join(' + ') || 'perfumes';
     const isFreeArea = isFreeDeliveryArea(order.deliveryArea);
+    const isHostelArea = isUtmHostelDeliveryArea(order.deliveryArea);
     const fulfillmentLine = isFreeArea
       ? `Delivery: ${order.deliveryArea} (${FREE_DELIVERY_BADGE_TEXT})`
-      : `Preferred Pickup: ${order.pickupStation} (${order.collegeHostel || 'Campus Hub'})`;
+      : isHostelArea
+        ? `Delivery: ${order.collegeHostel || order.pickupStation || 'UTM Hostels'} (${getDeliveryStatusLabel(order.deliveryArea)})`
+        : `Preferred Pickup: ${order.pickupStation} (${order.collegeHostel || 'Campus Hub'})`;
 
     const followUpMsg = `Salam & Hi ${order.studentName}! 👋
 
@@ -481,7 +486,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
         ? `Sample set: ${o.sampleSet.perfumes.map(p => p.name).join(', ')} (${o.sampleSet.perfumes.length} x ${o.sampleSet.vialSizeMl} ml · ${getTierName(sampleConc)} ${sampleConc}% oil)`
         : 'None';
       const deliveryAreaVal = o.deliveryArea || 'Other area';
-      const deliveryStatusVal = isFreeDeliveryArea(o.deliveryArea) ? FREE_DELIVERY_BADGE_TEXT : 'Campus Pickup (RM 0)';
+      const deliveryStatusVal = getDeliveryStatusLabel(o.deliveryArea);
       return [
         o.id,
         `"${new Date(o.timestamp).toLocaleString()}"`,
@@ -1553,6 +1558,11 @@ Could you please confirm your reservation? Thank you! 🙏`;
                               {isFreeDeliveryArea(order.deliveryArea) ? (
                                 <div className="text-xs text-emerald-300 font-semibold mt-0.5">
                                   {FREE_DELIVERY_BADGE_TEXT}
+                                </div>
+                              ) : isUtmHostelDeliveryArea(order.deliveryArea) ? (
+                                <div className="text-xs text-[#F6E3B4] font-semibold mt-0.5">
+                                  {getDeliveryStatusLabel(order.deliveryArea)}
+                                  {order.collegeHostel && order.collegeHostel !== 'Campus Hub' ? ` · ${order.collegeHostel}` : ''}
                                 </div>
                               ) : (
                                 <div className="text-xs text-[#B8A79A] mt-0.5">{order.pickupStation.replace(' Hub', '')}</div>

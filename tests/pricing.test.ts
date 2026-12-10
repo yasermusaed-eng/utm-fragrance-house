@@ -4,7 +4,15 @@ import {
   DEFAULT_COST_SETTINGS,
   INITIAL_BOTTLE_STOCK_BY_SIZE,
   ORDER_STATUSES,
+  UTM_HOSTELS_DELIVERY_AREA,
+  UTM_HOSTELS_DELIVERY_FEE,
+  UTM_HOSTEL_COLLEGES,
   calculateUnitCostRM,
+  getDeliveryFeeRM,
+  getDeliveryStatusLabel,
+  isDeliveryArea,
+  isFreeDeliveryArea,
+  normalizeDeliveryArea,
   normalizeOrderStatus,
 } from '../src/config/pricing.ts';
 
@@ -60,4 +68,19 @@ test('status workflow & bottle stock constants match Drop 01 configuration', () 
   assert.equal(INITIAL_BOTTLE_STOCK_BY_SIZE['50ml'], 50);
   assert.equal(INITIAL_BOTTLE_STOCK_BY_SIZE.totalBottles, 100);
   assert.equal(INITIAL_BOTTLE_STOCK_BY_SIZE.silverAtomizers, 100);
+});
+
+test('delivery areas include free zones and RM 3 UTM Hostels delivery', () => {
+  assert.equal(UTM_HOSTELS_DELIVERY_FEE, 3);
+  assert.equal(getDeliveryFeeRM('Melawis Apartments'), 0);
+  assert.equal(getDeliveryFeeRM('Desa Skudai'), 0);
+  assert.equal(getDeliveryFeeRM(UTM_HOSTELS_DELIVERY_AREA), 3);
+  assert.equal(getDeliveryFeeRM('Other area'), 0);
+
+  assert.equal(isFreeDeliveryArea('Melawis Apartments'), true);
+  assert.equal(isFreeDeliveryArea(UTM_HOSTELS_DELIVERY_AREA), false);
+  assert.equal(isDeliveryArea(UTM_HOSTELS_DELIVERY_AREA), true);
+  assert.equal(normalizeDeliveryArea(UTM_HOSTELS_DELIVERY_AREA), UTM_HOSTELS_DELIVERY_AREA);
+  assert.equal(getDeliveryStatusLabel(UTM_HOSTELS_DELIVERY_AREA), 'UTM Hostels Delivery (RM 3)');
+  assert.ok(UTM_HOSTEL_COLLEGES.length >= 10);
 });

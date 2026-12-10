@@ -2,7 +2,6 @@ import React from 'react';
 import { PICKUP_STATIONS } from '../data/fragrances';
 import { Check, Clock, MapPin, ShieldCheck } from '@phosphor-icons/react';
 import { DROP_CONFIG, formatRM } from '../config/fragranceConfig';
-import { DropCountdown } from './DropCountdown';
 
 export const PickupStations: React.FC = React.memo(() => {
   return (
@@ -17,7 +16,7 @@ export const PickupStations: React.FC = React.memo(() => {
           Campus Pickup Hubs &amp; Policies
         </h2>
         <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
-          No shipping fees. Pick up at 3 UTM &amp; Taman U spots—we confirm the date and time with you on WhatsApp.
+          RM 0 pickup at 3 UTM &amp; Taman U spots, free delivery to Melawis Apartments &amp; Desa Skudai, or RM 3 delivery to all UTM Hostels.
         </p>
       </div>
 
@@ -105,20 +104,17 @@ export const PickupStations: React.FC = React.memo(() => {
         </div>
       </div>
 
-      {/* Drop 01 Batch & Compounding Policy */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <DropCountdown />
-        <div className="surface-panel rounded-[10px] p-5 sm:p-6 text-left space-y-3">
-          <h3 className="font-cinzel text-base font-bold text-[#F6E3B4]">
-            {DROP_CONFIG.dropNumber} · {DROP_CONFIG.editionLabel} Policy
-          </h3>
-          <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed">
-            {DROP_CONFIG.dropNumber} is our official campus debut: 50 × 30ml and 50 × 50ml bottles ({DROP_CONFIG.maxBottles} total) sealed with crimped silver atomizers and paired with physical compounding certification.
-          </p>
-          <p className="text-xs text-[#B8A79A] leading-relaxed">
-            Independent student compounders; not affiliated with designer trademark holders.
-          </p>
-        </div>
+      {/* Drop 01 Compounding Policy */}
+      <div className="surface-panel rounded-[10px] p-5 sm:p-6 text-left space-y-3">
+        <h3 className="font-cinzel text-base font-bold text-[#F6E3B4]">
+          {DROP_CONFIG.dropNumber} · {DROP_CONFIG.editionLabel} Policy
+        </h3>
+        <p className="text-xs sm:text-sm text-[#D8C7B8] leading-relaxed">
+          {DROP_CONFIG.dropNumber} features 30ml &amp; 50ml bottles sealed with crimped metallic silver atomizers and paired with physical compounding certification.
+        </p>
+        <p className="text-xs text-[#B8A79A] leading-relaxed">
+          Independent student compounders; not affiliated with designer trademark holders.
+        </p>
       </div>
       </div>
     </section>

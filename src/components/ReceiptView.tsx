@@ -13,7 +13,13 @@ import {
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BrandEmblem } from './BrandEmblem';
 import { DROP_CONFIG, formatRM, getTierName } from '../config/fragranceConfig';
-import { FREE_DELIVERY_BADGE_TEXT, isFreeDeliveryArea } from '../config/pricing';
+import {
+  FREE_DELIVERY_BADGE_TEXT,
+  HOSTEL_DELIVERY_BADGE_TEXT,
+  getDeliveryFeeRM,
+  isFreeDeliveryArea,
+  isUtmHostelDeliveryArea,
+} from '../config/pricing';
 import {
   ORDERS_UPDATED_EVENT,
   flushPendingOrderRetries,
@@ -107,6 +113,16 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
   };
 
   const isFreeArea = isFreeDeliveryArea(order.deliveryArea);
+  const isHostelArea = isUtmHostelDeliveryArea(order.deliveryArea);
+  const isDelivery = isFreeArea || isHostelArea;
+  const deliveryFee =
+    typeof order.deliveryFee === 'number' && Number.isFinite(order.deliveryFee)
+      ? order.deliveryFee
+      : getDeliveryFeeRM(order.deliveryArea);
+  const hostelLabel =
+    isHostelArea && order.collegeHostel && order.collegeHostel !== 'Campus Hub' && order.collegeHostel !== 'UTM Hostels'
+      ? `UTM Hostels (${order.collegeHostel})`
+      : 'UTM Hostels';
 
   const handleShareConfirmation = async () => {
     const itemLines = order.items
@@ -121,7 +137,9 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
 
     const fulfillmentSummary = isFreeArea
       ? `${order.deliveryArea} · ${FREE_DELIVERY_BADGE_TEXT}`
-      : `RM 0 pickup at ${order.pickupStation}`;
+      : isHostelArea
+        ? `${hostelLabel} · ${HOSTEL_DELIVERY_BADGE_TEXT}`
+        : `RM 0 pickup at ${order.pickupStation}`;
 
     const summaryText =
       `NUZA Fragrance House — Order ${order.id}\n` +
@@ -218,30 +236,34 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
 
             <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25 min-w-0">
               <span className="text-[#B8A79A] block">
-                {isFreeArea ? 'Delivery Area' : 'Pickup Location'}
+                {isDelivery ? 'Delivery Area' : 'Pickup Location'}
               </span>
               <strong className="text-white font-semibold flex items-center gap-1 mt-0.5 min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
                 <span className="break-words">
-                  {isFreeArea ? order.deliveryArea : order.pickupStation}
+                  {isFreeArea ? order.deliveryArea : isHostelArea ? hostelLabel : order.pickupStation}
                 </span>
               </strong>
               <span
                 data-testid="receipt-delivery-status"
-                className="text-emerald-300 font-medium block"
+                className={`${isHostelArea ? 'text-[#F6E3B4]' : 'text-emerald-300'} font-medium block`}
               >
-                {isFreeArea ? FREE_DELIVERY_BADGE_TEXT : 'RM 0 campus collection'}
+                {isFreeArea
+                  ? FREE_DELIVERY_BADGE_TEXT
+                  : isHostelArea
+                    ? HOSTEL_DELIVERY_BADGE_TEXT
+                    : 'RM 0 campus collection'}
               </span>
             </div>
 
             <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25">
-              <span className="text-[#B8A79A] block">{DROP_CONFIG.dropNumber} Certificate</span>
+              <span className="text-[#B8A79A] block">{DROP_CONFIG.dropNumber} Compounding</span>
               <strong
                 data-testid="receipt-certificate"
-                className="text-[#F6E3B4] font-bold flex items-center gap-1 mt-0.5 lining-nums"
+                className="text-[#F6E3B4] font-bold flex items-center gap-1 mt-0.5"
               >
                 <Medal className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <span>{order.certificateRange || 'Assigned at pickup'}</span>
+                <span>Certified Bottle</span>
               </strong>
               <span data-testid="receipt-status" className="text-amber-200 block">
                 Awaiting payment confirmation
@@ -353,15 +375,23 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
               <span>
                 {isFreeArea
                   ? `${order.deliveryArea} · Pay via DuitNow QR`
-                  : `Campus Pickup (${order.pickupStation}) · Pay via DuitNow QR`}
+                  : isHostelArea
+                    ? `${hostelLabel} · Delivery Fee · Pay via DuitNow QR`
+                    : `Campus Pickup (${order.pickupStation}) · Pay via DuitNow QR`}
               </span>
-              <span className="text-emerald-300 font-semibold whitespace-nowrap shrink-0">
-                {isFreeArea ? FREE_DELIVERY_BADGE_TEXT : formatRM(0)}
+              <span
+                className={`${isHostelArea ? 'text-[#F6E3B4]' : 'text-emerald-300'} font-semibold whitespace-nowrap shrink-0`}
+              >
+                {isFreeArea
+                  ? FREE_DELIVERY_BADGE_TEXT
+                  : isHostelArea
+                    ? formatRM(deliveryFee)
+                    : formatRM(0)}
               </span>
             </div>
             <div className="flex items-baseline justify-between pt-2 border-t border-[#D4AF37]/20">
               <span className="font-cinzel text-sm sm:text-base font-bold text-white uppercase tracking-wider">
-                {isFreeArea ? 'Total Due' : 'Total Due at Pickup'}
+                {isDelivery ? 'Total Due' : 'Total Due at Pickup'}
               </span>
               <strong
                 data-testid="receipt-grand-total"
@@ -386,6 +416,10 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                 {isFreeArea ? (
                   <>
                     free delivery time at <strong className="text-white">{order.deliveryArea}</strong>
+                  </>
+                ) : isHostelArea ? (
+                  <>
+                    UTM hostel delivery to <strong className="text-white">{hostelLabel}</strong>
                   </>
                 ) : (
                   <>

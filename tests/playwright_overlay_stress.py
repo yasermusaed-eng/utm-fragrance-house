@@ -91,7 +91,7 @@ def run_target(browser_name: str, width: int, height: int, is_mobile: bool, mock
 
         # 2. Add to Cart & Cart Drawer x10
         cards.first.scroll_into_view_if_needed()
-        cards.first.get_by_role("button", name="Add to Cart").click()
+        cards.first.locator("button:has-text('Add')").last.click()
         page.wait_for_timeout(150)
 
         for i in range(10):

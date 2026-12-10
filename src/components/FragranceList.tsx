@@ -92,11 +92,11 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
     <section id="scents" className="surface-section py-10 sm:py-14">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-8">
-        <span className="text-xs font-bold tracking-[0.2em] text-[#D4AF37] uppercase block mb-2.5">
+      <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
+        <span className="text-xs font-bold tracking-[0.2em] text-[#D4AF37] uppercase block mb-2">
           Catalog
         </span>
-        <h2 className="font-cinzel text-fluid-h2 font-bold text-white mb-3">
+        <h2 className="font-cinzel text-fluid-h2 font-bold text-white mb-2.5 sm:mb-3">
           {PRODUCTS.length} Debut Scents
         </h2>
         <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
@@ -104,14 +104,14 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
           <span className="text-xs sm:text-sm text-[#B8A79A]">
             ({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)
           </span>
-          . Toggle 30ml / 50ml and tier on any card, or open Quick View for notes.
+          . Tap any card to customize or inspect scent notes.
         </p>
       </div>
 
-      {/* Filter (Max 3 tabs), Sort & Search Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+      {/* Filter (Max 3 tabs, horizontal rail on mobile), Search & Sort Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
         <div
-          className="flex flex-wrap items-center justify-center lg:justify-start gap-2"
+          className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center justify-start gap-2 pb-1 -mx-1 px-1"
           role="group"
           aria-label="Filter scents by family"
         >
@@ -125,7 +125,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
                   setActiveFilter(tab.id);
                 }}
                 aria-pressed={isActive}
-                className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold tracking-wide cursor-pointer tactile-press ${
+                className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold tracking-wide cursor-pointer tactile-press shrink-0 whitespace-nowrap ${
                   isActive
                     ? 'btn-gold-active'
                     : 'btn-gold-option hover:text-white'
@@ -137,41 +137,13 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-          <div className="relative sm:w-52">
-            <label htmlFor="scent-sort" className="sr-only">
-              Sort scents by price
-            </label>
-            <ArrowsDownUp
-              className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <select
-              id="scent-sort"
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value as SortOption);
-              }}
-              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-10 pr-4 py-2 text-xs text-white focus:border-[#F6E3B4] cursor-pointer"
-            >
-              <option value="featured" className="bg-[#140306] text-white">
-                Sort: Featured
-              </option>
-              <option value="price-asc" className="bg-[#140306] text-white">
-                Price: Low to High
-              </option>
-              <option value="price-desc" className="bg-[#140306] text-white">
-                Price: High to Low
-              </option>
-            </select>
-          </div>
-
-          <div className="relative sm:w-64">
+        <div className="grid grid-cols-[1fr_auto] sm:flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
+          <div className="relative flex-1 sm:w-64 sm:order-2">
             <label htmlFor="scent-search" className="sr-only">
               Search scent or family
             </label>
             <MagnifyingGlass
-              className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#D4AF37] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -182,7 +154,7 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
               onChange={(e) => {
                 setSearchQuery(e.target.value);
               }}
-              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-10 pr-11 py-2 text-xs text-white placeholder-[#B8A79A] placeholder:opacity-100 focus:border-[#F6E3B4]"
+              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-9 pr-10 py-2 text-base sm:text-xs text-white placeholder-[#B8A79A] placeholder:opacity-100 focus:border-[#F6E3B4]"
             />
             {searchQuery && (
               <button
@@ -196,6 +168,34 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
+          </div>
+
+          <div className="relative sm:w-48 sm:order-1">
+            <label htmlFor="scent-sort" className="sr-only">
+              Sort scents by price
+            </label>
+            <ArrowsDownUp
+              className="w-4 h-4 text-[#D4AF37] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              id="scent-sort"
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as SortOption);
+              }}
+              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-9 pr-3 py-2 text-xs text-white focus:border-[#F6E3B4] cursor-pointer"
+            >
+              <option value="featured" className="bg-[#140306] text-white">
+                Featured
+              </option>
+              <option value="price-asc" className="bg-[#140306] text-white">
+                Price: Low
+              </option>
+              <option value="price-desc" className="bg-[#140306] text-white">
+                Price: High
+              </option>
+            </select>
           </div>
         </div>
       </div>

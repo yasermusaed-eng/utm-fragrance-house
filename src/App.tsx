@@ -223,7 +223,11 @@ const StorefrontShell: React.FC = () => {
   );
 
   const showMobileStickyOrder =
-    hasPassedFirstScreen && !isCheckoutOpen && !isDrawerOpen && !isPinModalOpen && !isDashboardOpen;
+    (hasPassedFirstScreen || activePage !== 'home') &&
+    !isCheckoutOpen &&
+    !isDrawerOpen &&
+    !isPinModalOpen &&
+    !isDashboardOpen;
 
   return (
     <div className="min-h-screen bg-[#0e0205] text-[#f5ede4] font-sans relative selection:bg-[#d4af37]/30 selection:text-[#f6e3b4]">

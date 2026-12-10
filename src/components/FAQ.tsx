@@ -20,9 +20,9 @@ const FAQS: FAQItem[] = [
   },
   {
     id: 'faq-3',
-    question: 'How does physical campus fulfillment work?',
+    question: 'How do campus pickup and hostel delivery work?',
     answer:
-      'Pickup is RM 0. Choose Arked Meranti, PSZ Library Foyer, or Melawis Apartment at checkout, and we message you on WhatsApp to confirm the time.'
+      'Campus pickup at Arked Meranti, PSZ Library Foyer, or Melawis Apartment is RM 0. We also offer free delivery to Melawis Apartments & Desa Skudai, and RM 3 flat-rate delivery to all UTM Hostels. We message you on WhatsApp to confirm the time.'
   },
   {
     id: 'faq-4',
@@ -32,9 +32,9 @@ const FAQS: FAQItem[] = [
   },
   {
     id: 'faq-5',
-    question: `What is the "${DROP_CONFIG.dropNumber} · ${DROP_CONFIG.editionLabel}"?`,
+    question: `What is "${DROP_CONFIG.dropNumber} · ${DROP_CONFIG.editionLabel}"?`,
     answer:
-      `${DROP_CONFIG.dropNumber} is our official campus debut, featuring 50 × 30ml and 50 × 50ml bottles (${DROP_CONFIG.maxBottles} bottles total) sealed with crimped silver atomizers. Every bottle in this drop includes physical compounding certification and access to future community refills.`
+      `${DROP_CONFIG.dropNumber} is our official campus debut in 30ml and 50ml bottles sealed with crimped metallic silver atomizers. Every bottle includes physical compounding certification and access to future community refills.`
   }
 ];
 

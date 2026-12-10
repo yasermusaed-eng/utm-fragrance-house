@@ -5,9 +5,11 @@ import {
   calculateUnitCostRM,
   clampConcentration,
   doesStatusReserveStock,
+  getDeliveryFeeRM,
   getTierName,
   isFreeDeliveryArea,
   isHeadlineProfitStatus,
+  isUtmHostelDeliveryArea,
   normalizeOrderStatus,
   type BottleSize,
   type CostSettings,
@@ -50,6 +52,7 @@ export interface AnalyzedOrder {
   isOverdueAwaitingPayment: boolean;
   ageHours: number;
   isFreeDelivery: boolean;
+  isHostelDelivery: boolean;
   totalBottles: number;
   revenue: number;
   cost: number | null;
@@ -294,6 +297,11 @@ export function analyzeOrderFinancials(
     : 0;
   const isOverdueAwaitingPayment = isAwaitingPayment && ageHours > 24;
   const isFreeDelivery = isFreeDeliveryArea(order.deliveryArea);
+  const isHostelDelivery = isUtmHostelDeliveryArea(order.deliveryArea);
+  const deliveryFee =
+    typeof order.deliveryFee === 'number' && Number.isFinite(order.deliveryFee)
+      ? Math.max(0, order.deliveryFee)
+      : getDeliveryFeeRM(order.deliveryArea);
 
   const rawItems = order.items || [];
   let subtotal = 0;
@@ -305,7 +313,8 @@ export function analyzeOrderFinancials(
   }
 
   const orderRevenue = Math.max(0, order.totalPrice || 0);
-  const revRatio = subtotal > 0 ? orderRevenue / subtotal : 1;
+  const productRevenue = Math.max(0, orderRevenue - deliveryFee);
+  const revRatio = subtotal > 0 ? productRevenue / subtotal : 1;
 
   let orderHasPendingCustomCost = false;
   let itemsBaseCostSum = 0;
@@ -418,6 +427,7 @@ export function analyzeOrderFinancials(
       isOverdueAwaitingPayment,
       ageHours,
       isFreeDelivery,
+      isHostelDelivery,
       totalBottles,
       revenue: orderRevenue,
       cost: null,
@@ -464,6 +474,7 @@ export function analyzeOrderFinancials(
     isOverdueAwaitingPayment,
     ageHours,
     isFreeDelivery,
+    isHostelDelivery,
     totalBottles,
     revenue: orderRevenue,
     cost: orderCost,
@@ -583,6 +594,7 @@ export function computeProfitDashboardMetrics(
   ]);
   const zoneMap = new Map<string, ProfitBreakdownRow>([
     ['free', makeEmptyBucket('free', 'Free Delivery (Melawis / Desa Skudai)')],
+    ['hostels', makeEmptyBucket('hostels', 'UTM Hostels Delivery (RM 3)')],
     ['other', makeEmptyBucket('other', 'Other Area / Campus Pickup')],
   ]);
   const perfumeMap = new Map<string, ProfitBreakdownRow>();
@@ -641,7 +653,7 @@ export function computeProfitDashboardMetrics(
     }
 
     // Delivery zone bucket
-    const zoneKey = analyzed.isFreeDelivery ? 'free' : 'other';
+    const zoneKey = analyzed.isFreeDelivery ? 'free' : analyzed.isHostelDelivery ? 'hostels' : 'other';
     const zRow = zoneMap.get(zoneKey)!;
     zRow.orders += 1;
     zRow.bottles += analyzed.totalBottles;

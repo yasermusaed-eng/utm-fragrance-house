@@ -33,7 +33,7 @@ const prefetchCartDrawer = () => {
   preloadCriticalOverlays();
 };
 
-const CartBadgeButton: React.FC = React.memo(() => {
+const CartBadgeButton: React.FC<{ compactOnMobile?: boolean }> = React.memo(({ compactOnMobile = false }) => {
   const totalItems = useCartBadge();
   const { openDrawer } = useCartActions();
 
@@ -43,15 +43,17 @@ const CartBadgeButton: React.FC = React.memo(() => {
       onClick={openDrawer}
       onPointerEnter={prefetchCartDrawer}
       onFocus={prefetchCartDrawer}
-      data-testid="navbar-cart-button"
+      data-testid={compactOnMobile ? 'mobile-navbar-cart-button' : 'navbar-cart-button'}
       aria-label={`Open shopping cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}
-      className="btn-gold-outline relative min-w-[44px] min-h-[44px] px-3 rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+      className={`btn-gold-outline relative min-w-[44px] min-h-[44px] rounded-lg inline-flex items-center justify-center cursor-pointer shrink-0 tactile-press ${
+        compactOnMobile ? 'px-2.5 gap-1.5' : 'px-3 gap-2'
+      }`}
     >
       <ShoppingBag className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-      <span className="text-xs font-semibold">Cart</span>
+      {!compactOnMobile && <span className="text-xs font-semibold">Cart</span>}
       <span
         key={totalItems}
-        data-testid="cart-badge-count"
+        data-testid={compactOnMobile ? 'mobile-cart-badge-count' : 'cart-badge-count'}
         className={`min-w-[20px] h-5 px-1.5 rounded-lg text-xs font-bold inline-flex items-center justify-center lining-nums ${totalItems > 0
           ? 'animate-badge-pop bg-[#D4AF37] text-[#140306]'
           : 'bg-[#240710] text-[#F6E3B4]'
@@ -160,20 +162,23 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleOpenMobileMenu}
-            onPointerEnter={() => {
-              void import('./MobileMenuDrawer');
-            }}
-            data-testid="mobile-menu-button"
-            className="lg:hidden min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg btn-gold-outline inline-flex items-center gap-1.5 sm:gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
-            aria-label="Open navigation menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            <List className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37]" aria-hidden="true" />
-            <span>Menu</span>
-          </button>
+          <div className="flex lg:hidden items-center gap-1.5">
+            <CartBadgeButton compactOnMobile />
+            <button
+              type="button"
+              onClick={handleOpenMobileMenu}
+              onPointerEnter={() => {
+                void import('./MobileMenuDrawer');
+              }}
+              data-testid="mobile-menu-button"
+              className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg btn-gold-outline inline-flex items-center gap-1.5 sm:gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0 tactile-press"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              <List className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37]" aria-hidden="true" />
+              <span>Menu</span>
+            </button>
+          </div>
         </div>
       </div>
 

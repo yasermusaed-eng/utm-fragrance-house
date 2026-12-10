@@ -1,5 +1,10 @@
 import { DROP_CONFIG, WHATSAPP_NUMBER, formatRM, getTierName } from '../config/fragranceConfig';
-import { FREE_DELIVERY_BADGE_TEXT, isFreeDeliveryArea } from '../config/pricing';
+import {
+  FREE_DELIVERY_BADGE_TEXT,
+  getDeliveryFeeRM,
+  isFreeDeliveryArea,
+  isUtmHostelDeliveryArea,
+} from '../config/pricing';
 import { isCustomOrderItem, type OrderRecord } from './orderTracker';
 
 function buildOrderWhatsAppMessage(order: OrderRecord): string {
@@ -20,11 +25,8 @@ function buildOrderWhatsAppMessage(order: OrderRecord): string {
       ? `\nDiscovery Sample Set (${order.sampleSet.perfumes.length} x ${order.sampleSet.vialSizeMl}ml · ${getTierName(order.sampleSet.concentration)}, ${order.sampleSet.concentration}% oil): ${order.sampleSet.perfumes.map((p) => p.name).join(', ')} — ${formatRM(order.sampleSet.price)}`
       : '';
 
-  const certificateLine = order.certificateRange
-    ? `Drop 01 Numbered Certificate: ${order.certificateRange}\n`
-    : '';
   const emailLine = order.studentEmail ? `Email: ${order.studentEmail}\n` : '';
-  const notesLine = order.notes ? `Pickup Notes: ${order.notes}\n` : '';
+  const notesLine = order.notes ? `Notes: ${order.notes}\n` : '';
 
   const discountLine =
     (order.discountAmount ?? 0) > 0
@@ -32,20 +34,33 @@ function buildOrderWhatsAppMessage(order: OrderRecord): string {
       : '';
 
   const isFreeArea = isFreeDeliveryArea(order.deliveryArea);
+  const isHostelArea = isUtmHostelDeliveryArea(order.deliveryArea);
+  const deliveryFee = getDeliveryFeeRM(order.deliveryArea);
+  const hostelDetail =
+    isHostelArea && order.collegeHostel && order.collegeHostel !== 'Campus Hub' && order.collegeHostel !== 'UTM Hostels'
+      ? ` (${order.collegeHostel})`
+      : '';
   const fulfillmentLine = isFreeArea
-    ? `Delivery Area: ${order.deliveryArea} (${FREE_DELIVERY_BADGE_TEXT})\nCampus Hub: ${order.pickupStation}\n`
-    : `Campus Hub: ${order.pickupStation} (RM 0 pickup)\n`;
-  const feeLine = isFreeArea ? `${FREE_DELIVERY_BADGE_TEXT}\n` : 'Pickup Fee: RM 0\n';
+    ? `Delivery Area: ${order.deliveryArea} (${FREE_DELIVERY_BADGE_TEXT})\n`
+    : isHostelArea
+      ? `Delivery Area: UTM Hostels${hostelDetail} (${formatRM(deliveryFee)} delivery)\n`
+      : `Campus Hub: ${order.pickupStation} (RM 0 pickup)\n`;
+  const feeLine = isFreeArea
+    ? `${FREE_DELIVERY_BADGE_TEXT}\n`
+    : isHostelArea
+      ? `Delivery Fee: ${formatRM(deliveryFee)}\n`
+      : 'Pickup Fee: RM 0\n';
   const closingLine = isFreeArea
     ? `Please confirm my order for free delivery at ${order.deliveryArea}. Thank you!`
-    : `Please confirm my order for pickup at ${order.pickupStation}. Thank you!`;
+    : isHostelArea
+      ? `Please confirm my order for UTM Hostels delivery${hostelDetail}. Thank you!`
+      : `Please confirm my order for pickup at ${order.pickupStation}. Thank you!`;
 
   return (
     `Hi NUZA Fragrance House!\n\n` +
     `Order ID: ${order.id}\n` +
     `Status: Pending, we'll confirm your order\n` +
-    `Batch: ${DROP_CONFIG.dropNumber} (${DROP_CONFIG.editionLabel})\n` +
-    `${certificateLine}\n` +
+    `Batch: ${DROP_CONFIG.dropNumber} (${DROP_CONFIG.editionLabel})\n\n` +
     `Name: ${order.studentName}\n` +
     `Phone: ${order.studentPhone}\n` +
     `${emailLine}` +

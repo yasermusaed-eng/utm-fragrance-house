@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkle } from '@phosphor-icons/react';
+import { Check, Sparkle } from '@phosphor-icons/react';
 import {
   DROP_CONFIG,
   INTENSE_OIL_PERCENT,
@@ -7,27 +7,23 @@ import {
   SIGNATURE_OIL_PERCENT,
   formatRM,
 } from '../config/fragranceConfig';
+import { UTM_HOSTELS_DELIVERY_FEE } from '../config/pricing';
 import { MIN_BOTTLE_PRICE } from '../data/fragrances';
-import { usePublicStock } from '../context/StockContext';
 
 interface HeroProps {
   onOpenOrder: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
-  const { stockBySize } = usePublicStock();
-  const stock30 = stockBySize['30ml'];
-  const stock50 = stockBySize['50ml'];
-
   return (
     <section
       id="hero"
-      className="surface-hero pt-20 pb-8 sm:pt-24 sm:pb-12 border-b border-[#D4AF37]/20"
+      className="surface-hero pt-18 pb-6 sm:pt-24 sm:pb-12 border-b border-[#D4AF37]/20"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-          {/* Left / Top: What NUZA Is, Single Offer Strip, One Primary CTA */}
-          <div className="lg:col-span-7 text-left space-y-3.5 sm:space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
+          {/* Left / Top: What NUZA Is, Scannable Offer Strip, One Primary CTA */}
+          <div className="lg:col-span-7 text-left space-y-3 sm:space-y-4">
             <h1 className="font-cinzel text-fluid-display font-bold text-white">
               Signature Scents.{' '}
               <span className="text-[#D4AF37] block mt-1">
@@ -44,54 +40,42 @@ export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
               for strong all-day hold in Malaysian weather.
             </p>
 
-            {/* Live Per-Size Bottle Availability Strip (real-time Drop 01 allocation) */}
-            <div
-              data-testid="hero-stock-strip"
-              className="surface-panel rounded-[10px] p-3.5 space-y-2.5 max-w-lg border border-[#D4AF37]/40"
-            >
-              <div className="flex items-center justify-between gap-2 text-xs flex-wrap lining-nums">
-                <span className="font-semibold text-[#F6E3B4]">
-                  {DROP_CONFIG.dropNumber} · From {formatRM(MIN_BOTTLE_PRICE)} · {formatRM(0)} Pickup
-                </span>
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F6E3B4]">
-                  Limited Batch
-                </span>
+            {/* Clean Mobile-First Offer & Fulfillment Strip (Zero counting clutter) */}
+            <div className="surface-panel rounded-[10px] p-3 sm:p-3.5 max-w-lg border border-[#D4AF37]/35">
+              <div className="grid grid-cols-3 gap-2 text-center sm:text-left lining-nums">
+                <div className="rounded-lg bg-[#160408] border border-[#D4AF37]/20 px-2.5 py-2">
+                  <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] block">
+                    {DROP_CONFIG.dropNumber}
+                  </span>
+                  <strong className="text-xs sm:text-sm font-bold text-[#F6E3B4] block mt-0.5">
+                    From {formatRM(MIN_BOTTLE_PRICE)}
+                  </strong>
+                </div>
+                <div className="rounded-lg bg-[#160408] border border-[#D4AF37]/20 px-2.5 py-2">
+                  <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] block">
+                    Campus Hubs
+                  </span>
+                  <strong className="text-xs sm:text-sm font-bold text-emerald-300 block mt-0.5">
+                    {formatRM(0)} Pickup
+                  </strong>
+                </div>
+                <div className="rounded-lg bg-[#160408] border border-[#D4AF37]/20 px-2.5 py-2">
+                  <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] block">
+                    UTM Hostels
+                  </span>
+                  <strong className="text-xs sm:text-sm font-bold text-white block mt-0.5">
+                    {formatRM(UTM_HOSTELS_DELIVERY_FEE)} Delivery
+                  </strong>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-2.5 lining-nums">
-                {([
-                  { label: '30ml', stock: stock30 },
-                  { label: '50ml', stock: stock50 },
-                ] as const).map(({ label, stock }) => {
-                  const pct = stock.total > 0 ? Math.max(0, Math.min(100, Math.round((stock.left / stock.total) * 100))) : 0;
-                  const isOut = stock.left <= 0;
-                  return (
-                    <div
-                      key={label}
-                      className="rounded-lg bg-[#160408] border border-[#D4AF37]/25 px-3 py-2 space-y-1.5"
-                    >
-                      <div className="flex items-baseline justify-between gap-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#D8C7B8]">
-                          {label}
-                        </span>
-                        <strong
-                          className={`text-sm sm:text-base font-bold ${
-                            isOut ? 'text-rose-300' : 'text-[#F6E3B4]'
-                          }`}
-                        >
-                          {isOut ? 'Sold out' : `${stock.left}/${stock.total} left`}
-                        </strong>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#2b0812] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            isOut ? 'bg-rose-400/70' : 'bg-[#D4AF37]'
-                          }`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="mt-2.5 pt-2 border-t border-[#D4AF37]/15 flex items-center justify-between gap-2 text-xs text-[#D8C7B8]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                  <span>30ml Pocket &amp; 50ml Popular Bottles</span>
+                </span>
+                <span className="text-[11px] text-[#F6E3B4] font-semibold shrink-0">
+                  DuitNow QR
+                </span>
               </div>
             </div>
 
