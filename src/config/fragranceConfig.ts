@@ -57,8 +57,8 @@ export const DROP_CONFIG = {
   editionLabel: 'Founders Edition',
   title: 'Drop 01 Official Release',
   maxBottles: INITIAL_BOTTLE_STOCK_BY_SIZE.totalBottles,
-  openStateLabel: 'Pre-orders open',
-  liveSubtext: 'Pre-Orders Open · RM 0 Campus Pickup',
+  openStateLabel: 'In stock now',
+  liveSubtext: 'Drop 01 In Stock · RM 0 Campus Pickup',
 } as const;
 
 export const DEFAULT_BOTTLE_SIZE: BottleSize = '50ml';

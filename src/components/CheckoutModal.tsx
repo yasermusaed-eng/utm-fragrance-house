@@ -22,6 +22,10 @@ import {
   X,
 } from '@phosphor-icons/react';
 import {
+  EDITORIAL_FADE_TRANSITION,
+  EDITORIAL_OVERLAY_TRANSITION,
+} from './editorial/motion';
+import {
   DROP_CONFIG,
   OIL_CONCENTRATION,
   OIL_CONCENTRATION_HIGH,
@@ -35,11 +39,15 @@ import {
 import {
   DELIVERY_AREA_OPTIONS,
   FREE_DELIVERY_BADGE_TEXT,
+  FULFILLMENT_CHECKOUT_HINT,
   HOSTEL_DELIVERY_BADGE_TEXT,
   OTHER_DELIVERY_AREA,
+  PAYMENT_METHOD_LABEL,
   UTM_HOSTEL_COLLEGES,
   UTM_HOSTELS_DELIVERY_FEE,
+  VOUCHER_CODE_PLACEHOLDER,
   getDeliveryFeeRM,
+  getDeliveryStatusLabel,
   isDeliveryArea,
   isFreeDeliveryArea,
   isUtmHostelDeliveryArea,
@@ -63,9 +71,17 @@ import {
   type OrderRecord,
 } from '../utils/orderTracker';
 import {
+  getCartCapacityError,
+  sanitizeServerCapacityError,
   validateMalaysianPhone,
   validateOptionalEmail,
 } from '../utils/checkoutValidation';
+import {
+  clearSavedCustomerPrefs,
+  getSavedCustomerPrefs,
+  saveCustomerPrefs,
+  type HubId,
+} from '../utils/customerPreferences';
 import {
   disposeConfettiBurst,
   fireManagedConfetti,
@@ -83,7 +99,7 @@ const ReceiptView = lazyWithRetry(
 );
 
 interface CheckoutModalProps {
-  onNavigatePage?: (page: PageId) => void;
+  onNavigatePage?: (page: PageId, param?: string) => void;
 }
 
 const SCENTS_PER_PAGE = 3;
@@ -136,12 +152,19 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   }, [isCheckoutOpen, refreshPublicStock]);
 
   const [scentPage, setScentPage] = useState(0);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [selectedHubId, setSelectedHubId] = useState<'meranti' | 'psz' | 'melawis'>('meranti');
-  const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaOption>(OTHER_DELIVERY_AREA);
-  const [selectedHostel, setSelectedHostel] = useState<string>(UTM_HOSTEL_COLLEGES[0]);
+  const [name, setName] = useState(() => getSavedCustomerPrefs()?.name ?? '');
+  const [phone, setPhone] = useState(() => getSavedCustomerPrefs()?.phone ?? '');
+  const [email, setEmail] = useState(() => getSavedCustomerPrefs()?.email ?? '');
+  const [selectedHubId, setSelectedHubId] = useState<HubId>(() => getSavedCustomerPrefs()?.hubId ?? 'meranti');
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaOption>(
+    () => getSavedCustomerPrefs()?.deliveryArea ?? OTHER_DELIVERY_AREA
+  );
+  const [selectedHostel, setSelectedHostel] = useState<string>(
+    () => getSavedCustomerPrefs()?.collegeHostel || UTM_HOSTEL_COLLEGES[0]
+  );
+  const [hasRememberedPrefs, setHasRememberedPrefs] = useState<boolean>(
+    () => Boolean(getSavedCustomerPrefs()?.name || getSavedCustomerPrefs()?.phone)
+  );
   const [notes, setNotes] = useState('');
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<DiscountCode | null>(null);
@@ -197,20 +220,19 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     if (navTimerRef.current) clearTimeout(navTimerRef.current);
   }, []);
 
-  const navigateOrHash = (page: PageId) => {
+  const navigateOrHash = (page: PageId, param?: string) => {
     setCheckoutOpen(false);
     if (navTimerRef.current) clearTimeout(navTimerRef.current);
     navTimerRef.current = setTimeout(() => {
       if (onNavigatePage) {
-        onNavigatePage(page);
+        onNavigatePage(page, param);
       } else {
-        window.location.hash = page;
+        window.location.hash = param || page;
       }
     }, 120);
   };
 
   const handleGoToCustomBlend = () => navigateOrHash('custom-blend');
-  const handleGoToFullFaq = () => navigateOrHash('faq');
 
   const handleOpenChange = (open: boolean) => {
     setCheckoutOpen(open);
@@ -230,6 +252,19 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
   const handleValidateEmailBlur = () => {
     const res = validateOptionalEmail(email);
     setErrors((prev) => ({ ...prev, email: res.isValid ? undefined : res.error }));
+  };
+
+  const handleClearRemembered = () => {
+    clearSavedCustomerPrefs();
+    setName('');
+    setPhone('');
+    setEmail('');
+    setSelectedHubId('meranti');
+    setDeliveryArea(OTHER_DELIVERY_AREA);
+    setSelectedHostel(UTM_HOSTEL_COLLEGES[0]);
+    setHasRememberedPrefs(false);
+    setErrors({});
+    nameInputRef.current?.focus();
   };
 
   const handleApplyPromo = async () => {
@@ -291,30 +326,10 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
       nextErrors.email = emailResult.error;
     }
 
-    const need30 = items.reduce(
-      (s, i) => s + (i.type === 'custom' || i.size === '30ml' ? i.quantity : 0),
-      0
-    );
-    const need50 = items.reduce(
-      (s, i) => s + (i.type === 'standard' && i.size === '50ml' ? i.quantity : 0),
-      0
-    );
     const hasCustom = items.some((i) => i.type === 'custom');
-
-    if (items.length === 0) {
-      nextErrors.capacity = 'Your cart is empty.';
-    } else if (need30 > stockBySize['30ml'].left) {
-      nextErrors.capacity =
-        hasCustom && stockBySize['30ml'].left === 0
-          ? 'Custom Budget Blend is currently unavailable for Drop 01.'
-          : stockBySize['30ml'].left === 0
-            ? '30ml bottles are sold out for Drop 01.'
-            : `Only ${stockBySize['30ml'].left} bottle(s) of 30ml left.`;
-    } else if (need50 > stockBySize['50ml'].left) {
-      nextErrors.capacity =
-        stockBySize['50ml'].left === 0
-          ? '50ml bottles are sold out for Drop 01.'
-          : `Only ${stockBySize['50ml'].left} bottle(s) of 50ml left.`;
+    const capacityError = getCartCapacityError(items, stockBySize);
+    if (capacityError) {
+      nextErrors.capacity = capacityError;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -339,7 +354,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
       const orderItems = items.map(cartItemToOrderItem);
       const localSaved = saveMultiItemOrder({
         studentName: name.trim(),
-        studentPhone: phoneResult.formatted,
+        studentPhone: phoneResult.normalized,
         studentEmail: email.trim() || undefined,
         collegeHostel: isUtmHostelDeliveryArea(deliveryArea) ? selectedHostel : 'Campus Hub',
         items: orderItems,
@@ -361,7 +376,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
         applyServerStockSnapshot(syncedOrder.serverStockBySize);
         void refreshPublicStock();
         setErrors({
-          capacity: syncedOrder.rejectionMessage || 'Selected bottle size has run out.',
+          capacity: sanitizeServerCapacityError(syncedOrder.rejectionMessage, hasCustom),
         });
         return;
       }
@@ -375,10 +390,21 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
         applyServerStockSnapshot(syncedOrder.serverStockBySize);
       }
 
+      saveCustomerPrefs({
+        name: name.trim(),
+        phone: phoneResult.normalized,
+        email: email.trim(),
+        hubId: selectedHubId,
+        deliveryArea,
+        ...(isUtmHostelDeliveryArea(deliveryArea) ? { collegeHostel: selectedHostel } : {}),
+      });
+      setHasRememberedPrefs(true);
+
       clearCart();
       setAppliedPromo(null);
       setPromoInput('');
       setPromoSuccess('');
+      setNotes('');
       setSubmittedOrder(syncedOrder);
 
       void fireManagedConfetti();
@@ -393,11 +419,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
     setCheckoutOpen(false);
     setSubmittedOrder(null);
     setErrors({});
-    setName('');
-    setPhone('');
-    setEmail('');
     setNotes('');
-    setDeliveryArea(OTHER_DELIVERY_AREA);
     setAppliedPromo(null);
     setPromoInput('');
     setPromoSuccess('');
@@ -415,37 +437,39 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.18 }}
-                className="no-print fixed inset-0 z-50 bg-black/82"
+                transition={EDITORIAL_OVERLAY_TRANSITION}
+                className="no-print fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px]"
               />
             </Dialog.Overlay>
             <Dialog.Content asChild>
               <motion.div
-                initial={{ opacity: 0, scale: 1.02, y: 6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={EDITORIAL_FADE_TRANSITION}
                   data-testid="checkout-modal-content"
-                  className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-[10px] border border-[#D4AF37]/35 overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
+                  className="editorial-scope editorial-dialog-frame fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 print:static print:left-auto print:top-auto print:translate-x-0 print:translate-y-0 print:w-full print:max-w-full print:max-h-none print:overflow-visible print:border-0 print:bg-[var(--white)] bg-[var(--white)] text-[var(--obsidian)] border border-[var(--line)] overflow-hidden max-h-[92vh] flex flex-col focus:outline-none"
                 >
                   {/* Header + 3-Tab Stepper */}
-                  <div className="no-print p-5 sm:p-6 bg-[#1d050c] border-b border-[#D4AF37]/25 space-y-4 shrink-0">
+                  <div className="no-print px-5 py-4 sm:px-7 sm:py-5 bg-[var(--white)] border-b border-[var(--line)] space-y-4 shrink-0">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-[#240710] border border-[#D4AF37]/40 flex items-center justify-center text-[#F6E3B4] shrink-0">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-10 h-10 bg-[var(--cream)] border border-[var(--line)] flex items-center justify-center text-[var(--obsidian)] shrink-0">
                           <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                          <Dialog.Title className="font-cinzel text-lg sm:text-xl font-bold text-white leading-tight">
+                          <Dialog.Title className="editorial-heading text-lg sm:text-xl font-semibold tracking-tight text-[var(--obsidian)] leading-tight">
                             {submittedOrder
                               ? 'Order Confirmation & Receipt'
                               : currentPhase === 1
                                 ? 'Select Your Bottles'
-                                : 'Campus Pickup Checkout'}
+                                : isDelivery
+                                  ? 'Campus Delivery Checkout'
+                                  : 'Campus Pickup Checkout'}
                           </Dialog.Title>
-                          <Dialog.Description className="text-xs text-[#C5B3A3] mt-0.5">
+                          <Dialog.Description className="text-xs text-[var(--muted)] mt-0.5">
                             {submittedOrder
-                              ? `Order ${submittedOrder.id} · Zero shipping fee campus collection`
-                              : `${DROP_CONFIG.dropNumber} · RM 0 Campus Pickup · DuitNow QR`}
+                              ? `Order ${submittedOrder.id} · ${getDeliveryStatusLabel(submittedOrder.deliveryArea)} · ${PAYMENT_METHOD_LABEL}`
+                              : `${DROP_CONFIG.dropNumber} · ${getDeliveryStatusLabel(deliveryArea)} · ${PAYMENT_METHOD_LABEL}`}
                           </Dialog.Description>
                         </div>
                       </div>
@@ -454,7 +478,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                         <button
                           type="button"
                           aria-label="Close checkout dialog"
-                          className="btn-gold-outline w-11 h-11 rounded-lg flex items-center justify-center cursor-pointer shrink-0"
+                          className="w-11 h-11 border border-[var(--line)] bg-[var(--white)] text-[var(--obsidian)] hover:border-[var(--obsidian)] hover:text-[var(--burgundy)] flex items-center justify-center cursor-pointer shrink-0 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                         >
                           <X className="w-5 h-5" aria-hidden="true" />
                         </button>
@@ -469,26 +493,30 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                     >
                       {[
                         { step: 1 as const, shortLabel: 'Scents', label: '1. Select Scents' },
-                        { step: 2 as const, shortLabel: 'Pickup', label: '2. Pickup Details' },
+                        {
+                          step: 2 as const,
+                          shortLabel: isDelivery ? 'Delivery' : 'Pickup',
+                          label: isDelivery ? '2. Delivery Details' : '2. Pickup Details',
+                        },
                         { step: 3 as const, shortLabel: 'Receipt', label: '3. Confirmed Receipt' },
                       ].map((phase) => {
                         const isDone = currentPhase > phase.step;
                         const isActive = currentPhase === phase.step;
                         const canClickTab = !submittedOrder && phase.step !== 3;
-                        const stepClass = `surface-box tactile-press relative w-full min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg border flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${isActive
-                          ? 'surface-panel-featured border-[#D4AF37] text-[#F6E3B4]'
+                        const stepClass = `relative w-full min-h-[42px] px-3 py-2 border flex items-center justify-center sm:justify-start gap-2 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${isActive
+                          ? 'bg-[var(--obsidian)] border-[var(--obsidian)] text-[var(--white)]'
                           : isDone
-                            ? 'border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
-                            : 'border-[#D4AF37]/20 text-[#B8A79A]'
+                            ? 'bg-[var(--cream)] border-[var(--obsidian)]/30 text-[var(--obsidian)] hover:border-[var(--obsidian)]'
+                            : 'bg-[var(--white)] border-[var(--line)] text-[var(--muted)]'
                           }`;
 
                         const badge = (
                           <span
-                            className={`w-5 h-5 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 lining-nums ${isDone
-                              ? 'bg-emerald-950 text-emerald-300'
+                            className={`w-5 h-5 text-xs font-bold flex items-center justify-center shrink-0 lining-nums ${isDone
+                              ? 'bg-[var(--burgundy)] text-[var(--white)]'
                               : isActive
-                                ? 'bg-[#D4AF37] text-[#140306]'
-                                : 'bg-[#240710] text-[#B8A79A]'
+                                ? 'bg-[var(--gold)] text-[var(--obsidian)]'
+                                : 'bg-[var(--cream)] text-[var(--muted)] border border-[var(--line)]'
                               }`}
                           >
                             {isDone ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : phase.step}
@@ -529,7 +557,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                   </div>
 
                   {/* Modal Body */}
-                  <div ref={modalBodyRef} className="p-5 sm:p-7 overflow-y-auto flex-1">
+                  <div ref={modalBodyRef} className="p-5 sm:p-7 overflow-y-auto flex-1 bg-[var(--white)]">
                     <AnimatePresence mode="wait">
                       {submittedOrder ? (
                         <motion.div
@@ -537,7 +565,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           initial={{ opacity: 0, x: 14 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -14 }}
-                          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                          transition={EDITORIAL_FADE_TRANSITION}
                         >
                           <Suspense fallback={null}>
                             <ReceiptView order={submittedOrder} onDone={handleCloseDone} />
@@ -549,15 +577,15 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           initial={{ opacity: 0, x: -14 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 14 }}
-                          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                          transition={EDITORIAL_FADE_TRANSITION}
                           className="space-y-5"
                         >
                           {errors.capacity && (
                             <div
                               role="alert"
-                              className="p-3.5 rounded-lg bg-rose-950/60 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2"
+                              className="p-3.5 bg-[var(--cream)] border border-[var(--burgundy)] text-xs text-[var(--burgundy)] flex items-center gap-2"
                             >
-                              <WarningCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
+                              <WarningCircle className="w-4 h-4 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                               <span>{errors.capacity}</span>
                             </div>
                           )}
@@ -565,10 +593,10 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           {/* Quick-Add Perfume Grid (Max 3 bottles visible at once) */}
                           <div className="space-y-3">
                             <div>
-                              <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
+                              <h3 className="editorial-label text-[11px] text-[var(--obsidian)]">
                                 Tap Any Perfume to Select or Remove
                               </h3>
-                              <p className="text-xs text-[#C5B3A3] mt-0.5">
+                              <p className="text-xs text-[var(--muted)] mt-0.5">
                                 Tap once to add — tap an active card again to remove, or customize size &amp; oil below.
                               </p>
                             </div>
@@ -610,26 +638,26 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                         );
                                       }
                                     }}
-                                    className={`surface-box tactile-press group min-h-[76px] p-3.5 rounded-lg border text-left cursor-pointer flex flex-col justify-between ${isSelected
-                                      ? 'surface-panel-featured border-[#D4AF37]'
-                                      : 'border-[#D4AF37]/25 hover:border-[#D4AF37]/65'
+                                    className={`group min-h-[76px] p-3.5 border text-left cursor-pointer flex flex-col justify-between transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${isSelected
+                                      ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                      : 'bg-[var(--cream)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
                                       }`}
                                   >
                                     <div className="flex items-center justify-between gap-1">
-                                      <span className="text-xs uppercase tracking-wider text-[#B8A79A] truncate">
+                                      <span className={`editorial-label text-[10px] truncate ${isSelected ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>
                                         {isTopPick ? `${product.family} · Top Pick` : product.family}
                                       </span>
                                       {isSelected && (
-                                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-[#D4AF37] text-[#140306] text-xs font-bold lining-nums">
+                                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[var(--gold)] text-[var(--obsidian)] text-xs font-bold lining-nums">
                                           <span>{inCartCount}</span>
                                           <X className="w-3 h-3" aria-hidden="true" />
                                         </span>
                                       )}
                                     </div>
-                                    <strong className="text-xs font-bold text-white line-clamp-1 mt-0.5">
+                                    <strong className={`editorial-heading text-xs font-bold line-clamp-1 mt-0.5 ${isSelected ? 'text-[var(--white)]' : 'text-[var(--obsidian)]'}`}>
                                       {product.name}
                                     </strong>
-                                    <span className="text-xs font-semibold text-[#D4AF37] mt-1 lining-nums">
+                                    <span className={`text-xs font-semibold mt-1 lining-nums ${isSelected ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'}`}>
                                       {isSelected
                                         ? 'Selected · Tap to remove'
                                         : `30ml ${formatRM(price30)} · 50ml ${formatRM(price50)}`}
@@ -645,22 +673,22 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   type="button"
                                   disabled={safeScentPage === 0}
                                   onClick={() => setScentPage((p) => Math.max(0, p - 1))}
-                                  className="btn-gold-outline tactile-press px-3 py-2 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="editorial-btn editorial-btn-secondary !min-h-[40px] !px-3 !py-1.5"
                                 >
-                                  <CaretLeft className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                                  <CaretLeft className="w-3.5 h-3.5" aria-hidden="true" />
                                   <span>Prev 3</span>
                                 </button>
-                                <span className="text-xs text-[#B8A79A] lining-nums">
+                                <span className="text-xs text-[var(--muted)] lining-nums">
                                   {safeScentPage * SCENTS_PER_PAGE + 1}–{safeScentPage * SCENTS_PER_PAGE + visibleScentChoices.length} of {inStockProducts.length} scents
                                 </span>
                                 <button
                                   type="button"
                                   disabled={safeScentPage >= totalScentPages - 1}
                                   onClick={() => setScentPage((p) => Math.min(totalScentPages - 1, p + 1))}
-                                  className="btn-gold-outline tactile-press px-3 py-2 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="editorial-btn editorial-btn-secondary !min-h-[40px] !px-3 !py-1.5"
                                 >
                                   <span>Next 3</span>
-                                  <CaretRight className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                                  <CaretRight className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
                               </div>
                             )}
@@ -669,7 +697,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           {/* Selected Bottles Configuration */}
                           {items.length > 0 && (
                             <div className="space-y-3">
-                              <h3 className="text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
+                              <h3 className="editorial-label text-[11px] text-[var(--obsidian)]">
                                 Your Selected Bottles ({totalItems})
                               </h3>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -680,41 +708,46 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       <div
                                         key={item.id}
                                         data-item-type="custom"
-                                        className="surface-box p-4 rounded-[10px] border border-[#D4AF37]/35 flex flex-col justify-between gap-3"
+                                        className="bg-[var(--cream)] p-4 border border-[var(--line)] flex flex-col justify-between gap-3"
                                       >
                                         <div className="flex items-start justify-between gap-2">
-                                          <div>
-                                            <span className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] block">
-                                              Custom Blend
+                                          <div className="min-w-0">
+                                            <span className="editorial-label text-xs font-normal text-[var(--burgundy)] block">
+                                              Custom Budget
                                             </span>
-                                            <strong className="text-sm font-bold text-white block mt-0.5">
+                                            <strong className="text-sm font-bold text-[var(--obsidian)] block mt-0.5 break-words [overflow-wrap:anywhere]">
                                               {item.name}
                                             </strong>
+                                            {item.notes && (
+                                              <p className="text-xs font-normal text-[var(--muted)] italic mt-1 break-words [overflow-wrap:anywhere]">
+                                                Note: &ldquo;{item.notes}&rdquo;
+                                              </p>
+                                            )}
                                           </div>
-                                          <strong className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums shrink-0">
+                                          <strong className="editorial-heading text-base font-bold text-[var(--burgundy)] lining-nums shrink-0">
                                             {formatRM(lineTotal)}
                                           </strong>
                                         </div>
 
-                                        <div className="flex items-center justify-between pt-2 border-t border-[#D4AF37]/15">
+                                        <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
                                           <div className="flex items-center gap-1.5">
                                             <button
                                               type="button"
                                               onClick={() => updateQuantity(item.id, -1)}
                                               disabled={item.quantity <= 1}
                                               aria-label={`Decrease quantity for ${item.name}`}
-                                              className="w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/30 text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                                              className="w-11 h-11 bg-[var(--white)] border border-[var(--line)] text-[var(--obsidian)] hover:border-[var(--obsidian)] flex items-center justify-center disabled:opacity-40 cursor-pointer"
                                             >
                                               <Minus className="w-4 h-4" aria-hidden="true" />
                                             </button>
-                                            <span className="w-6 text-center text-xs font-bold text-white lining-nums">
+                                            <span className="w-6 text-center text-xs font-bold text-[var(--obsidian)] lining-nums">
                                               {item.quantity}
                                             </span>
                                             <button
                                               type="button"
                                               onClick={() => updateQuantity(item.id, 1)}
                                               aria-label={`Increase quantity for ${item.name}`}
-                                              className="w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/30 text-white flex items-center justify-center cursor-pointer"
+                                              className="w-11 h-11 bg-[var(--white)] border border-[var(--line)] text-[var(--obsidian)] hover:border-[var(--obsidian)] flex items-center justify-center cursor-pointer"
                                             >
                                               <Plus className="w-4 h-4" aria-hidden="true" />
                                             </button>
@@ -723,7 +756,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                             type="button"
                                             onClick={() => removeItem(item.id)}
                                             aria-label={`Remove ${item.name}`}
-                                            className="min-h-[44px] px-3 text-xs text-rose-300 hover:text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                                            className="min-h-[44px] px-3 text-xs text-[var(--burgundy)] hover:text-[var(--obsidian)] inline-flex items-center gap-1 cursor-pointer"
                                           >
                                             <Trash className="w-4 h-4" aria-hidden="true" />
                                             <span>Remove</span>
@@ -740,22 +773,22 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                     <div
                                       key={item.id}
                                       data-item-type="standard"
-                                      className="surface-box p-4 rounded-[10px] border border-[#D4AF37]/35 space-y-3"
+                                      className="bg-[var(--cream)] p-4 border border-[var(--line)] space-y-3"
                                     >
                                       <div className="flex items-start justify-between gap-2">
                                         <div>
-                                          <strong className="text-sm font-bold text-white block">
+                                          <strong className="text-sm font-bold text-[var(--obsidian)] block">
                                             {item.name}
                                           </strong>
-                                          <span className="text-xs text-[#B8A79A] block">
+                                          <span className="text-xs text-[var(--muted)] block">
                                             {item.house} · {item.size} ·{' '}
-                                            <span className="text-[#F6E3B4] font-medium">
+                                            <span className="text-[var(--obsidian)] font-medium">
                                               {item.tierName || getTierName(item.oilPercent === 50 ? 50 : 30)}
                                             </span>{' '}
                                             ({item.oilPercent}% oil)
                                           </span>
                                         </div>
-                                        <strong className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums shrink-0">
+                                        <strong className="editorial-heading text-base font-bold text-[var(--burgundy)] lining-nums shrink-0">
                                           {formatRM(lineTotal)}
                                         </strong>
                                       </div>
@@ -763,22 +796,37 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                       <div className="grid grid-cols-2 gap-2">
                                         {SIZE_OPTIONS.map((opt) => {
                                           const isSizeSoldOut = opt.size === '30ml' ? soldOut30ml : soldOut50ml;
+                                          const isSelectedSize = item.size === opt.size;
                                           return (
                                             <button
                                               key={opt.size}
                                               type="button"
-                                              disabled={isSizeSoldOut && item.size !== opt.size}
+                                              disabled={isSizeSoldOut && !isSelectedSize}
                                               onClick={() => updateStandardSize(item.id, opt.size)}
-                                              aria-pressed={item.size === opt.size}
-                                              className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer lining-nums tactile-press disabled:opacity-40 disabled:cursor-not-allowed ${item.size === opt.size ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
-                                                }`}
+                                              aria-pressed={isSelectedSize}
+                                              className={`min-h-[44px] px-2.5 py-2 border text-xs font-bold cursor-pointer active:translate-y-[1px] lining-nums disabled:opacity-40 disabled:cursor-not-allowed flex flex-col items-center justify-center leading-tight transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
+                                                isSelectedSize
+                                                  ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                                  : 'bg-[var(--white)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
+                                              }`}
                                             >
-                                              {opt.size}
-                                              {isSizeSoldOut
-                                                ? ' · Sold out'
-                                                : prod
-                                                  ? ` · ${formatRM(getCatalogPrice(prod.id, opt.size, item.oilPercent === 50 ? 50 : 30))}`
-                                                  : ''}
+                                              <span>
+                                                {opt.size}
+                                                {isSizeSoldOut
+                                                  ? ' · Sold out'
+                                                  : prod
+                                                    ? ` · ${formatRM(getCatalogPrice(prod.id, opt.size, item.oilPercent === 50 ? 50 : 30))}`
+                                                    : ''}
+                                              </span>
+                                              {opt.badge && !isSizeSoldOut && (
+                                                <span
+                                                  className={`text-[10px] font-semibold uppercase tracking-[0.08em] mt-0.5 ${
+                                                    isSelectedSize ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'
+                                                  }`}
+                                                >
+                                                  {opt.badge}
+                                                </span>
+                                              )}
                                             </button>
                                           );
                                         })}
@@ -793,41 +841,49 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                               type="button"
                                               onClick={() => updateStandardOilPercent(item.id, conc)}
                                               aria-pressed={isSelectedConc}
-                                              className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer flex flex-col items-center justify-center leading-tight lining-nums tactile-press ${isSelectedConc ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
-                                                }`}
+                                              className={`min-h-[44px] px-2.5 py-2 border text-xs font-bold cursor-pointer active:translate-y-[1px] flex flex-col items-center justify-center leading-tight lining-nums transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
+                                                isSelectedConc
+                                                  ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                                  : 'bg-[var(--white)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
+                                              }`}
                                             >
                                               <span>
                                                 {conc === OIL_CONCENTRATION_HIGH
                                                   ? `${TIER_NAMES.intense} (+${formatRM(intenseDelta)})`
                                                   : TIER_NAMES.signature}
                                               </span>
-                                              <span className={`text-[11px] font-medium ${isSelectedConc ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
-                                                {conc}% oil
+                                              <span className={`text-[11px] font-medium inline-flex items-center gap-1 ${isSelectedConc ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>
+                                                <span>{conc}% oil</span>
+                                                {conc === OIL_CONCENTRATION && (
+                                                  <span className={`text-[10px] font-semibold uppercase tracking-[0.06em] ${isSelectedConc ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'}`}>
+                                                    · Best Pick
+                                                  </span>
+                                                )}
                                               </span>
                                             </button>
                                           );
                                         })}
                                       </div>
 
-                                      <div className="flex items-center justify-between pt-2 border-t border-[#D4AF37]/15">
+                                      <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
                                         <div className="flex items-center gap-1.5">
                                           <button
                                             type="button"
                                             onClick={() => updateQuantity(item.id, -1)}
                                             disabled={item.quantity <= 1}
                                             aria-label={`Decrease quantity for ${item.name} ${item.size}`}
-                                            className="w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/30 text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                                            className="w-11 h-11 bg-[var(--white)] border border-[var(--line)] text-[var(--obsidian)] hover:border-[var(--obsidian)] flex items-center justify-center disabled:opacity-40 cursor-pointer"
                                           >
                                             <Minus className="w-4 h-4" aria-hidden="true" />
                                           </button>
-                                          <span className="w-6 text-center text-xs font-bold text-white lining-nums">
+                                          <span className="w-6 text-center text-xs font-bold text-[var(--obsidian)] lining-nums">
                                             {item.quantity}
                                           </span>
                                           <button
                                             type="button"
                                             onClick={() => updateQuantity(item.id, 1)}
                                             aria-label={`Increase quantity for ${item.name} ${item.size}`}
-                                            className="w-11 h-11 rounded-lg bg-[#240710] border border-[#D4AF37]/30 text-white flex items-center justify-center cursor-pointer"
+                                            className="w-11 h-11 bg-[var(--white)] border border-[var(--line)] text-[var(--obsidian)] hover:border-[var(--obsidian)] flex items-center justify-center cursor-pointer"
                                           >
                                             <Plus className="w-4 h-4" aria-hidden="true" />
                                           </button>
@@ -836,7 +892,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                           type="button"
                                           onClick={() => removeItem(item.id)}
                                           aria-label={`Remove ${item.name} ${item.size}`}
-                                          className="min-h-[44px] px-3 text-xs text-rose-300 hover:text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                                          className="min-h-[44px] px-3 text-xs text-[var(--burgundy)] hover:text-[var(--obsidian)] inline-flex items-center gap-1 cursor-pointer"
                                         >
                                           <Trash className="w-4 h-4" aria-hidden="true" />
                                           <span>Remove</span>
@@ -849,33 +905,33 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             </div>
                           )}
 
-                          <CheckoutFaqBox onOpenFullFaq={handleGoToFullFaq} />
+                          <CheckoutFaqBox />
 
                           {/* Step 1 Footer Bar */}
-                          <div className="pt-4 border-t border-[#D4AF37]/20 flex flex-wrap items-center justify-between gap-3">
+                          <div className="pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
                             <button
                               type="button"
                               onClick={handleGoToCustomBlend}
-                              className="min-h-[44px] text-xs text-[#D8C7B8] hover:text-[#F6E3B4] underline cursor-pointer text-left"
+                              className="min-h-[44px] text-xs text-[var(--burgundy)] hover:text-[var(--obsidian)] underline cursor-pointer text-left"
                             >
                               Want a custom bottle crafted to your own RM budget? Open Custom Budget Blend →
                             </button>
 
                             <div className="flex items-center gap-4 ml-auto">
                               <div className="text-right">
-                                <span className="text-xs uppercase tracking-wider text-[#B8A79A] block">
+                                <span className="editorial-label text-[10px] text-[var(--muted)] block">
                                   Subtotal
                                 </span>
-                                <strong className="font-cinzel text-xl font-bold text-[#F6E3B4] lining-nums">
+                                <strong className="editorial-heading text-xl font-bold text-[var(--obsidian)] lining-nums">
                                   {formatRM(preDiscountTotal)}
                                 </strong>
                               </div>
                               <button
                                 type="button"
                                 onClick={handleContinueFromStep1}
-                                className="btn-gold-primary tactile-press min-h-[48px] px-6 py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center gap-2 cursor-pointer"
+                                className="editorial-btn editorial-btn-primary !min-h-[48px]"
                               >
-                                <span>Continue to Pickup</span>
+                                <span>Continue to Pickup &amp; Delivery</span>
                                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
                               </button>
                             </div>
@@ -888,7 +944,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           initial={{ opacity: 0, x: 14 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -14 }}
-                          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                          transition={EDITORIAL_FADE_TRANSITION}
                           onSubmit={handleSubmit}
                           noValidate
                           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
@@ -907,24 +963,36 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             {errors.capacity && (
                               <div
                                 role="alert"
-                                className="p-3.5 rounded-lg bg-rose-950/60 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2"
+                                className="p-3.5 bg-[var(--cream)] border border-[var(--burgundy)] text-xs text-[var(--burgundy)] flex items-center gap-2"
                               >
-                                <WarningCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
+                                <WarningCircle className="w-4 h-4 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                                 <span>{errors.capacity}</span>
                               </div>
                             )}
 
                             {/* Full Name */}
                             <div>
-                              <label
-                                htmlFor="checkout-name"
-                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
-                              >
-                                Full Name <span className="text-rose-400">*</span>
-                              </label>
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <label
+                                  htmlFor="checkout-name"
+                                  className="editorial-label text-[11px] text-[var(--obsidian)] block"
+                                >
+                                  Full Name <span className="text-[var(--burgundy)]">*</span>
+                                </label>
+                                {hasRememberedPrefs && (
+                                  <button
+                                    type="button"
+                                    onClick={handleClearRemembered}
+                                    data-testid="checkout-clear-saved-prefs"
+                                    className="text-[11px] font-medium text-[var(--burgundy)] hover:text-[var(--obsidian)] underline underline-offset-2 cursor-pointer"
+                                  >
+                                    Clear saved
+                                  </button>
+                                )}
+                              </div>
                               <div className="relative">
                                 <User
-                                  className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                  className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                                   aria-hidden="true"
                                 />
                                 <input
@@ -942,9 +1010,9 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   aria-invalid={Boolean(errors.name)}
                                   aria-describedby={errors.name ? 'checkout-name-error' : undefined}
                                   placeholder="e.g. Ahmad Syafiq"
-                                  className={`w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#1d050c] border rounded-lg text-sm text-white placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:outline-none ${errors.name
-                                    ? 'border-rose-500 focus:border-rose-400'
-                                    : 'border-[#D4AF37]/35 focus:border-[#F6E3B4]'
+                                  className={`editorial-input !pl-10 ${errors.name
+                                    ? 'border-[var(--burgundy)] focus:border-[var(--burgundy)]'
+                                    : ''
                                     }`}
                                 />
                               </div>
@@ -952,7 +1020,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 <p
                                   id="checkout-name-error"
                                   role="alert"
-                                  className="mt-1.5 text-xs text-rose-300 flex items-center gap-1.5"
+                                  className="mt-1.5 text-xs text-[var(--burgundy)] flex items-center gap-1.5"
                                 >
                                   <WarningCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                                   <span>{errors.name}</span>
@@ -964,13 +1032,13 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             <div>
                               <label
                                 htmlFor="checkout-phone"
-                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                                className="editorial-label text-[11px] text-[var(--obsidian)] block mb-1.5"
                               >
-                                Malaysian WhatsApp Number (+60) <span className="text-rose-400">*</span>
+                                Malaysian WhatsApp Number (+60) <span className="text-[var(--burgundy)]">*</span>
                               </label>
                               <div className="relative">
                                 <Phone
-                                  className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                  className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                                   aria-hidden="true"
                                 />
                                 <input
@@ -990,9 +1058,9 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   aria-invalid={Boolean(errors.phone)}
                                   aria-describedby={errors.phone ? 'checkout-phone-error' : 'checkout-phone-hint'}
                                   placeholder="e.g. +6012-345 6789 or 011-12345678"
-                                  className={`w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#1d050c] border rounded-lg text-sm text-white lining-nums placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:outline-none ${errors.phone
-                                    ? 'border-rose-500 focus:border-rose-400'
-                                    : 'border-[#D4AF37]/35 focus:border-[#F6E3B4]'
+                                  className={`editorial-input !pl-10 lining-nums ${errors.phone
+                                    ? 'border-[var(--burgundy)] focus:border-[var(--burgundy)]'
+                                    : ''
                                     }`}
                                 />
                               </div>
@@ -1000,13 +1068,13 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 <p
                                   id="checkout-phone-error"
                                   role="alert"
-                                  className="mt-1.5 text-xs text-rose-300 flex items-center gap-1.5"
+                                  className="mt-1.5 text-xs text-[var(--burgundy)] flex items-center gap-1.5"
                                 >
                                   <WarningCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                                   <span>{errors.phone}</span>
                                 </p>
                               ) : (
-                                <p id="checkout-phone-hint" className="mt-1.5 text-xs text-[#B8A79A]">
+                                <p id="checkout-phone-hint" className="mt-1.5 text-xs text-[var(--muted)]">
                                   Requires a valid Malaysian mobile number (+60 / 01X).
                                 </p>
                               )}
@@ -1016,13 +1084,13 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             <div>
                               <label
                                 htmlFor="checkout-email"
-                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                                className="editorial-label text-[11px] text-[var(--obsidian)] block mb-1.5"
                               >
-                                Email Address <span className="text-[#B8A79A] font-normal">(Optional)</span>
+                                Email Address <span className="text-[var(--muted)] font-normal">(Optional)</span>
                               </label>
                               <div className="relative">
                                 <Envelope
-                                  className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                  className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                                   aria-hidden="true"
                                 />
                                 <input
@@ -1041,9 +1109,9 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   aria-invalid={Boolean(errors.email)}
                                   aria-describedby={errors.email ? 'checkout-email-error' : undefined}
                                   placeholder="e.g. student@graduate.utm.my"
-                                  className={`w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#1d050c] border rounded-lg text-sm text-white placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:outline-none ${errors.email
-                                    ? 'border-rose-500 focus:border-rose-400'
-                                    : 'border-[#D4AF37]/35 focus:border-[#F6E3B4]'
+                                  className={`editorial-input !pl-10 ${errors.email
+                                    ? 'border-[var(--burgundy)] focus:border-[var(--burgundy)]'
+                                    : ''
                                     }`}
                                 />
                               </div>
@@ -1051,7 +1119,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 <p
                                   id="checkout-email-error"
                                   role="alert"
-                                  className="mt-1.5 text-xs text-rose-300 flex items-center gap-1.5"
+                                  className="mt-1.5 text-xs text-[var(--burgundy)] flex items-center gap-1.5"
                                 >
                                   <WarningCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                                   <span>{errors.email}</span>
@@ -1063,14 +1131,14 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             <div>
                               <label
                                 htmlFor="checkout-promo"
-                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                                className="editorial-label text-[11px] text-[var(--obsidian)] block mb-1.5"
                               >
-                                Discount Code from Survey <span className="text-[#B8A79A] font-normal">(Optional)</span>
+                                Discount Code from Survey <span className="text-[var(--muted)] font-normal">(Optional)</span>
                               </label>
                               <div className="flex gap-2">
                                 <div className="relative flex-1">
                                   <Tag
-                                    className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                    className="w-4 h-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                                     aria-hidden="true"
                                   />
                                   <input
@@ -1090,24 +1158,24 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                         handleApplyPromo();
                                       }
                                     }}
-                                    placeholder="e.g. UTMVIP20"
-                                    className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-base sm:text-sm text-white uppercase placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none"
+                                    placeholder={VOUCHER_CODE_PLACEHOLDER}
+                                    className="editorial-input !pl-10 uppercase"
                                   />
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => void handleApplyPromo()}
                                   disabled={isApplyingPromo}
-                                  className="btn-gold-outline min-h-[44px] px-4 rounded-lg text-xs uppercase tracking-wider cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                                  className="editorial-btn editorial-btn-secondary !min-h-[46px] !px-4 shrink-0"
                                 >
                                   {isApplyingPromo ? 'Checking...' : 'Apply'}
                                 </button>
                               </div>
                               {promoError && (
-                                <p className="mt-1.5 text-xs text-rose-300">{promoError}</p>
+                                <p className="mt-1.5 text-xs text-[var(--burgundy)]">{promoError}</p>
                               )}
                               {promoSuccess && (
-                                <p className="mt-1.5 text-xs text-emerald-300">{promoSuccess}</p>
+                                <p className="mt-1.5 text-xs text-[var(--obsidian)] font-semibold">{promoSuccess}</p>
                               )}
                             </div>
 
@@ -1116,21 +1184,21 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               <div className="flex items-center justify-between gap-2 mb-1.5">
                                 <label
                                   htmlFor="checkout-delivery-area"
-                                  className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4]"
+                                  className="editorial-label text-[11px] text-[var(--obsidian)] block"
                                 >
                                   Delivery Area
                                 </label>
                                 {isFreeDeliveryArea(deliveryArea) ? (
                                   <span
                                     data-testid="checkout-delivery-status"
-                                    className="text-xs font-semibold text-emerald-300"
+                                    className="text-xs font-semibold text-[var(--burgundy)]"
                                   >
                                     {FREE_DELIVERY_BADGE_TEXT}
                                   </span>
                                 ) : isUtmHostelDeliveryArea(deliveryArea) ? (
                                   <span
                                     data-testid="checkout-delivery-status"
-                                    className="text-xs font-semibold text-[#F6E3B4]"
+                                    className="text-xs font-semibold text-[var(--burgundy)]"
                                   >
                                     {HOSTEL_DELIVERY_BADGE_TEXT}
                                   </span>
@@ -1141,10 +1209,10 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 data-testid="delivery-area-select"
                                 value={deliveryArea}
                                 onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
-                                className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-sm text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                                className="editorial-input cursor-pointer"
                               >
                                 {DELIVERY_AREA_OPTIONS.map((area) => (
-                                  <option key={area} value={area} className="bg-[#160408] text-white">
+                                  <option key={area} value={area}>
                                     {isFreeDeliveryArea(area)
                                       ? `${area} (Free delivery)`
                                       : isUtmHostelDeliveryArea(area)
@@ -1153,8 +1221,8 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   </option>
                                 ))}
                               </select>
-                              <p className="text-xs text-[#C5B3A3] mt-1.5">
-                                Free delivery for Melawis Apartments &amp; Desa Skudai, or {formatRM(UTM_HOSTELS_DELIVERY_FEE)} per delivery to all UTM Hostels. Otherwise, pick up on campus.
+                              <p className="text-xs text-[var(--muted)] mt-1.5">
+                                {FULFILLMENT_CHECKOUT_HINT}
                               </p>
                             </div>
 
@@ -1162,7 +1230,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               <div>
                                 <label
                                   htmlFor="checkout-utm-hostel"
-                                  className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                                  className="editorial-label text-[11px] text-[var(--obsidian)] block mb-1.5"
                                 >
                                   Select UTM Hostel (Kolej Kediaman)
                                 </label>
@@ -1171,14 +1239,14 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   data-testid="utm-hostel-select"
                                   value={selectedHostel}
                                   onChange={(e) => setSelectedHostel(e.target.value)}
-                                  className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-sm text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                                  className="editorial-input cursor-pointer"
                                 >
                                   {UTM_HOSTEL_COLLEGES.map((college) => (
-                                    <option key={college} value={college} className="bg-[#160408] text-white">
+                                    <option key={college} value={college}>
                                       {college}
                                     </option>
                                   ))}
-                                  <option value="Other UTM Hostel" className="bg-[#160408] text-white">
+                                  <option value="Other UTM Hostel">
                                     Other UTM Hostel (specify in notes)
                                   </option>
                                 </select>
@@ -1188,8 +1256,8 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             {/* Campus Hub Selection (Strictly 3 hubs, shown when using campus pickup) */}
                             {!isDelivery && (
                             <div>
-                              <span className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-2">
-                                Campus Pickup Hub <span className="text-emerald-300 normal-case font-medium">(RM 0)</span>
+                              <span className="editorial-label text-[11px] text-[var(--obsidian)] block mb-2">
+                                Campus Pickup Hub <span className="text-[var(--burgundy)] normal-case font-medium">(RM 0)</span>
                               </span>
                               <div
                                 role="radiogroup"
@@ -1201,9 +1269,9 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   return (
                                     <label
                                       key={hub.id}
-                                      className={`surface-box tactile-press min-h-[44px] p-3.5 rounded-lg border cursor-pointer flex items-start gap-2.5 ${isChecked
-                                        ? 'surface-panel-featured border-[#D4AF37]'
-                                        : 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+                                      className={`min-h-[44px] p-3.5 border cursor-pointer flex items-start gap-2.5 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${isChecked
+                                        ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                        : 'bg-[var(--cream)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
                                         }`}
                                     >
                                       <input
@@ -1212,19 +1280,19 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                         value={hub.id}
                                         checked={isChecked}
                                         onChange={() => setSelectedHubId(hub.id)}
-                                        className="mt-1 w-4 h-4 accent-[#D4AF37] cursor-pointer shrink-0"
+                                        className="mt-1 w-4 h-4 accent-[var(--gold)] cursor-pointer shrink-0"
                                       />
                                       <div className="text-xs min-w-0">
                                         <div className="flex items-center gap-1.5 flex-wrap">
-                                          <strong className="text-white font-bold">{hub.name}</strong>
+                                          <strong className={`font-bold ${isChecked ? 'text-[var(--white)]' : 'text-[var(--obsidian)]'}`}>{hub.name}</strong>
                                           {hub.recommended && (
-                                            <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#D4AF37] text-[#140306] font-bold">
+                                            <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 bg-[var(--gold)] text-[var(--obsidian)] font-bold">
                                               Recommended
                                             </span>
                                           )}
                                         </div>
-                                        <span className="text-[#C5B3A3] block mt-0.5 text-xs">{hub.location}</span>
-                                        <span className="text-[#D4AF37] block mt-1 text-xs font-medium">{hub.hours}</span>
+                                        <span className={`block mt-0.5 text-xs ${isChecked ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>{hub.location}</span>
+                                        <span className={`block mt-1 text-xs font-medium ${isChecked ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'}`}>{hub.hours}</span>
                                       </div>
                                     </label>
                                   );
@@ -1234,15 +1302,15 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             )}
 
                             {/* Contextual Buyer Doubts FAQ Accordion */}
-                            <CheckoutFaqBox onOpenFullFaq={handleGoToFullFaq} />
+                            <CheckoutFaqBox />
 
                             {/* Notes */}
                             <div>
                               <label
                                 htmlFor="checkout-notes"
-                                className="block text-xs font-bold uppercase tracking-wider text-[#F6E3B4] mb-1.5"
+                                className="editorial-label text-[11px] text-[var(--obsidian)] block mb-1.5"
                               >
-                                Order Notes <span className="text-[#B8A79A] font-normal">(Optional)</span>
+                                Order Notes <span className="text-[var(--muted)] font-normal">(Optional)</span>
                               </label>
                               <textarea
                                 id="checkout-notes"
@@ -1251,7 +1319,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="Optional notes for your order..."
-                                className="w-full min-h-[76px] p-3 bg-[#1d050c] border border-[#D4AF37]/35 rounded-lg text-sm text-white placeholder-[#B8A79A]/75 placeholder:opacity-100 focus:border-[#F6E3B4] focus:outline-none"
+                                className="editorial-input !min-h-[76px]"
                               />
                             </div>
                           </div>
@@ -1259,22 +1327,22 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                           {/* Right Column: Order Summary */}
                           <aside
                             aria-label="Checkout order summary"
-                            className="lg:col-span-5 lg:sticky lg:top-0 surface-box rounded-[10px] border border-[#D4AF37]/35 p-5 space-y-4"
+                            className="lg:col-span-5 lg:sticky lg:top-0 bg-[var(--cream)] border border-[var(--line)] p-5 space-y-4"
                           >
-                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20 flex-wrap">
-                              <h3 className="font-cinzel text-base font-bold text-white">
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line)] flex-wrap">
+                              <h3 className="editorial-heading text-base font-bold text-[var(--obsidian)]">
                                 Order Summary
                               </h3>
-                              <span className="text-xs font-semibold text-[#F6E3B4] lining-nums">
+                              <span className="text-xs font-semibold text-[var(--burgundy)] lining-nums">
                                 {totalItems} item{totalItems === 1 ? '' : 's'}
                               </span>
                             </div>
 
-                            <div className="p-3 rounded-lg bg-[#240710] border border-[#D4AF37]/30 flex items-start gap-2.5 text-xs">
-                              <Medal className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
-                              <div className="text-[#D8C7B8] leading-relaxed">
-                                Includes official <strong className="text-[#F6E3B4]">{DROP_CONFIG.dropNumber} Compounding Certificate</strong>{' '}
-                                &amp; crimped silver atomizer.
+                            <div className="p-3 bg-[var(--white)] border border-[var(--line)] flex items-start gap-2.5 text-xs">
+                              <Medal className="w-4 h-4 text-[var(--burgundy)] shrink-0 mt-0.5" aria-hidden="true" />
+                              <div className="text-[var(--muted)] leading-relaxed">
+                                Includes official <strong className="text-[var(--obsidian)]">{DROP_CONFIG.dropNumber} Compounding Certificate</strong>{' '}
+                                &amp; pressurized crimped silver atomizers (complimentary velvet pouch per order).
                               </div>
                             </div>
 
@@ -1286,17 +1354,22 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                     <li
                                       key={item.id}
                                       data-item-type="custom"
-                                      className="p-3 rounded-lg bg-[#160408] border border-[#D4AF37]/25 flex items-start justify-between gap-2 text-xs"
+                                      className="p-3 bg-[var(--white)] border border-[var(--line)] flex items-start justify-between gap-2 text-xs"
                                     >
                                       <div className="min-w-0">
-                                        <strong className="text-white block font-semibold">{item.name}</strong>
+                                        <strong className="text-[var(--obsidian)] block font-semibold break-words [overflow-wrap:anywhere]">{item.name}</strong>
+                                        {item.notes && (
+                                          <p className="text-[11px] text-[var(--muted)] italic mt-0.5 break-words [overflow-wrap:anywhere]">
+                                            Note: &ldquo;{item.notes}&rdquo;
+                                          </p>
+                                        )}
                                         {item.quantity > 1 && (
-                                          <span className="text-xs text-[#B8A79A] block lining-nums">
+                                          <span className="text-xs text-[var(--muted)] block lining-nums">
                                             Qty {item.quantity}
                                           </span>
                                         )}
                                       </div>
-                                      <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                                      <strong className="editorial-heading text-sm font-bold text-[var(--burgundy)] shrink-0 lining-nums">
                                         {formatRM(lineTotal)}
                                       </strong>
                                     </li>
@@ -1309,19 +1382,19 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                   <li
                                     key={item.id}
                                     data-item-type="standard"
-                                    className="p-3 rounded-lg bg-[#160408] border border-[#D4AF37]/25 space-y-2 text-xs"
+                                    className="p-3 bg-[var(--white)] border border-[var(--line)] space-y-2 text-xs"
                                   >
                                     <div className="flex items-start justify-between gap-2">
                                       <div className="min-w-0">
-                                        <strong className="text-white block font-semibold">{item.name}</strong>
-                                        <span className="text-xs text-[#C5B3A3] block lining-nums">
-                                          <span className="text-[#F6E3B4] font-medium">
+                                        <strong className="text-[var(--obsidian)] block font-semibold">{item.name}</strong>
+                                        <span className="text-xs text-[var(--muted)] block lining-nums">
+                                          <span className="text-[var(--obsidian)] font-medium">
                                             {item.tierName || getTierName(itemConc)}
                                           </span>{' '}
                                           · {item.size} ({item.oilPercent}% oil) · ×{item.quantity}
                                         </span>
                                       </div>
-                                      <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                                      <strong className="editorial-heading text-sm font-bold text-[var(--burgundy)] shrink-0 lining-nums">
                                         {formatRM(lineTotal)}
                                       </strong>
                                     </div>
@@ -1331,25 +1404,32 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                         type="button"
                                         onClick={() => updateStandardOilPercent(item.id, OIL_CONCENTRATION)}
                                         aria-pressed={item.oilPercent === OIL_CONCENTRATION}
-                                        className={`min-h-[44px] px-2 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press ${item.oilPercent === OIL_CONCENTRATION ? 'btn-gold-active' : 'btn-gold-option hover:text-white'
-                                          }`}
+                                        className={`min-h-[44px] px-2 py-1.5 border text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
+                                          item.oilPercent === OIL_CONCENTRATION
+                                            ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                            : 'bg-[var(--cream)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
+                                        }`}
                                       >
                                         <span>{TIER_NAMES.signature}</span>
-                                        <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
-                                          {OIL_CONCENTRATION}% oil
+                                        <span className={`text-[11px] font-medium inline-flex items-center gap-1 ${item.oilPercent === OIL_CONCENTRATION ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>
+                                          <span>{OIL_CONCENTRATION}% oil</span>
+                                          <span className={`text-[10px] font-semibold uppercase tracking-[0.06em] ${item.oilPercent === OIL_CONCENTRATION ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'}`}>
+                                            · Best Pick
+                                          </span>
                                         </span>
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() => updateStandardOilPercent(item.id, OIL_CONCENTRATION_HIGH)}
                                         aria-pressed={item.oilPercent === OIL_CONCENTRATION_HIGH}
-                                        className={`min-h-[44px] px-2 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press lining-nums ${item.oilPercent === OIL_CONCENTRATION_HIGH
-                                          ? 'btn-gold-active'
-                                          : 'btn-gold-option hover:text-white'
-                                          }`}
+                                        className={`min-h-[44px] px-2 py-1.5 border text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer lining-nums transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
+                                          item.oilPercent === OIL_CONCENTRATION_HIGH
+                                            ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                            : 'bg-[var(--cream)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
+                                        }`}
                                       >
                                         <span>{TIER_NAMES.intense} (+{formatRM(intenseDelta)})</span>
-                                        <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION_HIGH ? 'text-[#140306]/80' : 'text-[#B8A79A]'}`}>
+                                        <span className={`text-[11px] font-medium ${item.oilPercent === OIL_CONCENTRATION_HIGH ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>
                                           {OIL_CONCENTRATION_HIGH}% oil
                                         </span>
                                       </button>
@@ -1362,53 +1442,53 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                             <button
                               type="button"
                               onClick={handleGoToCustomBlend}
-                              className="btn-gold-option w-full text-left p-3 rounded-lg text-xs cursor-pointer min-h-[44px]"
+                              className="w-full text-left p-3 bg-[var(--white)] border border-[var(--line)] hover:border-[var(--obsidian)] text-xs text-[var(--muted)] cursor-pointer min-h-[44px] transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                             >
-                              Want a custom bottle crafted to your own RM budget?{' '}
-                              <span className="text-[#F6E3B4] font-semibold underline">Open Custom Budget Blend →</span>
+                              Want a fragrance compounded to your own RM budget?{' '}
+                              <span className="text-[var(--burgundy)] font-semibold underline">Open Custom Budget →</span>
                             </button>
 
-                            <div className="pt-3 border-t border-[#D4AF37]/25 space-y-2 text-xs">
+                            <div className="pt-3 border-t border-[var(--line)] space-y-2 text-xs">
                               {discountAmount > 0 && (
-                                <div className="flex items-center justify-between text-emerald-300 lining-nums">
+                                <div className="flex items-center justify-between text-[var(--burgundy)] lining-nums">
                                   <span>VIP Discount ({appliedPromo?.code})</span>
                                   <span className="font-semibold">-{formatRM(discountAmount)}</span>
                                 </div>
                               )}
 
                               {isFreeDeliveryArea(deliveryArea) ? (
-                                <div className="flex items-center justify-between text-[#C5B3A3]">
+                                <div className="flex items-center justify-between text-[var(--muted)]">
                                   <span className="flex items-center gap-1">
-                                    <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                                    <MapPin className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                                     <span>{deliveryArea}</span>
                                   </span>
-                                  <span className="text-emerald-300 font-semibold">{FREE_DELIVERY_BADGE_TEXT}</span>
+                                  <span className="text-[var(--burgundy)] font-semibold">{FREE_DELIVERY_BADGE_TEXT}</span>
                                 </div>
                               ) : isUtmHostelDeliveryArea(deliveryArea) ? (
-                                <div className="flex items-center justify-between text-[#C5B3A3]">
+                                <div className="flex items-center justify-between text-[var(--muted)]">
                                   <span className="flex items-center gap-1">
-                                    <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                                    <MapPin className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                                     <span>{deliveryArea} ({selectedHostel})</span>
                                   </span>
-                                  <span className="text-[#F6E3B4] font-semibold lining-nums">+{formatRM(deliveryFee)}</span>
+                                  <span className="text-[var(--obsidian)] font-semibold lining-nums">+{formatRM(deliveryFee)}</span>
                                 </div>
                               ) : (
-                                <div className="flex items-center justify-between text-[#C5B3A3]">
+                                <div className="flex items-center justify-between text-[var(--muted)]">
                                   <span className="flex items-center gap-1">
-                                    <MapPin className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                                    <MapPin className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                                     <span>Pickup ({selectedHub.name})</span>
                                   </span>
-                                  <span className="text-emerald-300 font-semibold">{formatRM(0)}</span>
+                                  <span className="text-[var(--burgundy)] font-semibold">{formatRM(0)}</span>
                                 </div>
                               )}
 
-                              <div className="flex items-baseline justify-between pt-2 border-t border-[#D4AF37]/20">
-                                <span className="text-xs font-bold uppercase tracking-wider text-white">
+                              <div className="flex items-baseline justify-between pt-2 border-t border-[var(--line)]">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[var(--obsidian)]">
                                   Grand Total
                                 </span>
                                 <strong
                                   data-testid="checkout-summary-total"
-                                  className="font-cinzel text-2xl font-bold text-[#F6E3B4] lining-nums"
+                                  className="editorial-heading text-2xl font-bold text-[var(--burgundy)] lining-nums"
                                 >
                                   {formatRM(grandTotal)}
                                 </strong>
@@ -1420,7 +1500,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                                 type="submit"
                                 disabled={isSubmitting || items.length === 0 || (items.length > 0 && remainingSlots <= 0)}
                                 data-testid="checkout-submit-button"
-                                className="btn-gold-primary w-full min-h-[48px] px-5 py-3.5 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="editorial-btn editorial-btn-primary w-full !min-h-[48px]"
                               >
                                 <Sparkle className="w-4 h-4" aria-hidden="true" />
                                 <span>{isSubmitting ? 'Submitting Order...' : 'Complete Order & Get Receipt'}</span>
@@ -1429,7 +1509,7 @@ const DesktopCheckoutModal: React.FC<CheckoutModalProps> = ({ onNavigatePage }) 
                               <button
                                 type="button"
                                 onClick={() => setCheckoutStep(1)}
-                                className="btn-ghost tactile-press w-full min-h-[44px] px-4 py-2 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                                className="editorial-btn editorial-btn-secondary w-full !min-h-[44px]"
                               >
                                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                                 <span>Back to Select Bottles</span>

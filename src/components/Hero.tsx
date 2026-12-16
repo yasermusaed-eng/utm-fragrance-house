@@ -1,122 +1,110 @@
 import React from 'react';
-import { Check, Sparkle } from '@phosphor-icons/react';
 import {
-  DROP_CONFIG,
   INTENSE_OIL_PERCENT,
-  LINEUP_TIERS_LABEL,
   SIGNATURE_OIL_PERCENT,
   formatRM,
 } from '../config/fragranceConfig';
-import { UTM_HOSTELS_DELIVERY_FEE } from '../config/pricing';
 import { MIN_BOTTLE_PRICE } from '../data/fragrances';
+import { NUZA_BANNER_RESPONSIVE } from '../config/media';
 
 interface HeroProps {
   onOpenOrder: () => void;
+  onOpenCollection?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = React.memo(({ onOpenOrder }) => {
+export const Hero: React.FC<HeroProps> = React.memo(({
+  onOpenOrder,
+  onOpenCollection,
+}) => {
   return (
     <section
       id="hero"
-      className="surface-hero pt-18 pb-6 sm:pt-24 sm:pb-12 border-b border-[#D4AF37]/20"
+      data-testid="hero-section"
+      className="editorial-scope relative w-full overflow-x-clip bg-[var(--white)] lg:bg-[var(--obsidian)] border-b border-[var(--line)] lg:border-b-0"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
-          {/* Left / Top: What NUZA Is, Scannable Offer Strip, One Primary CTA */}
-          <div className="lg:col-span-7 text-left space-y-3 sm:space-y-4">
-            <h1 className="font-cinzel text-fluid-display font-bold text-white">
-              Signature Scents.{' '}
-              <span className="text-[#D4AF37] block mt-1">
-                Compounded By NUZA.
-              </span>
-            </h1>
+      {/* Full-bleed desktop banner container / Mobile full-viewport compositional hero + bottom white panel */}
+      <div className="relative w-full min-h-[calc(100svh-106px)] lg:min-h-[560px] lg:h-[clamp(560px,calc(100svh-223px),690px)] flex flex-col lg:block">
+        {/* Real NUZA Bottle & Velvet Pouch Photography: Full-bleed right desktop; crisp 16:9 above text on mobile */}
+        <div
+          data-testid="hero-media-placeholder"
+          className="relative w-full aspect-video lg:aspect-auto lg:absolute lg:inset-0 lg:h-full overflow-hidden bg-[var(--obsidian)]"
+        >
+          <picture className="block w-full h-full lg:w-[62%] lg:ml-auto">
+            <source
+              type="image/avif"
+              srcSet={NUZA_BANNER_RESPONSIVE.avifSrcSet}
+              sizes="(max-width: 1023px) 100vw, 62vw"
+            />
+            <source
+              type="image/webp"
+              srcSet={NUZA_BANNER_RESPONSIVE.webpSrcSet}
+              sizes="(max-width: 1023px) 100vw, 62vw"
+            />
+            <img
+              src={NUZA_BANNER_RESPONSIVE.src}
+              alt="NUZA Fragrance House signature bottle and velvet pouch"
+              width={NUZA_BANNER_RESPONSIVE.width}
+              height={NUZA_BANNER_RESPONSIVE.height}
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+              style={{ objectPosition: '58% center' }}
+              className="w-full h-full object-cover"
+            />
+          </picture>
+        </div>
 
-            <p className="text-sm sm:text-base text-[#E2D4C6] max-w-[52ch] leading-relaxed">
-              Hand-compounded as{' '}
-              <strong className="text-[#F6E3B4] font-semibold">{LINEUP_TIERS_LABEL}</strong>{' '}
-              <span className="text-xs sm:text-sm text-[#B8A79A] lining-nums">
-                ({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)
-              </span>{' '}
-              for strong all-day hold in Malaysian weather.
-            </p>
+        {/* Contrast scrim for desktop overlay text legibility (left 58%) */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, var(--obsidian) 0%, var(--obsidian) 38%, color-mix(in srgb, var(--obsidian) 88%, transparent) 49%, color-mix(in srgb, var(--obsidian) 25%, transparent) 66%, transparent 100%)',
+          }}
+        />
 
-            {/* Clean Mobile-First Offer & Fulfillment Strip (Zero counting clutter) */}
-            <div className="surface-panel rounded-[10px] p-3 sm:p-3.5 max-w-lg border border-[#D4AF37]/35">
-              <div className="grid grid-cols-3 gap-2 text-center sm:text-left lining-nums">
-                <div className="rounded-lg bg-[#160408] border border-[#D4AF37]/20 px-2.5 py-2">
-                  <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] block">
-                    {DROP_CONFIG.dropNumber}
-                  </span>
-                  <strong className="text-xs sm:text-sm font-bold text-[#F6E3B4] block mt-0.5">
-                    From {formatRM(MIN_BOTTLE_PRICE)}
-                  </strong>
-                </div>
-                <div className="rounded-lg bg-[#160408] border border-[#D4AF37]/20 px-2.5 py-2">
-                  <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] block">
-                    Campus Hubs
-                  </span>
-                  <strong className="text-xs sm:text-sm font-bold text-emerald-300 block mt-0.5">
-                    {formatRM(0)} Pickup
-                  </strong>
-                </div>
-                <div className="rounded-lg bg-[#160408] border border-[#D4AF37]/20 px-2.5 py-2">
-                  <span className="text-[11px] uppercase tracking-wider text-[#B8A79A] block">
-                    UTM Hostels
-                  </span>
-                  <strong className="text-xs sm:text-sm font-bold text-white block mt-0.5">
-                    {formatRM(UTM_HOSTELS_DELIVERY_FEE)} Delivery
-                  </strong>
-                </div>
-              </div>
-              <div className="mt-2.5 pt-2 border-t border-[#D4AF37]/15 flex items-center justify-between gap-2 text-xs text-[#D8C7B8]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                  <span>30ml Pocket &amp; 50ml Popular Bottles</span>
-                </span>
-                <span className="text-[11px] text-[#F6E3B4] font-semibold shrink-0">
-                  DuitNow QR
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-0.5">
-              <button
-                type="button"
-                onClick={onOpenOrder}
-                data-testid="hero-order-cta"
-                className="w-full sm:w-auto min-h-[48px] px-7 py-3.5 rounded-lg font-bold text-xs sm:text-sm tracking-wider uppercase btn-gold-primary tactile-press inline-flex items-center justify-center gap-2 cursor-pointer"
+        {/* Text Block Overlay (Desktop >=1024px) / Below Image on White (Mobile <1024px) */}
+        <div className="relative z-10 w-full flex-1 flex items-center bg-[var(--white)] lg:bg-transparent lg:h-full">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7 py-12 sm:py-16 lg:py-0">
+            <div className="mx-auto lg:mx-0 max-w-xl text-center lg:text-left flex flex-col items-center lg:items-start gap-6">
+              <h1
+                data-testid="hero-headline"
+                className="editorial-display uppercase font-bold text-[var(--obsidian)] lg:text-[var(--white)] break-words [overflow-wrap:anywhere] max-w-full"
               >
-                <Sparkle className="w-4 h-4" aria-hidden="true" />
-                <span>Pre-Order {DROP_CONFIG.dropNumber}</span>
-              </button>
-            </div>
-          </div>
+                Signature Scents.
+                <span className="block mt-2">Compounded By NUZA.</span>
+              </h1>
 
-          {/* Right / Bottom: NUZA Showcase Banner */}
-          <div className="lg:col-span-5">
-            <div className="surface-panel surface-panel-hover rounded-[10px] overflow-hidden border border-[#D4AF37]/30 aspect-[2/1] sm:aspect-[16/9] group">
-              <picture className="block w-full h-full">
-                <source
-                  type="image/avif"
-                  srcSet="/images/nuza-banner-480w.avif 480w, /images/nuza-banner-720w.avif 720w, /images/nuza-banner.avif 1024w"
-                  sizes="(max-width: 1023px) calc(100vw - 32px), 428px"
-                />
-                <source
-                  type="image/webp"
-                  srcSet="/images/nuza-banner-480w.webp 480w, /images/nuza-banner-720w.webp 720w, /images/nuza-banner.webp 1024w"
-                  sizes="(max-width: 1023px) calc(100vw - 32px), 428px"
-                />
-                <img
-                  src="/images/nuza-banner.webp"
-                  alt="NUZA Fragrance House signature bottle and velvet pouch"
-                  width={1024}
-                  height={576}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="sync"
-                  className="w-full h-full object-contain sm:object-cover object-center bg-[#100205] card-media-img"
-                />
-              </picture>
+              <p className="editorial-body text-[var(--muted)] lg:text-[var(--cream)] max-w-[48ch]">
+                European and Arabian extraits in {SIGNATURE_OIL_PERCENT}% Signature and{' '}
+                {INTENSE_OIL_PERCENT}% Intense oils, from {formatRM(MIN_BOTTLE_PRICE)}.
+              </p>
+
+              <div className="w-full lg:w-auto pt-2 flex flex-col lg:flex-row lg:flex-wrap items-center lg:items-center gap-4 lg:gap-6">
+                <button
+                  type="button"
+                  onClick={onOpenOrder}
+                  data-testid="hero-order-cta"
+                  className="editorial-btn editorial-btn-hero-primary w-full max-w-[320px] lg:w-auto lg:max-w-none"
+                >
+                  Order
+                </button>
+
+                {onOpenCollection && (
+                  <a
+                    href="#collection"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenCollection();
+                    }}
+                    data-testid="hero-secondary-cta"
+                    className="editorial-text-link editorial-text-link-hero"
+                  >
+                    Explore 11 Scents
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>

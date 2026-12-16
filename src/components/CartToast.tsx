@@ -10,25 +10,25 @@ export const CartToast: React.FC = React.memo(() => {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none"
+      className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 max-w-[calc(100vw-32px)] z-50 pointer-events-none"
     >
       {toast && (
         <div
           key={toast.id}
           role="status"
           data-testid="cart-toast"
-          className="animate-toast-enter pointer-events-auto surface-modal rounded-[10px] border border-[#D4AF37]/50 p-3.5 flex items-center justify-between gap-2.5"
+          className="editorial-scope animate-toast-enter pointer-events-auto bg-[var(--obsidian)] text-[var(--white)] border border-[var(--gold)] p-3.5 flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-emerald-950 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+            <div className="w-9 h-9 bg-[var(--burgundy)] border border-[var(--gold)]/45 flex items-center justify-center text-[var(--gold)] shrink-0">
               <CheckCircle className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-white truncate">
+              <p className="text-xs font-bold text-[var(--white)] truncate">
                 {toast.message}
               </p>
               {toast.subtext && (
-                <p className="text-xs text-[#F6E3B4] truncate lining-nums">
+                <p className="text-xs text-[var(--cream)] truncate lining-nums">
                   {toast.subtext}
                 </p>
               )}
@@ -39,7 +39,7 @@ export const CartToast: React.FC = React.memo(() => {
             <button
               type="button"
               onClick={openDrawer}
-              className="btn-gold-outline min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="editorial-btn editorial-btn-on-dark !min-h-[40px] !px-3 !py-1.5 whitespace-nowrap"
             >
               <ShoppingBag className="w-4 h-4" aria-hidden="true" />
               <span>View Cart</span>
@@ -49,7 +49,7 @@ export const CartToast: React.FC = React.memo(() => {
               type="button"
               onClick={dismissToast}
               aria-label="Dismiss notification"
-              className="btn-ghost w-11 h-11 rounded-lg flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 text-[var(--cream)] hover:text-[var(--gold)] flex items-center justify-center cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>

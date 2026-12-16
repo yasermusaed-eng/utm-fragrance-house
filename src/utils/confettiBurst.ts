@@ -1,6 +1,12 @@
 import type { CreateTypes } from 'canvas-confetti';
 
-const CONFETTI_COLORS = ['#D4AF37', '#F6E3B4', '#851628'];
+function getTokenConfettiColors(): string[] {
+  if (typeof window === 'undefined') return [];
+  const cs = getComputedStyle(document.documentElement);
+  return ['--gold', '--cream', '--burgundy']
+    .map((v) => cs.getPropertyValue(v).trim())
+    .filter(Boolean);
+}
 const MAX_CONFETTI_VIEWPORT_W = 1920;
 const MAX_CONFETTI_VIEWPORT_H = 1200;
 
@@ -84,7 +90,7 @@ export async function fireManagedConfetti(): Promise<void> {
       particleCount: 80,
       spread: 65,
       origin: { y: 0.6 },
-      colors: CONFETTI_COLORS,
+      colors: getTokenConfettiColors(),
       disableForReducedMotion: true,
     });
 

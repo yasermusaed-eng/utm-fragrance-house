@@ -1,97 +1,107 @@
 ---
 name: NUZA Fragrance House
-description: Restrained maroon-and-gold Modern Campus Craft design system pairing subtle burgundy gradients, crisp 1px gold borders, max 10px corners, calm 150-220ms hover feedback, and Apple-style fluid ergonomics.
+description: Light editorial luxury storefront design system pairing Cream (#FAF6EF) & White (#FFFFFF) grounds with Royal Burgundy (#4A0E18), Deep Obsidian (#180306), and Champagne Gold (#D4AF37) hairlines, sharp 0px edges, 8px spacing grid, Cormorant Garamond + Plus Jakarta Sans typography, and calm 180-220ms motion.
 colors:
-  maroon-base: "#0e0205"
-  maroon-deep: "#160408"
-  maroon-surface: "#1d050c"
-  maroon-card: "#240710"
-  maroon-royal: "#4A0E18"
-  gold-highlight: "#FFF1D0"
-  gold-light: "#F6E3B4"
-  gold-primary: "#D4AF37"
-  gold-dark: "#A4771F"
-  gold-deep: "#996E14"
-  text-primary: "#FFFFFF"
-  text-body: "#f5ede4"
-  text-secondary: "#E2D4C6"
-  text-muted: "#B8A79A"
+  white: "#FFFFFF"
+  cream: "#FAF6EF"
+  tile: "#F1EBE1"
+  burgundy: "#4A0E18"
+  obsidian: "#180306"
+  gold: "#D4AF37"
+  muted: "#6B5B5E"
+  line: "#E6DED2"
 typography:
   display:
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
-    fontSize: "clamp(2.125rem, 4.5vw + 0.9rem, 4.35rem)"
+    fontFamily: '"Cormorant Garamond", Georgia, serif'
+    fontSize: "clamp(2.25rem, 3.05vw + 1.51rem, 4.25rem)"
     fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: "-0.025em"
-  headline:
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
-    fontSize: "clamp(1.75rem, 2.8vw + 0.7rem, 3rem)"
-    fontWeight: 700
-    lineHeight: 1.1
+    lineHeight: 1.04
     letterSpacing: "-0.02em"
-  title:
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif'
-    fontSize: "clamp(1.25rem, 1.4vw + 0.6rem, 1.625rem)"
+  h1:
+    fontFamily: '"Cormorant Garamond", Georgia, serif'
+    fontSize: "clamp(2rem, 1.9vw + 1.54rem, 3.25rem)"
     fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.012em"
+    lineHeight: 1.08
+    letterSpacing: "-0.015em"
+  h2:
+    fontFamily: '"Cormorant Garamond", Georgia, serif'
+    fontSize: "clamp(1.625rem, 1.33vw + 1.3rem, 2.5rem)"
+    fontWeight: 600
+    lineHeight: 1.12
+    letterSpacing: "-0.01em"
+  h3:
+    fontFamily: '"Cormorant Garamond", Georgia, serif'
+    fontSize: "clamp(1.25rem, 0.57vw + 1.11rem, 1.625rem)"
+    fontWeight: 600
+    lineHeight: 1.24
+    letterSpacing: "-0.005em"
   body:
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1rem"
+    fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
+    fontSize: "clamp(1rem, 0.19vw + 0.954rem, 1.125rem)"
     fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: "-0.003em"
+    lineHeight: 1.6
+    maxWidth: "65ch"
+  small:
+    fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
+    fontSize: "clamp(0.875rem, 0.095vw + 0.852rem, 0.9375rem)"
+    fontWeight: 400
+    lineHeight: 1.5
   label:
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.75rem"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
+    fontSize: "clamp(0.75rem, 0.095vw + 0.727rem, 0.8125rem)"
+    fontWeight: 600
+    lineHeight: 1.25
     letterSpacing: "0.14em"
 rounded:
-  sm: "8px"
-  md: "10px"
+  none: "0px"
+  circle: "9999px"
+shadows:
+  none: "none"
+  overlay: "0 12px 32px rgba(24, 3, 6, 0.12)"
 spacing:
-  xs: "8px"
-  sm: "16px"
-  md: "24px"
-  lg: "32px"
-  xl: "48px"
-  2xl: "64px"
-  3xl: "80px"
-  4xl: "96px"
+  space-1: "8px"
+  space-2: "16px"
+  space-3: "24px"
+  space-4: "32px"
+  space-6: "48px"
+  space-7: "56px"
+  space-8: "64px"
+  space-12: "96px"
 components:
   button-primary:
-    backgroundColor: "{colors.gold-primary}"
-    textColor: "{colors.maroon-base}"
+    backgroundColor: "{colors.obsidian}"
+    hoverBackgroundColor: "{colors.burgundy}"
+    textColor: "{colors.white}"
     typography: "{typography.label}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.none}"
     padding: "12px 24px"
-  button-primary-hover:
-    backgroundColor: "{colors.gold-light}"
-    textColor: "{colors.maroon-base}"
-  button-outline:
-    backgroundColor: "{colors.maroon-surface}"
-    textColor: "{colors.gold-light}"
+  button-secondary:
+    backgroundColor: "transparent"
+    hoverBackgroundColor: "{colors.obsidian}"
+    borderColor: "{colors.obsidian}"
+    textColor: "{colors.obsidian}"
     typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    padding: "12px 20px"
+    rounded: "{rounded.none}"
+    padding: "12px 24px"
   card-surface:
-    backgroundColor: "{colors.maroon-surface}"
-    textColor: "{colors.text-body}"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.white}"
+    borderColor: "{colors.line}"
+    textColor: "{colors.obsidian}"
+    rounded: "{rounded.none}"
     padding: "24px"
   input-field:
-    backgroundColor: "{colors.maroon-deep}"
-    textColor: "{colors.text-primary}"
+    backgroundColor: "{colors.white}"
+    borderColor: "{colors.line}"
+    textColor: "{colors.obsidian}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: "10px 16px"
-  chip-selected:
-    backgroundColor: "{colors.gold-primary}"
-    textColor: "{colors.maroon-base}"
+    rounded: "{rounded.none}"
+    padding: "12px 16px"
+  badge-tag:
+    backgroundColor: "{colors.white}"
+    borderColor: "{colors.line}"
+    textColor: "{colors.obsidian}"
     typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    padding: "10px 16px"
+    rounded: "{rounded.none}"
 ---
 
 # Design System: NUZA Fragrance House

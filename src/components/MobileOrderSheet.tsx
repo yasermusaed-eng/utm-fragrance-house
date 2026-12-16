@@ -13,6 +13,10 @@ import {
 } from '@phosphor-icons/react';
 import { MotionConfig, motion } from 'framer-motion';
 import {
+  EDITORIAL_DRAWER_TRANSITION,
+  EDITORIAL_OVERLAY_TRANSITION,
+} from './editorial/motion';
+import {
   INTENSE_OIL_PERCENT,
   OIL_CONCENTRATION,
   SIGNATURE_OIL_PERCENT,
@@ -25,10 +29,12 @@ import {
 import {
   DELIVERY_SELECTABLE_AREAS,
   FREE_DELIVERY_BADGE_TEXT,
+  FULFILLMENT_CHECKOUT_HINT,
   HOSTEL_DELIVERY_BADGE_TEXT,
   OTHER_DELIVERY_AREA,
   UTM_HOSTEL_COLLEGES,
   UTM_HOSTELS_DELIVERY_FEE,
+  VOUCHER_CODE_PLACEHOLDER,
   getDeliveryFeeRM,
   isDeliveryArea,
   isFreeDeliveryArea,
@@ -42,7 +48,12 @@ import { usePublicStock } from '../context/StockContext';
 import { CHECKOUT_HUBS } from '../data/checkoutConfig';
 import { validateVoucherInSheets, type DiscountCode } from '../utils/sheetsApi';
 import { PRODUCTS, SIZE_OPTIONS, type BottleSize } from '../data/fragrances';
-import { validateMalaysianPhone, validateOptionalEmail } from '../utils/checkoutValidation';
+import {
+  getCartCapacityError,
+  sanitizeServerCapacityError,
+  validateMalaysianPhone,
+  validateOptionalEmail,
+} from '../utils/checkoutValidation';
 import { disposeConfettiBurst, fireManagedConfetti } from '../utils/confettiBurst';
 import {
   clearSavedCustomerPrefs,
@@ -67,7 +78,7 @@ const ReceiptView = lazyWithRetry(
 );
 
 interface MobileOrderSheetProps {
-  onNavigatePage?: (page: PageId) => void;
+  onNavigatePage?: (page: PageId, param?: string) => void;
 }
 
 interface FieldErrors {
@@ -77,7 +88,9 @@ interface FieldErrors {
   capacity?: string;
 }
 
-export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({ onNavigatePage }) => {
+export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({
+  onNavigatePage: _onNavigatePage,
+}) => {
   const { isCheckoutOpen, setCheckoutOpen } = useCart();
 
   useOverlayLock(isCheckoutOpen, 'mobile-order-sheet');
@@ -94,25 +107,14 @@ export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({ onNavigatePa
     <MotionConfig reducedMotion="user">
       <Dialog.Root open={isCheckoutOpen} onOpenChange={handleOpenChange}>
         {isCheckoutOpen && (
-          <MobileOrderSheetContent
-            onClose={() => handleOpenChange(false)}
-            onNavigatePage={onNavigatePage}
-          />
+          <MobileOrderSheetContent onClose={() => handleOpenChange(false)} />
         )}
       </Dialog.Root>
     </MotionConfig>
   );
 };
 
-interface MobileOrderSheetContentProps {
-  onClose: () => void;
-  onNavigatePage?: (page: PageId) => void;
-}
-
-const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
-  onClose,
-  onNavigatePage,
-}) => {
+const MobileOrderSheetContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const {
     items,
     totalItems,
@@ -195,7 +197,6 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const emailFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -228,7 +229,6 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
 
   useEffect(() => {
     return () => {
-      if (navTimerRef.current) clearTimeout(navTimerRef.current);
       if (emailFocusTimerRef.current) clearTimeout(emailFocusTimerRef.current);
     };
   }, []);
@@ -265,29 +265,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
     [selectedHubId]
   );
 
-  const normalizeQuickOrderPhone = (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed) return validateMalaysianPhone('');
-    const compact = trimmed.replace(/[\s\u00A0().\-\u2010-\u2015\u2212]/g, '');
-    return validateMalaysianPhone(/^1\d{8,9}$/.test(compact) ? `+60${compact}` : trimmed);
-  };
-
   const phoneLiveCheck = useMemo(() => {
     if (!phone.trim()) return null;
-    return normalizeQuickOrderPhone(phone);
+    return validateMalaysianPhone(phone);
   }, [phone]);
-
-  const navigateOrHash = (page: PageId) => {
-    onClose();
-    if (navTimerRef.current) clearTimeout(navTimerRef.current);
-    navTimerRef.current = setTimeout(() => {
-      if (onNavigatePage) {
-        onNavigatePage(page);
-      } else {
-        window.location.hash = page;
-      }
-    }, 120);
-  };
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -315,7 +296,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
           phone: 'Please enter a valid Malaysian WhatsApp number (e.g. +60 12-3456789).',
         }));
       } else {
-        const res = normalizeQuickOrderPhone(value);
+        const res = validateMalaysianPhone(value);
         setErrors((prev) => ({ ...prev, phone: res.isValid ? undefined : res.error }));
       }
     }
@@ -330,7 +311,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
       }));
       return;
     }
-    const res = normalizeQuickOrderPhone(phone);
+    const res = validateMalaysianPhone(phone);
     if (res.isValid) {
       setPhone(res.normalized.replace(/^\+60/, ''));
       setErrors((prev) => ({ ...prev, phone: undefined }));
@@ -402,7 +383,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
       nextErrors.name = 'Please enter your full name.';
     }
 
-    const phoneResult = normalizeQuickOrderPhone(phone);
+    const phoneResult = validateMalaysianPhone(phone);
     if (!phoneResult.isValid) {
       nextErrors.phone = phoneResult.error;
     }
@@ -412,26 +393,13 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
       nextErrors.email = emailResult.error;
     }
 
-    const need30 = isCartEmpty
-      ? (effectiveDraftSize === '30ml' ? draftQty : 0)
-      : items.reduce((s, i) => s + (i.type === 'custom' || i.size === '30ml' ? i.quantity : 0), 0);
-    const need50 = isCartEmpty
-      ? (effectiveDraftSize === '50ml' ? draftQty : 0)
-      : items.reduce((s, i) => s + (i.type === 'standard' && i.size === '50ml' ? i.quantity : 0), 0);
+    const capacityCheckItems = isCartEmpty
+      ? [{ type: 'standard' as const, size: effectiveDraftSize, quantity: draftQty }]
+      : items;
     const hasCustomInCart = !isCartEmpty && items.some((i) => i.type === 'custom');
-
-    if (need30 > stockBySize['30ml'].left) {
-      nextErrors.capacity =
-        hasCustomInCart && stockBySize['30ml'].left === 0
-          ? 'Custom Budget Blend is currently unavailable for Drop 01.'
-          : stockBySize['30ml'].left === 0
-            ? '30ml bottles are sold out for Drop 01.'
-            : `Only ${stockBySize['30ml'].left} bottle(s) of 30ml left.`;
-    } else if (need50 > stockBySize['50ml'].left) {
-      nextErrors.capacity =
-        stockBySize['50ml'].left === 0
-          ? '50ml bottles are sold out for Drop 01.'
-          : `Only ${stockBySize['50ml'].left} bottle(s) of 50ml left.`;
+    const capacityError = getCartCapacityError(capacityCheckItems, stockBySize);
+    if (capacityError) {
+      nextErrors.capacity = capacityError;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -500,7 +468,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         applyServerStockSnapshot(syncedOrder.serverStockBySize);
         void refreshPublicStock();
         setErrors({
-          capacity: syncedOrder.rejectionMessage || 'Selected bottle size has run out.',
+          capacity: sanitizeServerCapacityError(syncedOrder.rejectionMessage, hasCustomInCart),
         });
         return;
       }
@@ -549,27 +517,27 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.18 }}
-          className="no-print fixed inset-0 z-50 bg-black/82"
+          transition={EDITORIAL_OVERLAY_TRANSITION}
+          className="no-print fixed inset-0 z-50 bg-[var(--obsidian)]/40"
         />
       </Dialog.Overlay>
       <Dialog.Content asChild>
         <motion.div
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
+          transition={EDITORIAL_DRAWER_TRANSITION}
           data-testid="mobile-order-sheet"
           style={{
             maxHeight: viewportHeight ? `${Math.round(viewportHeight * 0.92)}px` : '92dvh',
           }}
-          className="fixed inset-x-0 bottom-0 z-50 w-full max-h-[92dvh] print:static print:max-h-none print:overflow-visible print:border-0 print:bg-white surface-modal rounded-t-[10px] border-t border-[#D4AF37]/35 overflow-hidden flex flex-col focus:outline-none"
+          className="editorial-scope editorial-dialog-frame fixed inset-x-0 bottom-0 z-50 w-full max-h-[92dvh] print:static print:max-h-none print:overflow-visible print:border-0 print:bg-[var(--white)] bg-[var(--white)] text-[var(--obsidian)] border-t border-[var(--line)] overflow-hidden flex flex-col focus:outline-none"
         >
-          {/* Drag Handle + Compact Header */}
-          <div className="no-print bg-[#1d050c] border-b border-[#D4AF37]/20 shrink-0">
-            <div className="w-10 h-1 rounded-full bg-[#D4AF37]/40 mx-auto mt-2 mb-0.5" aria-hidden="true" />
+          {/* Top Hairline & Compact Header */}
+          <div className="no-print bg-[var(--cream)] border-b border-[var(--line)] shrink-0">
+            <div className="w-10 h-0.5 bg-[var(--line)] mx-auto mt-2 mb-0.5" aria-hidden="true" />
             <div className="px-4 py-1.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <Dialog.Title className="font-cinzel text-base font-bold text-white leading-tight truncate">
+                <Dialog.Title className="editorial-heading text-base font-bold text-[var(--obsidian)] leading-tight truncate">
                   {submittedOrder ? 'Order Confirmation' : 'Quick Order'}
                 </Dialog.Title>
                 <Dialog.Description className="sr-only">
@@ -582,7 +550,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   type="button"
                   aria-label="Close order sheet"
                   data-testid="mobile-sheet-close"
-                  className="min-w-[44px] min-h-[44px] -mr-2 rounded-lg text-[#D8C7B8] hover:text-white hover:bg-[#240710] flex items-center justify-center cursor-pointer shrink-0 tactile-press"
+                  className="min-w-[44px] min-h-[44px] -mr-2 text-[var(--obsidian)] hover:text-[var(--burgundy)] flex items-center justify-center cursor-pointer shrink-0 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -595,11 +563,11 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
             <div
               ref={bodyRef}
               data-testid="mobile-sheet-body"
-              className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-3.5 print:p-0 print:overflow-visible"
+              className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-3.5 print:p-0 print:overflow-visible bg-[var(--white)]"
             >
               <Suspense
                 fallback={
-                  <div className="py-12 text-center text-sm text-[#D4AF37]">
+                  <div className="py-12 text-center text-sm text-[var(--burgundy)]">
                     Generating your NUZA order confirmation...
                   </div>
                 }
@@ -617,7 +585,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   bodyRef.current = el as unknown as HTMLDivElement | null;
                 }}
                 data-testid="mobile-sheet-body"
-                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-3"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-3 bg-[var(--white)]"
               >
                 <input
                   type="text"
@@ -632,21 +600,21 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                 {slotCapError && (
                   <div
                     role="alert"
-                    className="p-2.5 rounded-lg bg-rose-950/80 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-2 break-words [overflow-wrap:anywhere]"
+                    className="p-2.5 bg-[var(--cream)] border border-[var(--burgundy)] text-[var(--burgundy)] text-xs flex items-center gap-2 break-words [overflow-wrap:anywhere]"
                   >
-                    <WarningCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
+                    <WarningCircle className="w-4 h-4 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                     <span>{slotCapError}</span>
                   </div>
                 )}
 
                 {/* Step 1: Item & Quantity Section */}
-                <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#D4AF37]">
+                <div className="editorial-label text-[11px] text-[var(--burgundy)]">
                   1 · Your Order
                 </div>
                 {isCartEmpty ? (
                   <div
                     data-testid="mobile-draft-item"
-                    className="surface-box rounded-[10px] p-2 space-y-1.5"
+                    className="bg-[var(--cream)] border border-[var(--line)] p-2.5 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <select
@@ -654,7 +622,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         data-testid="mobile-draft-scent-select"
                         value={draftProduct.id}
                         onChange={(e) => setDraftProductId(e.target.value)}
-                        className="min-h-[44px] flex-1 min-w-0 bg-[#160408] border border-[#D4AF37]/30 rounded-lg px-2.5 text-base sm:text-sm font-semibold text-white focus:outline-none focus:border-[#D4AF37]"
+                        className="editorial-input !min-h-[44px] flex-1 min-w-0 !py-2 !px-2.5 text-base sm:text-sm font-semibold"
                       >
                         {inStockProducts.map((product) => (
                           <option key={product.id} value={product.id}>
@@ -664,7 +632,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       </select>
 
                       <div
-                        className="flex items-center rounded-lg bg-[#160408] border border-[#D4AF37]/30 shrink-0"
+                        className="flex items-center bg-[var(--white)] border border-[var(--line)] shrink-0"
                         role="group"
                         aria-label="Order quantity"
                       >
@@ -674,13 +642,13 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           disabled={draftQty <= 1}
                           aria-label="Decrease quantity"
                           data-testid="mobile-qty-decrease"
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#D4AF37] disabled:opacity-40 cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--obsidian)] disabled:opacity-40 cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <span
                           data-testid="mobile-qty-value"
-                          className="w-5 text-center text-xs font-bold text-white lining-nums"
+                          className="w-5 text-center text-xs font-bold text-[var(--obsidian)] lining-nums"
                         >
                           {draftQty}
                         </span>
@@ -690,7 +658,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           disabled={draftQty >= remainingSlots}
                           aria-label="Increase quantity"
                           data-testid="mobile-qty-increase"
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#D4AF37] disabled:opacity-40 cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--obsidian)] disabled:opacity-40 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -710,25 +678,25 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                             onClick={() => setDraftSize(opt.size)}
                             aria-pressed={isSelected}
                             data-testid={`mobile-size-${opt.size}`}
-                            className={`min-h-[54px] px-2.5 py-2 rounded-lg text-xs font-semibold flex flex-col justify-between gap-1 cursor-pointer tactile-press lining-nums disabled:opacity-45 disabled:cursor-not-allowed ${
+                            className={`min-h-[54px] px-2.5 py-2 border text-xs font-semibold flex flex-col justify-between gap-1 cursor-pointer lining-nums disabled:opacity-45 disabled:cursor-not-allowed transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                               isSelected
-                                ? 'btn-gold-active'
-                                : 'btn-gold-option hover:text-white'
+                                ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                : 'bg-[var(--white)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
                             }`}
                           >
                             <div className="w-full flex items-baseline justify-between gap-1">
                               <span className="font-bold text-sm">{opt.size}</span>
-                              <span className={`font-bold whitespace-nowrap ${isSizeSoldOut ? 'text-rose-300' : ''}`}>
+                              <span className={`font-bold whitespace-nowrap ${isSizeSoldOut ? 'text-[var(--burgundy)]' : ''}`}>
                                 {isSizeSoldOut ? 'Sold out' : formatRM(unitPrice)}
                               </span>
                             </div>
                             <div className="w-full flex items-baseline justify-between gap-1 text-[11px] font-medium">
-                              <span className={isSelected ? 'text-[#140306]/85' : 'text-[#D8C7B8]'}>
+                              <span className={isSelected ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}>
                                 {opt.sprayEstimate}
                               </span>
                               {opt.badge && !isSizeSoldOut && (
-                                <span className={isSelected ? 'text-[#140306]/80 font-semibold' : 'text-[#D4AF37]'}>
-                                  Popular
+                                <span className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${isSelected ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'}`}>
+                                  {opt.badge}
                                 </span>
                               )}
                             </div>
@@ -748,15 +716,18 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         aria-pressed={draftOil === SIGNATURE_OIL_PERCENT}
                         onClick={() => setDraftOil(SIGNATURE_OIL_PERCENT)}
                         data-testid="mobile-tier-signature"
-                        className={`min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press ${
+                        className={`min-h-[44px] px-2.5 py-1.5 border text-xs font-semibold flex flex-col items-center justify-center leading-tight cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                           draftOil === SIGNATURE_OIL_PERCENT
-                            ? 'btn-gold-active'
-                            : 'btn-gold-option hover:text-white'
+                            ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                            : 'bg-[var(--white)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
                         }`}
                       >
                         <span className="font-bold">{TIER_NAMES.signature}</span>
-                        <span className={`text-[11px] ${draftOil === SIGNATURE_OIL_PERCENT ? 'text-[#140306]/80' : 'text-[#D8C7B8]'}`}>
-                          {SIGNATURE_OIL_PERCENT}% oil
+                        <span className={`text-[11px] inline-flex items-center gap-1 ${draftOil === SIGNATURE_OIL_PERCENT ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>
+                          <span>{SIGNATURE_OIL_PERCENT}% oil</span>
+                          <span className={`text-[10px] font-semibold uppercase tracking-[0.06em] ${draftOil === SIGNATURE_OIL_PERCENT ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'}`}>
+                            · Best Pick
+                          </span>
                         </span>
                       </button>
                       <button
@@ -764,14 +735,14 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         aria-pressed={draftOil === INTENSE_OIL_PERCENT}
                         onClick={() => setDraftOil(INTENSE_OIL_PERCENT)}
                         data-testid="mobile-tier-intense"
-                        className={`min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex flex-col items-center justify-center leading-tight lining-nums cursor-pointer tactile-press ${
+                        className={`min-h-[44px] px-2.5 py-1.5 border text-xs font-semibold flex flex-col items-center justify-center leading-tight lining-nums cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                           draftOil === INTENSE_OIL_PERCENT
-                            ? 'btn-gold-active'
-                            : 'btn-gold-option hover:text-white'
+                            ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                            : 'bg-[var(--white)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
                         }`}
                       >
                         <span className="font-bold">{TIER_NAMES.intense}</span>
-                        <span className={`text-[11px] ${draftOil === INTENSE_OIL_PERCENT ? 'text-[#140306]/80' : 'text-[#D8C7B8]'}`}>
+                        <span className={`text-[11px] ${draftOil === INTENSE_OIL_PERCENT ? 'text-[var(--cream)]/80' : 'text-[var(--muted)]'}`}>
                           {INTENSE_OIL_PERCENT}% oil +{formatRM(draftIntenseDelta)}
                         </span>
                       </button>
@@ -790,23 +761,30 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           key={item.id}
                           data-testid={`mobile-cart-item-${item.type}`}
                           data-item-type={item.type}
-                          className="surface-box rounded-[10px] px-3 py-2 flex items-center justify-between gap-2"
+                          className="bg-[var(--cream)] border border-[var(--line)] px-3 py-2 flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0 flex-1">
-                            <strong className="text-xs font-bold text-white leading-snug block break-words [overflow-wrap:anywhere]">
+                            <strong className="text-xs font-bold text-[var(--obsidian)] leading-snug block break-words [overflow-wrap:anywhere]">
                               {item.name}
                             </strong>
                             {isCustom ? (
-                              <span className="text-xs text-[#F6E3B4] font-semibold lining-nums block">
-                                {formatRM(lineTotal)}
-                              </span>
+                              <div>
+                                <span className="text-xs text-[var(--burgundy)] font-semibold lining-nums block">
+                                  {formatRM(lineTotal)}
+                                </span>
+                                {item.notes && (
+                                  <p className="text-[11px] font-normal text-[var(--muted)] italic mt-0.5 break-words [overflow-wrap:anywhere]">
+                                    Note: &ldquo;{item.notes}&rdquo;
+                                  </p>
+                                )}
+                              </div>
                             ) : (
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#C5B3A3] lining-nums">
-                                <span className="text-white font-medium">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--muted)] lining-nums">
+                                <span className="text-[var(--obsidian)] font-medium">
                                   {item.tierName || getTierName(item.oilPercent === 50 ? 50 : 30)} · {item.size}
                                 </span>
-                                <span className="text-[#B8A79A]">({item.oilPercent}% oil)</span>
-                                <span className="text-[#F6E3B4] font-semibold">
+                                <span className="text-[var(--muted)]">({item.oilPercent}% oil)</span>
+                                <span className="text-[var(--burgundy)] font-semibold">
                                   {formatRM(lineTotal)}
                                 </span>
                               </div>
@@ -814,20 +792,20 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           </div>
 
                           <div className="flex items-center gap-1 shrink-0">
-                            <div className="flex items-center rounded-lg bg-[#160408] border border-[#D4AF37]/25">
+                            <div className="flex items-center bg-[var(--white)] border border-[var(--line)]">
                               <button
                                 type="button"
                                 onClick={() => updateQuantity(item.id, -1)}
                                 disabled={item.quantity <= 1}
                                 aria-label={`Decrease quantity of ${item.name}`}
                                 data-testid="mobile-qty-decrease"
-                                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#D4AF37] disabled:opacity-40 cursor-pointer"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--obsidian)] disabled:opacity-40 cursor-pointer"
                               >
                                 <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                               <span
                                 data-testid="mobile-qty-value"
-                                className="w-5 text-center text-xs font-bold text-white lining-nums"
+                                className="w-5 text-center text-xs font-bold text-[var(--obsidian)] lining-nums"
                               >
                                 {item.quantity}
                               </span>
@@ -837,7 +815,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                                 disabled={effectiveQty >= remainingSlots}
                                 aria-label={`Increase quantity of ${item.name}`}
                                 data-testid="mobile-qty-increase"
-                                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#D4AF37] disabled:opacity-40 cursor-pointer"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--obsidian)] disabled:opacity-40 cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -847,7 +825,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                               onClick={() => removeItem(item.id)}
                               aria-label={`Remove ${item.name}`}
                               data-testid="mobile-remove-item"
-                              className="min-w-[44px] min-h-[44px] rounded-lg bg-[#160408] border border-[#D4AF37]/25 flex items-center justify-center text-[#B8A79A] hover:text-rose-300 cursor-pointer"
+                              className="min-w-[44px] min-h-[44px] bg-[var(--white)] border border-[var(--line)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--burgundy)] cursor-pointer"
                             >
                               <Trash className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -859,23 +837,23 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                 )}
 
                 {/* Step 2: Essential Fields: Name, WhatsApp */}
-                <div className="pt-1 text-[11px] uppercase tracking-[0.14em] font-bold text-[#D4AF37]">
+                <div className="pt-1 editorial-label text-[11px] text-[var(--burgundy)]">
                   2 · Contact Details
                 </div>
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-1">
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <label
                       htmlFor="mobile-checkout-name"
-                      className="text-xs font-semibold text-[#F6E3B4]"
+                      className="editorial-label text-[11px] text-[var(--obsidian)]"
                     >
-                      Full Name <span className="text-[#D4AF37]">*</span>
+                      Full Name <span className="text-[var(--burgundy)]">*</span>
                     </label>
                     {hasRememberedPrefs && (
                       <button
                         type="button"
                         onClick={handleClearRemembered}
                         data-testid="mobile-clear-saved-details"
-                        className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/35 hover:text-white cursor-pointer shrink-0"
+                        className="min-h-[36px] px-2.5 text-xs font-semibold text-[var(--burgundy)] bg-[var(--cream)] border border-[var(--line)] hover:border-[var(--obsidian)] cursor-pointer shrink-0"
                       >
                         Saved · Clear
                       </button>
@@ -897,17 +875,17 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'mobile-checkout-name-error' : undefined}
                     placeholder="e.g. Aina Syafiqah"
-                    className={`w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border text-base text-white placeholder-[#9C8A7D] focus:outline-none ${
+                    className={`editorial-input !min-h-[48px] !px-3 text-base ${
                       errors.name
-                        ? 'border-rose-400 focus:border-rose-400'
-                        : 'border-[#D4AF37]/30 focus:border-[#D4AF37]'
+                        ? 'border-[var(--burgundy)] focus:border-[var(--burgundy)]'
+                        : ''
                     }`}
                   />
                   {errors.name && (
                     <p
                       id="mobile-checkout-name-error"
                       role="alert"
-                      className="text-xs text-rose-300 mt-1 flex items-center gap-1 break-words"
+                      className="text-xs text-[var(--burgundy)] mt-1 flex items-center gap-1 break-words"
                     >
                       <WarningCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{errors.name}</span>
@@ -918,20 +896,20 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                 <div>
                   <label
                     htmlFor="mobile-checkout-phone"
-                    className="text-xs font-semibold text-[#F6E3B4] block mb-1"
+                    className="editorial-label text-[11px] text-[var(--obsidian)] block mb-2"
                   >
-                    WhatsApp <span className="text-[#D4AF37]">*</span>
+                    WhatsApp <span className="text-[var(--burgundy)]">*</span>
                   </label>
                   <div
-                    className={`flex items-center min-h-[48px] rounded-lg bg-[#160408] border overflow-hidden ${
+                    className={`flex items-center min-h-[48px] bg-[var(--white)] border overflow-hidden ${
                       errors.phone
-                        ? 'border-rose-400 focus-within:border-rose-400'
-                        : 'border-[#D4AF37]/30 focus-within:border-[#D4AF37]'
+                        ? 'border-[var(--burgundy)] focus-within:border-[var(--burgundy)]'
+                        : 'border-[var(--line)] focus-within:border-[var(--obsidian)]'
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="px-3 text-base font-semibold text-[#F6E3B4] border-r border-[#D4AF37]/25 bg-[#1d050c] self-stretch flex items-center shrink-0 lining-nums"
+                      className="px-3 text-base font-semibold text-[var(--obsidian)] border-r border-[var(--line)] bg-[var(--cream)] self-stretch flex items-center shrink-0 lining-nums"
                     >
                       +60
                     </span>
@@ -951,13 +929,13 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? 'mobile-checkout-phone-error' : undefined}
                       placeholder="12-3456789"
-                      className="flex-1 min-w-0 min-h-[48px] px-3 bg-transparent text-base text-white placeholder-[#9C8A7D] focus:outline-none lining-nums"
+                      className="flex-1 min-w-0 min-h-[48px] px-3 bg-transparent text-base text-[var(--obsidian)] placeholder:text-[var(--muted)] focus:outline-none lining-nums"
                     />
                     {touched.phone && phoneLiveCheck?.isValid && !errors.phone && (
                       <span
                         data-testid="mobile-phone-valid-icon"
                         aria-label="Valid WhatsApp number"
-                        className="pr-3 text-emerald-400 flex items-center shrink-0"
+                        className="pr-3 text-[var(--burgundy)] flex items-center shrink-0"
                       >
                         <Check className="w-4 h-4" aria-hidden="true" />
                       </span>
@@ -967,7 +945,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     <p
                       id="mobile-checkout-phone-error"
                       role="alert"
-                      className="text-xs text-rose-300 mt-1 flex items-center gap-1 break-words"
+                      className="text-xs text-[var(--burgundy)] mt-1 flex items-center gap-1 break-words"
                     >
                       <WarningCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{errors.phone}</span>
@@ -977,13 +955,13 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
 
                 {/* Receiving the Order: Campus Pickup | Delivery Segmented Control */}
                 <div className="space-y-2">
-                  <span className="text-xs font-semibold text-[#F6E3B4] block">
+                  <span className="editorial-label text-[11px] text-[var(--obsidian)] block">
                     Receiving Order
                   </span>
                   <div
                     role="group"
                     aria-label="Receiving method"
-                    className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#160408] border border-[#D4AF37]/25"
+                    className="grid grid-cols-2 gap-1.5 p-1 bg-[var(--cream)] border border-[var(--line)]"
                   >
                     <button
                       type="button"
@@ -993,10 +971,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         setFulfillmentMode('pickup');
                         setDeliveryArea(OTHER_DELIVERY_AREA);
                       }}
-                      className={`min-h-[44px] px-3 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                      className={`min-h-[44px] px-3 text-xs font-bold cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                         fulfillmentMode === 'pickup'
-                          ? 'btn-gold-active'
-                          : 'text-[#D8C7B8] hover:text-white'
+                          ? 'bg-[var(--obsidian)] text-[var(--white)]'
+                          : 'text-[var(--obsidian)] hover:text-[var(--burgundy)]'
                       }`}
                     >
                       Campus pickup
@@ -1011,10 +989,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           setDeliveryArea('Melawis Apartments');
                         }
                       }}
-                      className={`min-h-[44px] px-3 rounded-lg text-xs font-bold cursor-pointer tactile-press ${
+                      className={`min-h-[44px] px-3 text-xs font-bold cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                         fulfillmentMode === 'delivery'
-                          ? 'btn-gold-active'
-                          : 'text-[#D8C7B8] hover:text-white'
+                          ? 'bg-[var(--obsidian)] text-[var(--white)]'
+                          : 'text-[var(--obsidian)] hover:text-[var(--burgundy)]'
                       }`}
                     >
                       Delivery
@@ -1037,10 +1015,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                             aria-checked={isSelected}
                             data-testid={`mobile-hub-${hub.id}`}
                             onClick={() => setSelectedHubId(hub.id)}
-                            className={`min-h-[48px] px-1.5 py-1.5 rounded-lg text-center flex flex-col items-center justify-center leading-tight cursor-pointer tactile-press min-w-0 ${
+                            className={`min-h-[48px] px-1.5 py-1.5 border text-center flex flex-col items-center justify-center leading-tight cursor-pointer min-w-0 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                               isSelected
-                                ? 'btn-gold-active'
-                                : 'btn-gold-option hover:text-white'
+                                ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                : 'bg-[var(--cream)] text-[var(--obsidian)] border-[var(--line)] hover:border-[var(--obsidian)]'
                             }`}
                           >
                             <span className="text-xs font-semibold truncate max-w-full">
@@ -1049,7 +1027,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                             {hub.recommended && (
                               <span
                                 className={`text-[11px] font-semibold tracking-tight truncate max-w-full mt-0.5 ${
-                                  isSelected ? 'text-[#240710]' : 'text-[#D4AF37]'
+                                  isSelected ? 'text-[var(--gold)]' : 'text-[var(--burgundy)]'
                                 }`}
                               >
                                 Recommended
@@ -1061,24 +1039,24 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     </div>
                   ) : (
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center justify-between gap-2 mb-2">
                         <label
                           htmlFor="mobile-delivery-area"
-                          className="text-xs font-medium text-[#D8C7B8]"
+                          className="text-xs font-medium text-[var(--obsidian)]"
                         >
                           Delivery Area
                         </label>
                         {isFreeDelivery ? (
                           <span
                             data-testid="checkout-delivery-status"
-                            className="text-xs font-semibold text-emerald-300 shrink-0"
+                            className="text-xs font-semibold text-[var(--burgundy)] shrink-0"
                           >
                             {FREE_DELIVERY_BADGE_TEXT}
                           </span>
                         ) : isHostelDelivery ? (
                           <span
                             data-testid="checkout-delivery-status"
-                            className="text-xs font-semibold text-[#F6E3B4] shrink-0"
+                            className="text-xs font-semibold text-[var(--burgundy)] shrink-0"
                           >
                             {HOSTEL_DELIVERY_BADGE_TEXT}
                           </span>
@@ -1089,10 +1067,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         data-testid="delivery-area-select"
                         value={isDeliveryArea(deliveryArea) ? deliveryArea : DELIVERY_SELECTABLE_AREAS[0]}
                         onChange={(e) => setDeliveryArea(normalizeDeliveryArea(e.target.value))}
-                        className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                        className="editorial-input !min-h-[48px] !px-3 text-base cursor-pointer"
                       >
                         {DELIVERY_SELECTABLE_AREAS.map((area) => (
-                          <option key={area} value={area} className="bg-[#160408] text-white">
+                          <option key={area} value={area}>
                             {isFreeDeliveryArea(area)
                               ? `${area} (Free)`
                               : `${area} (+${formatRM(UTM_HOSTELS_DELIVERY_FEE)})`}
@@ -1104,7 +1082,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         <div className="mt-2">
                           <label
                             htmlFor="mobile-utm-hostel"
-                            className="text-xs font-medium text-[#D8C7B8] block mb-1"
+                            className="text-xs font-medium text-[var(--obsidian)] block mb-1"
                           >
                             UTM Hostel (Kolej Kediaman)
                           </label>
@@ -1113,22 +1091,22 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                             data-testid="utm-hostel-select"
                             value={selectedHostel}
                             onChange={(e) => setSelectedHostel(e.target.value)}
-                            className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                            className="editorial-input !min-h-[48px] !px-3 text-base cursor-pointer"
                           >
                             {UTM_HOSTEL_COLLEGES.map((college) => (
-                              <option key={college} value={college} className="bg-[#160408] text-white">
+                              <option key={college} value={college}>
                                 {college}
                               </option>
                             ))}
-                            <option value="Other UTM Hostel" className="bg-[#160408] text-white">
+                            <option value="Other UTM Hostel">
                               Other UTM Hostel (write in notes)
                             </option>
                           </select>
                         </div>
                       )}
 
-                      <p className="text-xs text-[#C5B3A3] mt-1.5">
-                        Free delivery for Melawis Apartments &amp; Desa Skudai, or {formatRM(UTM_HOSTELS_DELIVERY_FEE)} per delivery to all UTM Hostels.
+                      <p className="text-xs text-[var(--muted)] mt-1.5">
+                        {FULFILLMENT_CHECKOUT_HINT}
                       </p>
                     </div>
                   )}
@@ -1141,7 +1119,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                     aria-expanded={showExtras}
                     data-testid="mobile-extras-toggle"
                     onClick={() => setShowExtras((prev) => !prev)}
-                    className="btn-gold-option w-full min-h-[44px] px-3 rounded-lg flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer"
+                    className="w-full min-h-[44px] px-3 bg-[var(--cream)] border border-[var(--line)] hover:border-[var(--obsidian)] text-[var(--obsidian)] flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                   >
                     <span className="truncate">
                       {appliedPromo && discountAmount > 0
@@ -1149,7 +1127,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                         : 'Email, VIP code & notes (optional)'}
                     </span>
                     <CaretDown
-                      className={`w-4 h-4 text-[#D4AF37] shrink-0 transition-transform duration-200 ease-out ${
+                      className={`w-4 h-4 text-[var(--burgundy)] shrink-0 transition-transform duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                         showExtras ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
@@ -1159,12 +1137,12 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   {showExtras && (
                     <div
                       data-testid="mobile-extras-panel"
-                      className="mt-2 p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/20 space-y-3"
+                      className="mt-2 p-3 bg-[var(--cream)] border border-[var(--line)] space-y-3"
                     >
                       <div>
                         <label
                           htmlFor="mobile-checkout-email"
-                          className="text-xs font-semibold text-[#F6E3B4] block mb-1"
+                          className="editorial-label text-[10px] text-[var(--obsidian)] block mb-2"
                         >
                           Email (Optional)
                         </label>
@@ -1181,10 +1159,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           onBlur={handleEmailBlur}
                           aria-invalid={Boolean(errors.email)}
                           placeholder="e.g. aina@graduate.utm.my"
-                          className="w-full min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white placeholder-[#9C8A7D] focus:outline-none focus:border-[#D4AF37]"
+                          className="editorial-input !min-h-[48px] !px-3 text-base"
                         />
                         {errors.email && (
-                          <p role="alert" className="text-xs text-rose-300 mt-1 break-words">
+                          <p role="alert" className="text-xs text-[var(--burgundy)] mt-1 break-words">
                             {errors.email}
                           </p>
                         )}
@@ -1193,9 +1171,9 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       <div>
                         <label
                           htmlFor="mobile-checkout-promo"
-                          className="text-xs font-semibold text-[#F6E3B4] flex items-center gap-1.5 mb-1"
+                          className="editorial-label text-[10px] text-[var(--obsidian)] flex items-center gap-1.5 mb-2"
                         >
-                          <Tag className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                          <Tag className="w-3.5 h-3.5 text-[var(--burgundy)]" aria-hidden="true" />
                           <span>Discount Code from Survey (Optional)</span>
                         </label>
                         <div className="flex gap-2">
@@ -1217,25 +1195,25 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                                 handleApplyPromo();
                               }
                             }}
-                            placeholder="SURVEY20"
-                            className="flex-1 min-w-0 min-h-[48px] px-3 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white placeholder-[#9C8A7D] uppercase focus:outline-none focus:border-[#D4AF37]"
+                            placeholder={VOUCHER_CODE_PLACEHOLDER}
+                            className="editorial-input flex-1 min-w-0 !min-h-[48px] !px-3 text-base uppercase"
                           />
                           <button
                             type="button"
                             onClick={() => void handleApplyPromo()}
                             disabled={isApplyingPromo}
-                            className="btn-gold-outline min-h-[48px] px-4 rounded-lg text-xs uppercase tracking-wider shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="editorial-btn editorial-btn-secondary !min-h-[48px] !px-4 shrink-0"
                           >
                             {isApplyingPromo ? 'Checking...' : 'Apply'}
                           </button>
                         </div>
                         {promoError && (
-                          <p role="alert" className="text-xs text-rose-300 mt-1 break-words">
+                          <p role="alert" className="text-xs text-[var(--burgundy)] mt-1 break-words">
                             {promoError}
                           </p>
                         )}
                         {promoSuccess && (
-                          <p role="status" className="text-xs text-emerald-300 mt-1 break-words">
+                          <p role="status" className="text-xs text-[var(--obsidian)] font-semibold mt-1 break-words">
                             {promoSuccess}
                           </p>
                         )}
@@ -1244,7 +1222,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                       <div>
                         <label
                           htmlFor="mobile-checkout-notes"
-                          className="text-xs font-semibold text-[#F6E3B4] block mb-1"
+                          className="editorial-label text-[10px] text-[var(--obsidian)] block mb-2"
                         >
                           Notes / Preferred Time
                         </label>
@@ -1255,20 +1233,20 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder="e.g. Free after 4pm at Arked Meranti"
-                          className="w-full px-3 py-2.5 rounded-lg bg-[#160408] border border-[#D4AF37]/30 text-base text-white placeholder-[#9C8A7D] focus:outline-none focus:border-[#D4AF37] resize-none"
+                          className="editorial-input !px-3 !py-2.5 text-base resize-none"
                         />
                       </div>
 
-                      <CheckoutFaqBox onOpenFullFaq={() => navigateOrHash('faq')} />
+                      <CheckoutFaqBox />
                     </div>
                   )}
                 </div>
               </form>
 
               {/* Sticky Submit Footer */}
-              <div className="no-print shrink-0 bg-[#160408] border-t border-[#D4AF37]/25 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
+              <div className="no-print shrink-0 bg-[var(--cream)] border-t border-[var(--line)] px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#D8C7B8] truncate min-w-0">
+                  <span className="text-[var(--muted)] truncate min-w-0">
                     {discountAmount > 0
                       ? `Discount -${formatRM(discountAmount)} · ${isFreeDelivery ? FREE_DELIVERY_BADGE_TEXT : isHostelDelivery ? `UTM Hostels (+${formatRM(deliveryFee)})` : `${selectedHub.shortName} · DuitNow QR`}`
                       : isFreeDelivery
@@ -1278,10 +1256,10 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                           : `${selectedHub.shortName} · DuitNow QR`}
                   </span>
                   <div className="flex items-baseline gap-1 shrink-0">
-                    <span className="text-[#D8C7B8]">Total:</span>
+                    <span className="text-[var(--muted)]">Total:</span>
                     <strong
                       data-testid="checkout-summary-total"
-                      className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums"
+                      className="editorial-heading text-base font-bold text-[var(--burgundy)] lining-nums"
                     >
                       {formatRM(grandTotal)}
                     </strong>
@@ -1293,7 +1271,7 @@ const MobileOrderSheetContent: React.FC<MobileOrderSheetContentProps> = ({
                   form="mobile-checkout-form"
                   disabled={isSubmitting || remainingSlots <= 0 || effectiveQty > remainingSlots}
                   data-testid="checkout-submit-button"
-                  className="btn-gold-primary w-full min-h-[52px] px-4 py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed lining-nums"
+                  className="editorial-btn editorial-btn-primary w-full !min-h-[52px] lining-nums"
                 >
                   <Sparkle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{isSubmitting ? 'Submitting Order...' : `Confirm Order · ${formatRM(grandTotal)}`}</span>

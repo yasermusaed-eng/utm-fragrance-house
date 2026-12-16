@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-Storefront and reservation application for **NUZA Fragrance House** (`Drop 01 · Founders Edition`, capped at `70` numbered bottles). Lets buyers explore verified catalog fragrances (`30ml` and `50ml`, `30%` Standard or `50%` Extrait oil), configure a custom budget perfume in whole RM amounts (minimum `RM 10`), and complete campus pickup reservation with a printable receipt and WhatsApp summary.
+Storefront and reservation application for **NUZA Fragrance House** (`Drop 01 · Founders Edition`, capped at `100` numbered bottles: `50 × 30ml` and `50 × 50ml`). Lets buyers explore verified catalog fragrances (`30ml` and `50ml`, `Nuza Signature` at `30%` oil or `Nuza Intense` at `50%` oil), configure a custom budget blend in whole RM amounts (minimum `RM 10`), and complete campus pickup or delivery reservation with a printable receipt and WhatsApp summary.
 
 ## Positioning
 
@@ -22,7 +22,7 @@ Modern Campus Craft: freshly hand-compounded European and Arabian-inspired fragr
 ## Operating Context
 
 - **Primary purchasing environment:** Mobile-first web sessions on campus, plus desktop browsing.
-- **Fulfillment:** Zero-fee UTM campus pickup across three hubs (`Arked Meranti`, `PSZ Library`, `Melawis Apartment`), coordinated via founder WhatsApp (`+601140097486`).
+- **Fulfillment:** Zero-fee UTM campus pickup across three hubs (`Arked Meranti`, `PSZ Library`, `Melawis Apartment`), free delivery to `Melawis Apartments` & `Desa Skudai`, and `RM 3` flat-rate delivery to all `UTM Hostels`, coordinated via founder WhatsApp (`+601140097486`).
 - **Checkout & Operations:** Local order persistence, promo code validation, numbered bottle tracking, printable receipt view, WhatsApp order message generation, and founder PIN dashboard.
 
 ## Capabilities and Constraints

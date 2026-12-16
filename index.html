@@ -4,6 +4,29 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/webp" href="/logo-128.webp" />
+  <link
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href="/fonts/plus-jakarta-sans-400.woff2"
+    crossorigin
+  />
+  <link
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href="/fonts/cormorant-garamond-700.woff2"
+    crossorigin
+  />
+  <link
+    rel="preload"
+    as="image"
+    type="image/avif"
+    href="/images/nuza-banner.avif"
+    imagesrcset="/images/nuza-banner-480w.avif 480w, /images/nuza-banner-720w.avif 720w, /images/nuza-banner.avif 1024w"
+    imagesizes="(max-width: 1023px) 100vw, 62vw"
+    fetchpriority="high"
+  />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>NUZA Fragrance House | Drop 01 · UTM Skudai</title>
 
@@ -19,14 +42,11 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="NUZA Fragrance House | Drop 01" />
   <meta name="twitter:description" content="Nuza Signature (30% oil) & Nuza Intense (50% oil) from RM 49. Free UTM campus pickup." />
-  <meta name="theme-color" content="#160408" />
-  <link rel="preload" as="image" type="image/avif" href="/images/nuza-banner-720w.avif"
-    imagesrcset="/images/nuza-banner-480w.avif 480w, /images/nuza-banner-720w.avif 720w, /images/nuza-banner.avif 1024w"
-    imagesizes="(max-width: 1023px) calc(100vw - 32px), 428px" fetchpriority="high" />
+  <meta name="theme-color" content="#FFFFFF" />
 </head>
 
 <body
-  class="bg-[#0e0205] text-[#f5ede4] font-sans antialiased selection:bg-[#d4af37]/30 selection:text-[#f6e3b4] overflow-x-hidden">
+  class="bg-[var(--white)] text-[var(--obsidian)] font-sans antialiased selection:bg-[var(--gold)]/30 selection:text-[var(--obsidian)] overflow-x-hidden">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

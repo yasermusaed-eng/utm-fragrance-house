@@ -15,6 +15,11 @@ import {
   normalizeDeliveryArea,
   normalizeOrderStatus,
 } from '../src/config/pricing.ts';
+import {
+  getCartCapacityError,
+  sanitizeServerCapacityError,
+  validateMalaysianPhone,
+} from '../src/utils/checkoutValidation.ts';
 
 test('calculateUnitCostRM matches all four nuza-pricing-costs verification values at full precision', () => {
   const sig30 = calculateUnitCostRM(30, 30);
@@ -83,4 +88,53 @@ test('delivery areas include free zones and RM 3 UTM Hostels delivery', () => {
   assert.equal(normalizeDeliveryArea(UTM_HOSTELS_DELIVERY_AREA), UTM_HOSTELS_DELIVERY_AREA);
   assert.equal(getDeliveryStatusLabel(UTM_HOSTELS_DELIVERY_AREA), 'UTM Hostels Delivery (RM 3)');
   assert.ok(UTM_HOSTEL_COLLEGES.length >= 10);
+});
+
+test('custom blend mixed-cart capacity validation never leaks 30ml / ml / oil%', () => {
+  const one30mlLeft = { '30ml': { left: 1 }, '50ml': { left: 5 } };
+  const zero30mlLeft = { '30ml': { left: 0 }, '50ml': { left: 5 } };
+
+  const mixedErr = getCartCapacityError(
+    [
+      { type: 'custom', quantity: 1 },
+      { type: 'standard', size: '30ml', quantity: 1 },
+    ],
+    one30mlLeft
+  );
+  assert.ok(mixedErr);
+  assert.equal(/\bml\b|30ml|50ml|oil/i.test(mixedErr), false, `Leaked size/ml in mixed error: ${mixedErr}`);
+
+  const mixedEmptyErr = getCartCapacityError(
+    [
+      { type: 'custom', quantity: 1 },
+      { type: 'standard', size: '30ml', quantity: 1 },
+    ],
+    zero30mlLeft
+  );
+  assert.ok(mixedEmptyErr);
+  assert.equal(/\bml\b|30ml|50ml|oil/i.test(mixedEmptyErr), false);
+
+  const customOnlyErr = getCartCapacityError([{ type: 'custom', quantity: 2 }], one30mlLeft);
+  assert.ok(customOnlyErr);
+  assert.equal(/\bml\b|30ml|50ml|oil/i.test(customOnlyErr), false);
+
+  const stdErr = getCartCapacityError([{ type: 'standard', size: '30ml', quantity: 2 }], one30mlLeft);
+  assert.equal(stdErr, 'Only 1 bottle(s) of 30ml left.');
+
+  assert.equal(
+    /\bml\b|30ml/i.test(sanitizeServerCapacityError('Only 1 bottle(s) of 30ml left.', true)),
+    false
+  );
+  assert.equal(
+    sanitizeServerCapacityError('Only 1 bottle(s) of 30ml left.', false),
+    'Only 1 bottle(s) of 30ml left.'
+  );
+});
+
+test('validateMalaysianPhone normalizes all local and +60 formats identically', () => {
+  for (const input of ['012-345 6789', '123456789', '+6012-3456789', '0060 12 345 6789']) {
+    const res = validateMalaysianPhone(input);
+    assert.equal(res.isValid, true, `Expected valid for ${input}`);
+    assert.equal(res.normalized, '+60123456789');
+  }
 });

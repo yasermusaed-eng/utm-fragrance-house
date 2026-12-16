@@ -169,41 +169,42 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
   };
 
   return (
-    <div className="space-y-4 sm:space-y-5" data-testid="order-receipt">
+    <div className="editorial-scope space-y-4 sm:space-y-5" data-testid="order-receipt">
       {/* Branded NUZA Confirmation Document */}
-      <div className="printable-receipt surface-panel surface-panel-featured rounded-[10px] border border-[#D4AF37] overflow-hidden text-left">
-        {/* Top Burgundy & Gold Brand Header */}
-        <div className="print-header bg-[#240710] border-b border-[#D4AF37]/35 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="printable-receipt bg-[var(--white)] border border-[var(--obsidian)] overflow-hidden text-left">
+        {/* Top Obsidian & Champagne Gold Brand Header */}
+        <div className="print-header bg-[var(--obsidian)] text-[var(--white)] border-b border-[var(--gold)] p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandEmblem
               alt="NUZA Fragrance House"
               loading="eager"
-              size={44}
-              className="w-11 h-11"
+              size={48}
+              tone="dark-bg"
+              className="w-8 h-12"
             />
             <div>
-              <div className="inline-flex items-center gap-1.5 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <div className="inline-flex items-center gap-1.5 text-[var(--gold)] text-xs font-bold uppercase tracking-wider">
+                <CheckCircle className="w-4 h-4 text-[var(--gold)]" aria-hidden="true" />
                 <span>Order Confirmed</span>
               </div>
-              <h3 className="font-cinzel text-lg sm:text-xl font-bold text-white print-accent leading-tight">
+              <h3 className="editorial-heading text-lg sm:text-xl font-bold text-[var(--white)] print-accent leading-tight">
                 NUZA Fragrance House
               </h3>
-              <p className="text-xs text-[#D4AF37] font-semibold print-gold">
+              <p className="text-xs text-[var(--cream)] font-semibold print-gold">
                 {DROP_CONFIG.dropNumber} · {DROP_CONFIG.editionLabel}
               </p>
             </div>
           </div>
 
-          {/* Order Number Pill */}
-          <div className="print-surface rounded-lg bg-[#160408] border border-[#D4AF37]/45 px-3.5 py-2.5 flex items-center justify-between gap-3 sm:text-right">
+          {/* Order Number Box */}
+          <div className="print-surface bg-[var(--burgundy)] border border-[var(--gold)]/45 px-3.5 py-2.5 flex items-center justify-between gap-3 sm:text-right">
             <div>
-              <span className="text-xs uppercase tracking-wider text-[#B8A79A] block">
+              <span className="editorial-label text-[10px] text-[var(--cream)]/80 block">
                 Order Number
               </span>
               <strong
                 data-testid="receipt-order-id"
-                className="font-mono text-sm sm:text-base font-bold text-[#F6E3B4] lining-nums"
+                className="font-mono text-sm sm:text-base font-bold text-[var(--gold)] lining-nums"
               >
                 {order.id}
               </strong>
@@ -213,10 +214,10 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
               onClick={handleCopyOrderId}
               data-testid="receipt-copy-id"
               aria-label="Copy order number"
-              className="no-print min-w-[44px] min-h-[44px] rounded-lg bg-[#240710] border border-[#D4AF37]/30 text-[#D4AF37] hover:text-white flex items-center justify-center cursor-pointer"
+              className="no-print min-w-[44px] min-h-[44px] bg-[var(--obsidian)] border border-[var(--gold)]/40 text-[var(--gold)] hover:text-[var(--white)] flex items-center justify-center cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
             >
               {copiedId ? (
-                <Check className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <Check className="w-4 h-4 text-[var(--gold)]" aria-hidden="true" />
               ) : (
                 <Copy className="w-4 h-4" aria-hidden="true" />
               )}
@@ -225,28 +226,28 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
         </div>
 
         {/* Body Content */}
-        <div className="p-4 sm:p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-5 bg-[var(--white)]">
           {/* Batch Certificate + Hub + Customer Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25 min-w-0">
-              <span className="text-[#B8A79A] block">Reserved For</span>
-              <strong className="text-white font-semibold block mt-0.5 break-words [overflow-wrap:anywhere]">{order.studentName}</strong>
-              <span className="text-[#D8C7B8] lining-nums block">{order.studentPhone}</span>
+            <div className="print-surface p-3 bg-[var(--cream)] border border-[var(--line)] min-w-0">
+              <span className="editorial-label text-[10px] font-normal text-[var(--muted)] block">Prepared For</span>
+              <strong className="text-[var(--obsidian)] font-semibold block mt-0.5 break-words [overflow-wrap:anywhere]">{order.studentName}</strong>
+              <span className="text-[var(--muted)] lining-nums block">{order.studentPhone}</span>
             </div>
 
-            <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25 min-w-0">
-              <span className="text-[#B8A79A] block">
+            <div className="print-surface p-3 bg-[var(--cream)] border border-[var(--line)] min-w-0">
+              <span className="editorial-label text-[10px] font-normal text-[var(--muted)] block">
                 {isDelivery ? 'Delivery Area' : 'Pickup Location'}
               </span>
-              <strong className="text-white font-semibold flex items-center gap-1 mt-0.5 min-w-0">
-                <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+              <strong className="text-[var(--obsidian)] font-semibold flex items-center gap-1 mt-0.5 min-w-0">
+                <MapPin className="w-3.5 h-3.5 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                 <span className="break-words">
                   {isFreeArea ? order.deliveryArea : isHostelArea ? hostelLabel : order.pickupStation}
                 </span>
               </strong>
               <span
                 data-testid="receipt-delivery-status"
-                className={`${isHostelArea ? 'text-[#F6E3B4]' : 'text-emerald-300'} font-medium block`}
+                className="text-[var(--burgundy)] font-medium block mt-0.5"
               >
                 {isFreeArea
                   ? FREE_DELIVERY_BADGE_TEXT
@@ -256,16 +257,16 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
               </span>
             </div>
 
-            <div className="print-surface p-3 rounded-lg bg-[#1d050c] border border-[#D4AF37]/25">
-              <span className="text-[#B8A79A] block">{DROP_CONFIG.dropNumber} Compounding</span>
+            <div className="print-surface p-3 bg-[var(--cream)] border border-[var(--line)]">
+              <span className="editorial-label text-[10px] font-normal text-[var(--muted)] block">{DROP_CONFIG.dropNumber} Compounding</span>
               <strong
                 data-testid="receipt-certificate"
-                className="text-[#F6E3B4] font-bold flex items-center gap-1 mt-0.5"
+                className="text-[var(--obsidian)] font-bold flex items-center gap-1 mt-0.5"
               >
-                <Medal className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                <Medal className="w-3.5 h-3.5 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                 <span>Certified Bottle</span>
               </strong>
-              <span data-testid="receipt-status" className="text-amber-200 block">
+              <span data-testid="receipt-status" className="text-[var(--burgundy)] font-medium block mt-0.5">
                 Awaiting payment confirmation
               </span>
             </div>
@@ -273,12 +274,12 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
 
           {/* Items Ordered */}
           <div>
-            <h4 className="font-cinzel text-xs font-bold uppercase tracking-widest text-[#F6E3B4] mb-2.5">
+            <h4 className="editorial-label text-[11px] font-bold text-[var(--obsidian)] mb-2.5">
               Items Ordered ({order.totalBottles})
             </h4>
             <ul
               data-testid="receipt-items"
-              className="divide-y divide-[#D4AF37]/20 border border-[#D4AF37]/25 rounded-lg bg-[#1d050c] print-items"
+              className="divide-y divide-[var(--line)] border border-[var(--line)] bg-[var(--white)] print-items"
             >
               {order.items.map((item, idx) => {
                 const lineTotal = item.price * item.quantity;
@@ -290,24 +291,24 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                       className="p-3.5 flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] block">
-                          Custom Blend
+                        <span className="editorial-label text-xs font-normal text-[var(--burgundy)] block">
+                          Custom Budget
                         </span>
-                        <strong className="font-cinzel text-sm font-bold text-white block break-words [overflow-wrap:anywhere]">
+                        <strong className="editorial-heading text-sm font-bold text-[var(--obsidian)] block break-words [overflow-wrap:anywhere]">
                           {item.fullName}
                         </strong>
                         {item.notes && (
-                          <p className="text-xs text-[#C5B3A3] italic mt-0.5 break-words [overflow-wrap:anywhere]">
+                          <p className="text-xs text-[var(--muted)] italic mt-0.5 break-words [overflow-wrap:anywhere]">
                             Notes: &ldquo;{item.notes}&rdquo;
                           </p>
                         )}
                         {item.quantity > 1 && (
-                          <span className="text-xs text-[#B8A79A] block mt-0.5 lining-nums">
+                          <span className="text-xs text-[var(--muted)] block mt-0.5 lining-nums">
                             Qty {item.quantity} · {formatRM(item.price)} each
                           </span>
                         )}
                       </div>
-                      <strong className="font-cinzel text-sm sm:text-base font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                      <strong className="editorial-heading text-sm sm:text-base font-bold text-[var(--obsidian)] shrink-0 lining-nums">
                         {formatRM(lineTotal)}
                       </strong>
                     </li>
@@ -322,17 +323,17 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                     className="p-3.5 flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] block">
+                      <span className="editorial-label text-[10px] font-normal text-[var(--burgundy)] block">
                         {tierName}
                       </span>
-                      <strong className="font-cinzel text-sm font-bold text-white block">
+                      <strong className="editorial-heading text-sm font-bold text-[var(--obsidian)] block">
                         {item.fullName}
                       </strong>
-                      <span className="text-xs text-[#C5B3A3] block mt-0.5 lining-nums">
+                      <span className="text-xs text-[var(--muted)] block mt-0.5 lining-nums">
                         {item.size} · {item.concentration}% oil · Qty {item.quantity} · {formatRM(item.price)} each
                       </span>
                     </div>
-                    <strong className="font-cinzel text-sm sm:text-base font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                    <strong className="editorial-heading text-sm sm:text-base font-bold text-[var(--obsidian)] shrink-0 lining-nums">
                       {formatRM(lineTotal)}
                     </strong>
                   </li>
@@ -345,17 +346,17 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                   className="p-3.5 flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] block">
+                    <span className="editorial-label text-[10px] font-normal text-[var(--burgundy)] block">
                       Discovery Sample Set
                     </span>
-                    <strong className="font-cinzel text-sm font-bold text-white block lining-nums">
+                    <strong className="editorial-heading text-sm font-bold text-[var(--obsidian)] block lining-nums">
                       {order.sampleSet.perfumes.length} × {order.sampleSet.vialSizeMl}ml Sample Vials
                     </strong>
-                    <span className="text-xs text-[#C5B3A3] block mt-0.5 lining-nums">
+                    <span className="text-xs text-[var(--muted)] block mt-0.5 lining-nums">
                       {getTierName(order.sampleSet.concentration)} ({order.sampleSet.concentration}% oil) · {order.sampleSet.perfumes.map((p) => p.name).join(', ')}
                     </span>
                   </div>
-                  <strong className="font-cinzel text-sm font-bold text-[#F6E3B4] shrink-0 lining-nums">
+                  <strong className="editorial-heading text-sm font-bold text-[var(--obsidian)] shrink-0 lining-nums">
                     {formatRM(order.sampleSet.price)}
                   </strong>
                 </li>
@@ -364,14 +365,14 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
           </div>
 
           {/* Total Breakdown */}
-          <div className="pt-3 border-t border-[#D4AF37]/25 space-y-1.5 text-xs">
+          <div className="pt-3 border-t border-[var(--line)] space-y-1.5 text-xs">
             {(order.discountAmount ?? 0) > 0 && (
-              <div className="flex items-center justify-between text-emerald-300 lining-nums">
+              <div className="flex items-center justify-between text-[var(--burgundy)] lining-nums">
                 <span>VIP Discount{order.discountCode ? ` (${order.discountCode})` : ''}</span>
                 <span className="font-semibold">-{formatRM(order.discountAmount!)}</span>
               </div>
             )}
-            <div className="flex items-start justify-between gap-3 text-[#C5B3A3] lining-nums">
+            <div className="flex items-start justify-between gap-3 text-[var(--muted)] lining-nums">
               <span>
                 {isFreeArea
                   ? `${order.deliveryArea} · Pay via DuitNow QR`
@@ -379,9 +380,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                     ? `${hostelLabel} · Delivery Fee · Pay via DuitNow QR`
                     : `Campus Pickup (${order.pickupStation}) · Pay via DuitNow QR`}
               </span>
-              <span
-                className={`${isHostelArea ? 'text-[#F6E3B4]' : 'text-emerald-300'} font-semibold whitespace-nowrap shrink-0`}
-              >
+              <span className="text-[var(--obsidian)] font-semibold whitespace-nowrap shrink-0">
                 {isFreeArea
                   ? FREE_DELIVERY_BADGE_TEXT
                   : isHostelArea
@@ -389,13 +388,13 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
                     : formatRM(0)}
               </span>
             </div>
-            <div className="flex items-baseline justify-between pt-2 border-t border-[#D4AF37]/20">
-              <span className="font-cinzel text-sm sm:text-base font-bold text-white uppercase tracking-wider">
+            <div className="flex items-baseline justify-between pt-2 border-t border-[var(--line)]">
+              <span className="editorial-heading text-sm sm:text-base font-bold text-[var(--obsidian)] uppercase tracking-wider">
                 {isDelivery ? 'Total Due' : 'Total Due at Pickup'}
               </span>
               <strong
                 data-testid="receipt-grand-total"
-                className="font-cinzel text-2xl font-bold text-[#F6E3B4] lining-nums"
+                className="editorial-heading text-2xl font-bold text-[var(--burgundy)] lining-nums"
               >
                 {formatRM(order.totalPrice)}
               </strong>
@@ -403,33 +402,33 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
           </div>
 
           {/* Next Steps */}
-          <div className="print-surface rounded-lg bg-[#1d050c] border border-[#D4AF37]/30 p-3.5 space-y-2">
-            <h4 className="font-cinzel text-xs font-bold uppercase tracking-wider text-[#F6E3B4]">
+          <div className="print-surface bg-[var(--cream)] border border-[var(--line)] p-3.5 space-y-2">
+            <h4 className="editorial-label text-[11px] font-bold text-[var(--obsidian)]">
               Next Steps
             </h4>
-            <ol className="space-y-1.5 text-xs text-[#D8C7B8] list-decimal list-inside">
+            <ol className="space-y-1.5 text-xs text-[var(--muted)] list-decimal list-inside">
               <li>
-                Tap <strong className="text-white">Send via WhatsApp</strong> below so we receive your order instantly.
+                Tap <strong className="text-[var(--obsidian)]">Send via WhatsApp</strong> below so we receive your order instantly.
               </li>
               <li>
-                We&apos;ll message <strong className="text-white">{order.studentPhone}</strong> to align your{' '}
+                We&apos;ll message <strong className="text-[var(--obsidian)]">{order.studentPhone}</strong> to align your{' '}
                 {isFreeArea ? (
                   <>
-                    free delivery time at <strong className="text-white">{order.deliveryArea}</strong>
+                    free delivery time at <strong className="text-[var(--obsidian)]">{order.deliveryArea}</strong>
                   </>
                 ) : isHostelArea ? (
                   <>
-                    UTM hostel delivery to <strong className="text-white">{hostelLabel}</strong>
+                    UTM hostel delivery to <strong className="text-[var(--obsidian)]">{hostelLabel}</strong>
                   </>
                 ) : (
                   <>
-                    pickup date &amp; time at <strong className="text-white">{order.pickupStation}</strong>
+                    pickup date &amp; time at <strong className="text-[var(--obsidian)]">{order.pickupStation}</strong>
                   </>
                 )}
                 .
               </li>
               <li>
-                Complete payment via <strong className="text-white">DuitNow QR</strong>.
+                Complete payment via <strong className="text-[var(--obsidian)]">DuitNow QR</strong>.
               </li>
             </ol>
           </div>
@@ -442,10 +441,10 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
           <div
             role="status"
             data-testid="receipt-retry-banner"
-            className="p-3 rounded-lg bg-amber-950/60 border border-amber-500/40 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2.5"
+            className="p-3 bg-[var(--cream)] border border-[var(--burgundy)] text-xs text-[var(--obsidian)] flex flex-wrap items-center justify-between gap-2.5"
           >
             <div className="flex items-start gap-2 min-w-0">
-              <WarningCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+              <WarningCircle className="w-4 h-4 text-[var(--burgundy)] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Saved safely on this device — retrying Google Sheets sync. Send via WhatsApp below so we receive your order right away.
               </span>
@@ -455,7 +454,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
               onClick={handleRetrySync}
               disabled={retryingSync}
               data-testid="receipt-retry-button"
-              className="min-h-[44px] px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="editorial-btn editorial-btn-secondary !min-h-[40px] !px-3 !py-1.5"
             >
               <ArrowsClockwise className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{retryingSync ? 'Retrying...' : 'Retry Sync'}</span>
@@ -468,7 +467,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
           target="_blank"
           rel="noopener noreferrer"
           data-testid="receipt-whatsapp-link"
-          className="btn-gold-primary w-full min-h-[48px] px-4 py-3 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 cursor-pointer"
+          className="editorial-btn editorial-btn-primary w-full !min-h-[48px]"
         >
           <WhatsAppIcon className="w-4 h-4" />
           <span>Send via WhatsApp</span>
@@ -479,9 +478,9 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
             type="button"
             onClick={handlePrintSave}
             data-testid="receipt-print-button"
-            className="btn-gold-outline min-h-[44px] px-3 py-2.5 rounded-lg text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+            className="editorial-btn editorial-btn-secondary w-full"
           >
-            <Printer className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+            <Printer className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
             <span>Save PDF</span>
           </button>
 
@@ -489,20 +488,20 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
             type="button"
             onClick={handleShareConfirmation}
             data-testid="receipt-share-button"
-            className="btn-gold-outline min-h-[44px] px-3 py-2.5 rounded-lg text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+            className="editorial-btn editorial-btn-secondary w-full"
           >
             {sharedFeedback === 'shared' || sharedFeedback === 'copied' ? (
               <>
-                <Check className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-300 whitespace-nowrap">
+                <Check className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
+                <span className="text-[var(--obsidian)] whitespace-nowrap">
                   {sharedFeedback === 'shared' ? 'Shared' : 'Copied'}
                 </span>
               </>
             ) : sharedFeedback === 'failed' ? (
-              <span className="text-rose-300 whitespace-nowrap">Copy Unavailable</span>
+              <span className="text-[var(--burgundy)] whitespace-nowrap">Copy Unavailable</span>
             ) : (
               <>
-                <ShareNetwork className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                <ShareNetwork className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                 <span>Share</span>
               </>
             )}
@@ -512,7 +511,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ order: initialOrder, o
         <button
           type="button"
           onClick={onDone}
-          className="btn-ghost w-full min-h-[44px] px-4 py-2 rounded-lg text-xs uppercase tracking-wider cursor-pointer"
+          className="w-full min-h-[44px] px-4 py-2 border border-transparent hover:border-[var(--line)] text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)] hover:text-[var(--obsidian)] cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
         >
           Done · Return to Store
         </button>

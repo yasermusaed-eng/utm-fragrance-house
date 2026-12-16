@@ -607,10 +607,10 @@ Could you please confirm your reservation? Thank you! 🙏`;
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/82" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 surface-modal rounded-none sm:rounded-[10px] border-0 sm:border sm:border-[#D4AF37]/30 overflow-hidden h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--obsidian)]/40" />
+        <Dialog.Content className="editorial-scope editorial-dialog-frame fixed left-1/2 top-1/2 z-50 w-full sm:w-[calc(100%-3rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 bg-[var(--white)] text-[var(--obsidian)] border-0 sm:border sm:border-[var(--line)] overflow-hidden h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col focus:outline-none">
           {/* Compact 1-Row Header */}
-          <div className="px-3.5 py-2.5 sm:px-6 sm:py-4 bg-[#1d050c] border-b border-[#D4AF37]/30 flex items-center justify-between gap-3 shrink-0">
+          <div className="px-3.5 py-2.5 sm:px-6 sm:py-4 bg-[var(--cream)] border-b border-[var(--line)] flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <BrandEmblem
                 decorative
@@ -619,10 +619,10 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 className="w-9 h-9 sm:w-10 sm:h-10"
               />
               <div className="min-w-0">
-                <Dialog.Title className="font-cinzel text-sm sm:text-xl font-bold text-white truncate">
+                <Dialog.Title className="editorial-heading text-sm sm:text-xl font-bold text-[var(--obsidian)] truncate">
                   Founder Operations
                 </Dialog.Title>
-                <Dialog.Description className="hidden sm:block text-xs text-[#D8C7B8] truncate">
+                <Dialog.Description className="hidden sm:block text-xs text-[var(--muted)] truncate">
                   Real-Time Stock • Profit &amp; Cost • Customer Orders
                 </Dialog.Description>
               </div>
@@ -632,7 +632,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
               <button
                 type="button"
                 aria-label="Close founder dashboard"
-                className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-[#B8A79A] hover:text-white rounded-lg hover:bg-[#240710] tactile-press cursor-pointer shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[var(--white)] border border-[var(--line)] text-[var(--obsidian)] hover:border-[var(--obsidian)] hover:text-[var(--burgundy)] cursor-pointer shrink-0 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -640,30 +640,30 @@ Could you please confirm your reservation? Thank you! 🙏`;
           </div>
 
           {/* Merged Status & Actions Row */}
-          <div className="px-3.5 sm:px-6 py-2 bg-[#190409] border-b border-[#D4AF37]/25 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <div className="px-3.5 sm:px-6 py-2 bg-[var(--white)] border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-semibold ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 border font-semibold ${
                   sheetsConfigured
-                    ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/35'
-                    : 'bg-amber-950/60 text-amber-300 border-amber-500/35'
+                    ? 'bg-[var(--cream)] text-[var(--obsidian)] border-[var(--obsidian)]'
+                    : 'bg-[var(--cream)] text-[var(--burgundy)] border-[var(--burgundy)]'
                 }`}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    sheetsConfigured ? 'bg-emerald-400' : 'bg-amber-400'
+                  className={`editorial-circle w-1.5 h-1.5 ${
+                    sheetsConfigured ? 'bg-[var(--obsidian)]' : 'bg-[var(--burgundy)]'
                   }`}
                 />
                 <span>{sheetsConfigured ? 'Google Sheets Live' : 'Not syncing to Google Sheets'}</span>
               </span>
               {!sheetsConfigured && (
-                <span className="text-[#B8A79A]">
+                <span className="text-[var(--muted)]">
                   Orders saved only in this browser.
                 </span>
               )}
-              <span data-testid="dashboard-last-updated" className="text-[#B8A79A] lining-nums">
+              <span data-testid="dashboard-last-updated" className="text-[var(--muted)] lining-nums">
                 Updated:{' '}
-                <strong className="text-[#E8D5C4]">
+                <strong className="text-[var(--obsidian)]">
                   {lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}
                 </strong>
                 {sheetsConfigured ? ' · 60s auto' : ''}
@@ -676,7 +676,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 onClick={() => void refreshData(false)}
                 disabled={isLoading}
                 data-testid="dashboard-refresh-button"
-                className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="editorial-btn editorial-btn-secondary !min-h-[38px] !px-3 !py-1.5 disabled:opacity-60"
               >
                 <ArrowsClockwise className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{isLoading ? 'Refreshing...' : 'Refresh'}</span>
@@ -686,7 +686,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 type="button"
                 onClick={handleExportJSONBackup}
                 data-testid="founder-export-json-button"
-                className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press inline-flex items-center gap-1.5 cursor-pointer"
+                className="editorial-btn editorial-btn-secondary !min-h-[38px] !px-3 !py-1.5"
               >
                 <DownloadSimple className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Export</span>
@@ -697,7 +697,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                   type="button"
                   onClick={handleSignOut}
                   data-testid="dashboard-signout-button"
-                  className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[#D8C7B8] hover:text-white hover:border-[#D4AF37]/40 tactile-press inline-flex items-center gap-1.5 cursor-pointer"
+                  className="editorial-btn editorial-btn-secondary !min-h-[38px] !px-3 !py-1.5"
                 >
                   <SignOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Lock</span>
@@ -707,13 +707,13 @@ Could you please confirm your reservation? Thank you! 🙏`;
           </div>
 
           {/* Tab Navigation */}
-          <div className="px-3.5 sm:px-6 border-b border-[#D4AF37]/30 bg-[#160408] flex items-center gap-2 sm:gap-4 overflow-x-auto shrink-0">
+          <div className="px-3.5 sm:px-6 border-b border-[var(--line)] bg-[var(--cream)] flex items-center gap-2 sm:gap-4 overflow-x-auto shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('inventory')}
-              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 tactile-press cursor-pointer ${activeTab === 'inventory'
-                ? 'border-[#D4AF37] text-[#F6E3B4] bg-[#240710]/60'
-                : 'border-transparent text-[#B8A79A] hover:text-white'
+              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${activeTab === 'inventory'
+                ? 'border-[var(--obsidian)] text-[var(--obsidian)] bg-[var(--white)]'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--obsidian)]'
                 }`}
             >
               <Cube className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -723,9 +723,9 @@ Could you please confirm your reservation? Thank you! 🙏`;
             <button
               type="button"
               onClick={() => setActiveTab('orders')}
-              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 tactile-press cursor-pointer ${activeTab === 'orders'
-                ? 'border-[#D4AF37] text-[#F6E3B4] bg-[#240710]/60'
-                : 'border-transparent text-[#B8A79A] hover:text-white'
+              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${activeTab === 'orders'
+                ? 'border-[var(--obsidian)] text-[var(--obsidian)] bg-[var(--white)]'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--obsidian)]'
                 }`}
             >
               <Package className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -735,15 +735,15 @@ Could you please confirm your reservation? Thank you! 🙏`;
             <button
               type="button"
               onClick={() => setActiveTab('vouchers')}
-              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 tactile-press cursor-pointer ${activeTab === 'vouchers'
-                ? 'border-[#D4AF37] text-[#F6E3B4] bg-[#240710]/60'
-                : 'border-transparent text-[#B8A79A] hover:text-white'
+              className={`min-h-[44px] px-2.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${activeTab === 'vouchers'
+                ? 'border-[var(--obsidian)] text-[var(--obsidian)] bg-[var(--white)]'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--obsidian)]'
                 }`}
             >
               <Tag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>VIP Survey Vouchers ({allVouchers.length})</span>
               {redeemedVouchersCount > 0 && (
-                <span className="bg-emerald-950 text-emerald-300 text-xs px-2 py-0.5 rounded-lg font-bold">
+                <span className="bg-[var(--obsidian)] text-[var(--white)] text-xs px-2 py-0.5 font-bold">
                   {redeemedVouchersCount} redeemed
                 </span>
               )}
@@ -751,22 +751,22 @@ Could you please confirm your reservation? Thank you! 🙏`;
           </div>
 
           {/* Body */}
-          <div className="flex-1 min-h-0 p-4 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden space-y-6 text-left">
+          <div className="flex-1 min-h-0 p-4 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto overflow-x-hidden space-y-6 text-left bg-[var(--white)]">
             {fetchError && (
               <div
                 role="alert"
                 data-testid="dashboard-error-banner"
-                className="p-3.5 rounded-[10px] bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200 flex flex-wrap items-center justify-between gap-3"
+                className="p-3.5 bg-[var(--cream)] border border-[var(--burgundy)] text-xs text-[var(--burgundy)] flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-start gap-2">
-                  <WarningCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-300" aria-hidden="true" />
+                  <WarningCircle className="w-4 h-4 shrink-0 mt-0.5 text-[var(--burgundy)]" aria-hidden="true" />
                   <span>{fetchError}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => void refreshData(false)}
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-white font-semibold cursor-pointer"
+                    className="editorial-btn editorial-btn-primary !min-h-[40px] !px-3 !py-1.5"
                   >
                     Retry
                   </button>
@@ -774,7 +774,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     <button
                       type="button"
                       onClick={onRequireAuth}
-                      className="min-h-[44px] px-3 py-2 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] font-semibold cursor-pointer"
+                      className="editorial-btn editorial-btn-secondary !min-h-[40px] !px-3 !py-1.5"
                     >
                       Re-enter Token
                     </button>
@@ -794,9 +794,9 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     type="button"
                     onClick={() => setActiveTab('orders')}
                     data-testid="dashboard-cost-pending-badge"
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-amber-950/70 border border-amber-500/45 text-amber-200 font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 bg-[var(--cream)] border border-[var(--burgundy)] text-[var(--burgundy)] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <WarningCircle className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                    <WarningCircle className="w-4 h-4 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                     <span>
                       {profitMetrics.awaitingCostOrdersCount} order{profitMetrics.awaitingCostOrdersCount === 1 ? '' : 's'} waiting for cost entry
                     </span>
@@ -806,9 +806,9 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 {(profitMetrics.stockBySize['30ml'].lowStock || profitMetrics.stockBySize['50ml'].lowStock) && (
                   <div
                     data-testid="dashboard-low-stock-warning"
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-rose-950/70 border border-rose-500/45 text-rose-200 font-semibold inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-3 py-2 bg-[var(--cream)] border border-[var(--burgundy)] text-[var(--burgundy)] font-semibold inline-flex items-center gap-1.5"
                   >
-                    <WarningCircle className="w-4 h-4 text-rose-300 shrink-0" aria-hidden="true" />
+                    <WarningCircle className="w-4 h-4 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                     <span>
                       Low stock alert:
                       {profitMetrics.stockBySize['30ml'].lowStock ? ` 30ml (${profitMetrics.stockBySize['30ml'].rawLeft} left)` : ''}
@@ -823,9 +823,9 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     type="button"
                     onClick={() => setActiveTab('orders')}
                     data-testid="dashboard-overdue-banner"
-                    className="min-h-[44px] px-3 py-2 rounded-lg bg-amber-950/70 border border-amber-500/45 text-amber-200 font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 bg-[var(--cream)] border border-[var(--burgundy)] text-[var(--burgundy)] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Clock className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                    <Clock className="w-4 h-4 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                     <span>
                       {profitMetrics.overdueAwaitingPaymentCount} awaiting payment &gt;24h
                     </span>
@@ -837,31 +837,31 @@ Could you please confirm your reservation? Thank you! 🙏`;
             {/* Top KPI Cards - Realized metrics (Paid, Compounded, Delivered only) */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 
-              <div className="bg-[#1b050b] border border-[#D4AF37]/30 p-4 rounded-[10px]">
-                <div className="text-xs text-[#B8A79A] uppercase font-bold tracking-wider mb-1">
+              <div className="bg-[var(--cream)] border border-[var(--line)] p-4">
+                <div className="editorial-label text-[10px] text-[var(--muted)] mb-1">
                   Realized Orders &amp; Bottles
                 </div>
-                <div className="font-cinzel text-2xl font-bold text-white lining-nums">
-                  {profitMetrics.realizedBottlesCount} <span className="text-sm font-normal text-[#B8A79A]">bottles</span>
+                <div className="editorial-heading text-2xl font-bold text-[var(--obsidian)] lining-nums">
+                  {profitMetrics.realizedBottlesCount} <span className="text-sm font-normal text-[var(--muted)]">bottles</span>
                 </div>
-                <div className="text-xs text-[#F6E3B4] mt-1 lining-nums">
+                <div className="text-xs text-[var(--burgundy)] mt-1 lining-nums">
                   {profitMetrics.realizedOrdersCount} Paid / Compounded / Delivered
                 </div>
               </div>
 
-              <div className="bg-[#1b050b] border border-[#D4AF37]/30 p-4 rounded-[10px]">
-                <div className="text-xs text-[#B8A79A] uppercase font-bold tracking-wider mb-1">
+              <div className="bg-[var(--cream)] border border-[var(--line)] p-4">
+                <div className="editorial-label text-[10px] text-[var(--muted)] mb-1">
                   Revenue &amp; Cost (Realized)
                 </div>
                 <div
                   data-testid="dashboard-realized-revenue"
-                  className="font-cinzel text-2xl font-bold text-[#F6E3B4] lining-nums"
+                  className="editorial-heading text-2xl font-bold text-[var(--obsidian)] lining-nums"
                 >
                   {formatRMDecimal(profitMetrics.realizedRevenue)}
                 </div>
                 <div
                   data-testid="dashboard-realized-cost"
-                  className="text-xs text-[#B8A79A] mt-1 lining-nums"
+                  className="text-xs text-[var(--muted)] mt-1 lining-nums"
                 >
                   Cost {formatRMDecimal(profitMetrics.realizedCost)}
                   {profitMetrics.realizedAwaitingCostCount > 0
@@ -870,19 +870,19 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
               </div>
 
-              <div className="bg-[#1b050b] border border-[#D4AF37]/30 p-4 rounded-[10px]">
-                <div className="text-xs text-[#B8A79A] uppercase font-bold tracking-wider mb-1">
+              <div className="bg-[var(--cream)] border border-[var(--line)] p-4">
+                <div className="editorial-label text-[10px] text-[var(--muted)] mb-1">
                   Net Profit &amp; Margin
                 </div>
                 <div
                   data-testid="dashboard-realized-profit"
-                  className="font-cinzel text-2xl font-bold text-emerald-400 lining-nums"
+                  className="editorial-heading text-2xl font-bold text-[var(--burgundy)] lining-nums"
                 >
                   {formatRMDecimal(profitMetrics.realizedProfit)}
                 </div>
                 <div
                   data-testid="dashboard-realized-margin"
-                  className="text-xs text-[#B8A79A] mt-1 lining-nums"
+                  className="text-xs text-[var(--muted)] mt-1 lining-nums"
                 >
                   {profitMetrics.realizedMarginPct.toFixed(2)}% margin
                   {profitMetrics.realizedAwaitingCostCount > 0
@@ -891,17 +891,17 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
               </div>
 
-              <div className="bg-[#1b050b] border border-[#D4AF37]/30 p-4 rounded-[10px]">
-                <div className="text-xs text-[#B8A79A] uppercase font-bold tracking-wider mb-1">
+              <div className="bg-[var(--cream)] border border-[var(--line)] p-4">
+                <div className="editorial-label text-[10px] text-[var(--muted)] mb-1">
                   Awaiting Payment (Separate)
                 </div>
                 <div
                   data-testid="dashboard-awaiting-payment"
-                  className="font-cinzel text-2xl font-bold text-amber-300 lining-nums"
+                  className="editorial-heading text-2xl font-bold text-[var(--obsidian)] lining-nums"
                 >
                   {formatRMDecimal(profitMetrics.awaitingPaymentRevenue)}
                 </div>
-                <div className="text-xs text-[#B8A79A] mt-1 lining-nums">
+                <div className="text-xs text-[var(--muted)] mt-1 lining-nums">
                   {profitMetrics.awaitingPaymentCount} order(s) · {profitMetrics.awaitingPaymentBottles} bottle(s)
                   {profitMetrics.overdueAwaitingPaymentCount > 0
                     ? ` · ${profitMetrics.overdueAwaitingPaymentCount} >24h`
@@ -909,7 +909,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
                 <div
                   data-testid="dashboard-awaiting-estimated-profit"
-                  className="text-xs text-emerald-300/90 mt-1 lining-nums"
+                  className="text-xs text-[var(--burgundy)] mt-1 lining-nums font-medium"
                 >
                   Est. profit if paid: {formatRMDecimal(profitMetrics.awaitingPaymentEstimatedProfit)}
                   {profitMetrics.awaitingPaymentPendingCostCount > 0
@@ -925,14 +925,14 @@ Could you please confirm your reservation? Thank you! 🙏`;
               <div className="space-y-6">
 
                 {/* Material Inventory Stock Head */}
-                <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-6">
+                <div className="bg-[var(--cream)] border border-[var(--line)] p-6">
                   <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                     <div>
-                      <h4 className="font-cinzel text-base font-bold text-white flex items-center gap-2">
-                        <Cube className="w-5 h-5 text-[#D4AF37]" aria-hidden="true" />
+                      <h4 className="editorial-heading text-base font-bold text-[var(--obsidian)] flex items-center gap-2">
+                        <Cube className="w-5 h-5 text-[var(--burgundy)]" aria-hidden="true" />
                         <span>Physical Laboratory Raw Material Stock</span>
                       </h4>
-                      <p className="text-xs text-[#B8A79A] mt-0.5">
+                      <p className="text-xs text-[var(--muted)] mt-0.5">
                         Tracks what you have in the lab vs what orders have consumed in real-time.
                       </p>
                     </div>
@@ -940,7 +940,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     <button
                       type="button"
                       onClick={() => setIsEditingStock(!isEditingStock)}
-                      className="min-h-[44px] px-4 py-2 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] text-xs font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press flex items-center gap-1.5 cursor-pointer"
+                      className="editorial-btn editorial-btn-secondary !min-h-[44px] !px-4"
                     >
                       <PencilSimple className="w-4 h-4" aria-hidden="true" />
                       <span>{isEditingStock ? 'Close Editor' : 'Edit Initial Stock'}</span>
@@ -949,13 +949,13 @@ Could you please confirm your reservation? Thank you! 🙏`;
 
                   {/* Edit Form Drawer */}
                   {isEditingStock && (
-                    <form onSubmit={handleSaveStock} className="mb-6 p-4 bg-[#140306] rounded-[10px] border border-[#D4AF37]/40 space-y-3">
-                      <div className="text-xs font-bold text-[#F6E3B4] uppercase tracking-wider mb-2">
+                    <form onSubmit={handleSaveStock} className="mb-6 p-4 bg-[var(--white)] border border-[var(--line)] space-y-3">
+                      <div className="editorial-label text-[11px] text-[var(--burgundy)] mb-2">
                         Set Your Current Laboratory Starting Stock
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                         <div>
-                          <label htmlFor="stock-bottles-30ml" className="block text-[10px] text-[#B8A79A] uppercase mb-1">30ml Bottles</label>
+                          <label htmlFor="stock-bottles-30ml" className="block editorial-label text-[10px] text-[var(--muted)] mb-1">30ml Bottles</label>
                           <input
                             id="stock-bottles-30ml"
                             type="number"
@@ -966,11 +966,11 @@ Could you please confirm your reservation? Thank you! 🙏`;
                               const next50 = stockForm.initialBottles50ml ?? 50;
                               setStockForm({ ...stockForm, initialBottles30ml: next30, initialBottles: next30 + next50 });
                             }}
-                            className="w-full min-h-[44px] bg-[#1b050b] border border-[#D4AF37]/30 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                            className="editorial-input !min-h-[44px] !px-2.5 !py-2 text-xs"
                           />
                         </div>
                         <div>
-                          <label htmlFor="stock-bottles-50ml" className="block text-[10px] text-[#B8A79A] uppercase mb-1">50ml Bottles</label>
+                          <label htmlFor="stock-bottles-50ml" className="block editorial-label text-[10px] text-[var(--muted)] mb-1">50ml Bottles</label>
                           <input
                             id="stock-bottles-50ml"
                             type="number"
@@ -981,40 +981,40 @@ Could you please confirm your reservation? Thank you! 🙏`;
                               const next30 = stockForm.initialBottles30ml ?? 50;
                               setStockForm({ ...stockForm, initialBottles50ml: next50, initialBottles: next30 + next50 });
                             }}
-                            className="w-full min-h-[44px] bg-[#1b050b] border border-[#D4AF37]/30 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                            className="editorial-input !min-h-[44px] !px-2.5 !py-2 text-xs"
                           />
                         </div>
                         <div>
-                          <label htmlFor="stock-alcohol" className="block text-[10px] text-[#B8A79A] uppercase mb-1">Perfumer Alcohol (ml)</label>
+                          <label htmlFor="stock-alcohol" className="block editorial-label text-[10px] text-[var(--muted)] mb-1">Perfumer Alcohol (ml)</label>
                           <input
                             id="stock-alcohol"
                             type="number"
                             min={0}
                             value={stockForm.initialAlcoholMl}
                             onChange={e => setStockForm({ ...stockForm, initialAlcoholMl: Math.max(0, Number(e.target.value)) })}
-                            className="w-full min-h-[44px] bg-[#1b050b] border border-[#D4AF37]/30 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                            className="editorial-input !min-h-[44px] !px-2.5 !py-2 text-xs"
                           />
                         </div>
                         <div>
-                          <label htmlFor="stock-oil" className="block text-[10px] text-[#B8A79A] uppercase mb-1">Total Oil Stock (ml)</label>
+                          <label htmlFor="stock-oil" className="block editorial-label text-[10px] text-[var(--muted)] mb-1">Total Oil Stock (ml)</label>
                           <input
                             id="stock-oil"
                             type="number"
                             min={0}
                             value={stockForm.initialOilMl}
                             onChange={e => setStockForm({ ...stockForm, initialOilMl: Math.max(0, Number(e.target.value)) })}
-                            className="w-full min-h-[44px] bg-[#1b050b] border border-[#D4AF37]/30 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                            className="editorial-input !min-h-[44px] !px-2.5 !py-2 text-xs"
                           />
                         </div>
                         <div>
-                          <label htmlFor="stock-atomizers" className="block text-[10px] text-[#B8A79A] uppercase mb-1">Silver Atomizers</label>
+                          <label htmlFor="stock-atomizers" className="block editorial-label text-[10px] text-[var(--muted)] mb-1">Silver Atomizers</label>
                           <input
                             id="stock-atomizers"
                             type="number"
                             min={0}
                             value={stockForm.initialAtomizers}
                             onChange={e => setStockForm({ ...stockForm, initialAtomizers: Math.max(0, Number(e.target.value)) })}
-                            className="w-full min-h-[44px] bg-[#1b050b] border border-[#D4AF37]/30 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                            className="editorial-input !min-h-[44px] !px-2.5 !py-2 text-xs"
                           />
                         </div>
                       </div>
@@ -1022,7 +1022,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                         <button
                           type="submit"
                           disabled={isSavingStock}
-                          className="btn-gold-primary min-h-[44px] px-5 rounded-lg font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="editorial-btn editorial-btn-primary !min-h-[44px] !px-5"
                         >
                           <FloppyDisk className="w-4 h-4" aria-hidden="true" />
                           <span>{isSavingStock ? 'Saving to Sheets...' : 'Save Starting Stock'}</span>
@@ -1037,31 +1037,31 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     {/* 30ml Bottles */}
                     <div
                       data-testid="gauge-30ml"
-                      className={`p-4 bg-[#140306] rounded-[10px] border space-y-2 ${
-                        profitMetrics.stockBySize['30ml'].lowStock ? 'border-rose-500/50' : 'border-[#D4AF37]/20'
+                      className={`p-4 bg-[var(--white)] border space-y-2 ${
+                        profitMetrics.stockBySize['30ml'].lowStock ? 'border-[var(--burgundy)]' : 'border-[var(--line)]'
                       }`}
                     >
-                      <span className="text-xs uppercase font-bold text-[#B8A79A] tracking-wider block">
+                      <span className="editorial-label text-[10px] text-[var(--muted)] block">
                         30ml Bottles
                       </span>
                       <div className="flex items-baseline justify-between">
-                        <span className={`font-cinzel text-3xl font-extrabold ${profitMetrics.stockBySize['30ml'].rawLeft < 0 ? 'text-rose-400' : 'text-white'}`}>
+                        <span className={`editorial-heading text-3xl font-extrabold ${profitMetrics.stockBySize['30ml'].rawLeft < 0 ? 'text-[var(--burgundy)]' : 'text-[var(--obsidian)]'}`}>
                           {profitMetrics.stockBySize['30ml'].rawLeft}
                         </span>
-                        <span className="text-xs text-[#B8A79A]">
+                        <span className="text-xs text-[var(--muted)]">
                           of {profitMetrics.stockBySize['30ml'].total} left
                         </span>
                       </div>
-                      <div className="w-full bg-[#240710] rounded-lg h-2 overflow-hidden">
+                      <div className="w-full bg-[var(--tile)] h-2 overflow-hidden">
                         <div
-                          className="bg-[#D4AF37] w-full h-full rounded-lg origin-left transition-transform duration-200 ease-out"
+                          className="bg-[var(--obsidian)] w-full h-full origin-left transition-transform duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                           style={{
                             transform: `scaleX(${Math.min(1, Math.max(0, profitMetrics.stockBySize['30ml'].left / (profitMetrics.stockBySize['30ml'].total || 1)))})`,
                           }}
                         />
                       </div>
-                      <div className="text-xs text-[#B8A79A] lining-nums">
-                        Taken: <strong className="text-white">{profitMetrics.stockBySize['30ml'].taken}</strong>
+                      <div className="text-xs text-[var(--muted)] lining-nums">
+                        Taken: <strong className="text-[var(--obsidian)]">{profitMetrics.stockBySize['30ml'].taken}</strong>
                         {profitMetrics.stockBySize['30ml'].lowStock ? ' · Low stock' : ''}
                       </div>
                     </div>
@@ -1069,104 +1069,104 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     {/* 50ml Bottles */}
                     <div
                       data-testid="gauge-50ml"
-                      className={`p-4 bg-[#140306] rounded-[10px] border space-y-2 ${
-                        profitMetrics.stockBySize['50ml'].lowStock ? 'border-rose-500/50' : 'border-[#D4AF37]/20'
+                      className={`p-4 bg-[var(--white)] border space-y-2 ${
+                        profitMetrics.stockBySize['50ml'].lowStock ? 'border-[var(--burgundy)]' : 'border-[var(--line)]'
                       }`}
                     >
-                      <span className="text-xs uppercase font-bold text-[#B8A79A] tracking-wider block">
+                      <span className="editorial-label text-[10px] text-[var(--muted)] block">
                         50ml Bottles
                       </span>
                       <div className="flex items-baseline justify-between">
-                        <span className={`font-cinzel text-3xl font-extrabold ${profitMetrics.stockBySize['50ml'].rawLeft < 0 ? 'text-rose-400' : 'text-white'}`}>
+                        <span className={`editorial-heading text-3xl font-extrabold ${profitMetrics.stockBySize['50ml'].rawLeft < 0 ? 'text-[var(--burgundy)]' : 'text-[var(--obsidian)]'}`}>
                           {profitMetrics.stockBySize['50ml'].rawLeft}
                         </span>
-                        <span className="text-xs text-[#B8A79A]">
+                        <span className="text-xs text-[var(--muted)]">
                           of {profitMetrics.stockBySize['50ml'].total} left
                         </span>
                       </div>
-                      <div className="w-full bg-[#240710] rounded-lg h-2 overflow-hidden">
+                      <div className="w-full bg-[var(--tile)] h-2 overflow-hidden">
                         <div
-                          className="bg-[#D4AF37] w-full h-full rounded-lg origin-left transition-transform duration-200 ease-out"
+                          className="bg-[var(--obsidian)] w-full h-full origin-left transition-transform duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                           style={{
                             transform: `scaleX(${Math.min(1, Math.max(0, profitMetrics.stockBySize['50ml'].left / (profitMetrics.stockBySize['50ml'].total || 1)))})`,
                           }}
                         />
                       </div>
-                      <div className="text-xs text-[#B8A79A] lining-nums">
-                        Taken: <strong className="text-white">{profitMetrics.stockBySize['50ml'].taken}</strong>
+                      <div className="text-xs text-[var(--muted)] lining-nums">
+                        Taken: <strong className="text-[var(--obsidian)]">{profitMetrics.stockBySize['50ml'].taken}</strong>
                         {profitMetrics.stockBySize['50ml'].lowStock ? ' · Low stock' : ''}
                       </div>
                     </div>
 
                     {/* Perfumer's Alcohol */}
-                    <div className="p-4 bg-[#140306] rounded-[10px] border border-[#D4AF37]/20 space-y-2">
-                      <span className="text-xs uppercase font-bold text-[#B8A79A] tracking-wider block">
+                    <div className="p-4 bg-[var(--white)] border border-[var(--line)] space-y-2">
+                      <span className="editorial-label text-[10px] text-[var(--muted)] block">
                         Perfumer Alcohol (99.8%)
                       </span>
                       <div className="flex items-baseline justify-between">
-                        <span className="font-cinzel text-3xl font-extrabold text-cyan-400">
+                        <span className="editorial-heading text-3xl font-extrabold text-[var(--obsidian)]">
                           {summary.remainingAlcoholMl} <span className="text-sm font-normal">ml</span>
                         </span>
-                        <span className="text-xs text-[#B8A79A]">
+                        <span className="text-xs text-[var(--muted)]">
                           of {summary.labStock.initialAlcoholMl} ml
                         </span>
                       </div>
-                      <div className="w-full bg-[#240710] rounded-lg h-2 overflow-hidden">
+                      <div className="w-full bg-[var(--tile)] h-2 overflow-hidden">
                         <div
-                          className="bg-cyan-400 w-full h-full rounded-lg origin-left transition-transform duration-200 ease-out"
+                          className="bg-[var(--burgundy)] w-full h-full origin-left transition-transform duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                           style={{ transform: `scaleX(${Math.min(1, Math.max(0, summary.remainingAlcoholMl / (summary.labStock.initialAlcoholMl || 1)))})` }}
                         />
                       </div>
-                      <div className="text-xs text-[#B8A79A]">
-                        Used: <strong className="text-white">{summary.totalAlcoholUsedMl} ml</strong>
+                      <div className="text-xs text-[var(--muted)]">
+                        Used: <strong className="text-[var(--obsidian)]">{summary.totalAlcoholUsedMl} ml</strong>
                       </div>
                     </div>
 
                     {/* Fragrance Oils */}
-                    <div className="p-4 bg-[#140306] rounded-[10px] border border-[#D4AF37]/20 space-y-2">
-                      <span className="text-xs uppercase font-bold text-[#B8A79A] tracking-wider block">
+                    <div className="p-4 bg-[var(--white)] border border-[var(--line)] space-y-2">
+                      <span className="editorial-label text-[10px] text-[var(--muted)] block">
                         Pure European Fragrance Oils
                       </span>
                       <div className="flex items-baseline justify-between">
-                        <span className="font-cinzel text-3xl font-extrabold text-[#F6E3B4]">
+                        <span className="editorial-heading text-3xl font-extrabold text-[var(--burgundy)]">
                           {summary.remainingOilMl} <span className="text-sm font-normal">ml</span>
                         </span>
-                        <span className="text-xs text-[#B8A79A]">
+                        <span className="text-xs text-[var(--muted)]">
                           of {summary.labStock.initialOilMl} ml
                         </span>
                       </div>
-                      <div className="w-full bg-[#240710] rounded-lg h-2 overflow-hidden">
+                      <div className="w-full bg-[var(--tile)] h-2 overflow-hidden">
                         <div
-                          className="bg-[#D4AF37] w-full h-full rounded-lg origin-left transition-transform duration-200 ease-out"
+                          className="bg-[var(--gold)] w-full h-full origin-left transition-transform duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                           style={{ transform: `scaleX(${Math.min(1, Math.max(0, summary.remainingOilMl / (summary.labStock.initialOilMl || 1)))})` }}
                         />
                       </div>
-                      <div className="text-xs text-[#B8A79A]">
-                        Used: <strong className="text-white">{summary.totalOilUsedMl} ml</strong>
+                      <div className="text-xs text-[var(--muted)]">
+                        Used: <strong className="text-[var(--obsidian)]">{summary.totalOilUsedMl} ml</strong>
                       </div>
                     </div>
 
                     {/* Silver Atomizers & Caps */}
-                    <div className="p-4 bg-[#140306] rounded-[10px] border border-[#D4AF37]/20 space-y-2">
-                      <span className="text-xs uppercase font-bold text-[#B8A79A] tracking-wider block">
+                    <div className="p-4 bg-[var(--white)] border border-[var(--line)] space-y-2">
+                      <span className="editorial-label text-[10px] text-[var(--muted)] block">
                         Crimped Silver Atomizers &amp; Caps
                       </span>
                       <div className="flex items-baseline justify-between">
-                        <span className="font-cinzel text-3xl font-extrabold text-slate-200">
+                        <span className="editorial-heading text-3xl font-extrabold text-[var(--obsidian)]">
                           {profitMetrics.stockBySize.atomizers.left}
                         </span>
-                        <span className="text-xs text-[#B8A79A]">
+                        <span className="text-xs text-[var(--muted)]">
                           of {profitMetrics.stockBySize.atomizers.total} left
                         </span>
                       </div>
-                      <div className="w-full bg-[#240710] rounded-lg h-2 overflow-hidden">
+                      <div className="w-full bg-[var(--tile)] h-2 overflow-hidden">
                         <div
-                          className="bg-slate-300 w-full h-full rounded-lg origin-left transition-transform duration-200 ease-out"
+                          className="bg-[var(--muted)] w-full h-full origin-left transition-transform duration-[var(--duration-micro)] [transition-timing-function:var(--ease)]"
                           style={{ transform: `scaleX(${Math.min(1, Math.max(0, profitMetrics.stockBySize.atomizers.left / (profitMetrics.stockBySize.atomizers.total || 1)))})` }}
                         />
                       </div>
-                      <div className="text-xs text-[#B8A79A]">
-                        Crimped: <strong className="text-white">{profitMetrics.stockBySize.atomizers.taken} units</strong>
+                      <div className="text-xs text-[var(--muted)]">
+                        Crimped: <strong className="text-[var(--obsidian)]">{profitMetrics.stockBySize.atomizers.taken} units</strong>
                       </div>
                     </div>
 
@@ -1175,18 +1175,18 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
 
                 {/* Status Counts Strip */}
-                <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-5 space-y-3">
-                  <h4 className="font-cinzel text-sm font-bold text-white">
+                <div className="bg-[var(--cream)] border border-[var(--line)] p-5 space-y-3">
+                  <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)]">
                     Order Status Counts
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
                     {profitMetrics.statusCounts.map((st) => (
-                      <div key={st.status} className="p-3 bg-[#140306] rounded-lg border border-[#D4AF37]/20 lining-nums">
-                        <div className="text-[#B8A79A] font-semibold">{st.status}</div>
-                        <div className="font-cinzel text-lg font-bold text-white mt-0.5">
-                          {st.count} <span className="text-xs font-normal text-[#B8A79A]">({st.bottles} btl)</span>
+                      <div key={st.status} className="p-3 bg-[var(--white)] border border-[var(--line)] lining-nums">
+                        <div className="text-[var(--muted)] font-semibold">{st.status}</div>
+                        <div className="editorial-heading text-lg font-bold text-[var(--obsidian)] mt-0.5">
+                          {st.count} <span className="text-xs font-normal text-[var(--muted)]">({st.bottles} btl)</span>
                         </div>
-                        <div className="text-[#F6E3B4]">{formatRMDecimal(st.revenue)}</div>
+                        <div className="text-[var(--burgundy)] font-semibold">{formatRMDecimal(st.revenue)}</div>
                       </div>
                     ))}
                   </div>
@@ -1194,60 +1194,60 @@ Could you please confirm your reservation? Thank you! 🙏`;
 
                 {/* Financial Breakdowns: Tier, Size & Delivery Zone */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-5 space-y-3">
-                    <h4 className="font-cinzel text-sm font-bold text-white">
+                  <div className="bg-[var(--cream)] border border-[var(--line)] p-5 space-y-3">
+                    <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)]">
                       Nuza Signature vs Nuza Intense
                     </h4>
                     <div className="space-y-2 text-xs">
                       {profitMetrics.byTier.map((row) => (
-                        <div key={row.key} className="p-2.5 bg-[#140306] rounded-lg border border-[#D4AF37]/20 lining-nums flex items-center justify-between gap-2">
+                        <div key={row.key} className="p-2.5 bg-[var(--white)] border border-[var(--line)] lining-nums flex items-center justify-between gap-2">
                           <div>
-                            <div className="font-semibold text-white">{row.label}</div>
-                            <div className="text-[#B8A79A]">{row.bottles} btl · Cost {formatRMDecimal(row.cost)}</div>
+                            <div className="font-semibold text-[var(--obsidian)]">{row.label}</div>
+                            <div className="text-[var(--muted)]">{row.bottles} btl · Cost {formatRMDecimal(row.cost)}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-emerald-400">+{formatRMDecimal(row.profit)}</div>
-                            <div className="text-[#F6E3B4]">{formatRMDecimal(row.revenue)} · {row.marginPct.toFixed(1)}%</div>
+                            <div className="font-bold text-[var(--burgundy)]">+{formatRMDecimal(row.profit)}</div>
+                            <div className="text-[var(--obsidian)]">{formatRMDecimal(row.revenue)} · {row.marginPct.toFixed(1)}%</div>
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-5 space-y-3">
-                    <h4 className="font-cinzel text-sm font-bold text-white">
+                  <div className="bg-[var(--cream)] border border-[var(--line)] p-5 space-y-3">
+                    <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)]">
                       Breakdown by Bottle Size
                     </h4>
                     <div className="space-y-2 text-xs">
                       {profitMetrics.bySize.map((row) => (
-                        <div key={row.key} className="p-2.5 bg-[#140306] rounded-lg border border-[#D4AF37]/20 lining-nums flex items-center justify-between gap-2">
+                        <div key={row.key} className="p-2.5 bg-[var(--white)] border border-[var(--line)] lining-nums flex items-center justify-between gap-2">
                           <div>
-                            <div className="font-semibold text-white">{row.label}</div>
-                            <div className="text-[#B8A79A]">{row.bottles} btl · Cost {formatRMDecimal(row.cost)}</div>
+                            <div className="font-semibold text-[var(--obsidian)]">{row.label}</div>
+                            <div className="text-[var(--muted)]">{row.bottles} btl · Cost {formatRMDecimal(row.cost)}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-emerald-400">+{formatRMDecimal(row.profit)}</div>
-                            <div className="text-[#F6E3B4]">{formatRMDecimal(row.revenue)} · {row.marginPct.toFixed(1)}%</div>
+                            <div className="font-bold text-[var(--burgundy)]">+{formatRMDecimal(row.profit)}</div>
+                            <div className="text-[var(--obsidian)]">{formatRMDecimal(row.revenue)} · {row.marginPct.toFixed(1)}%</div>
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-5 space-y-3">
-                    <h4 className="font-cinzel text-sm font-bold text-white">
+                  <div className="bg-[var(--cream)] border border-[var(--line)] p-5 space-y-3">
+                    <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)]">
                       Free Delivery vs Other Orders
                     </h4>
                     <div className="space-y-2 text-xs">
                       {profitMetrics.byDeliveryZone.map((row) => (
-                        <div key={row.key} className="p-2.5 bg-[#140306] rounded-lg border border-[#D4AF37]/20 lining-nums flex items-center justify-between gap-2">
+                        <div key={row.key} className="p-2.5 bg-[var(--white)] border border-[var(--line)] lining-nums flex items-center justify-between gap-2">
                           <div>
-                            <div className="font-semibold text-white">{row.label}</div>
-                            <div className="text-[#B8A79A]">{row.orders} order(s) · {row.bottles} btl · Cost {formatRMDecimal(row.cost)}</div>
+                            <div className="font-semibold text-[var(--obsidian)]">{row.label}</div>
+                            <div className="text-[var(--muted)]">{row.orders} order(s) · {row.bottles} btl · Cost {formatRMDecimal(row.cost)}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-emerald-400">+{formatRMDecimal(row.profit)}</div>
-                            <div className="text-[#F6E3B4]">{formatRMDecimal(row.revenue)} · {row.marginPct.toFixed(1)}%</div>
+                            <div className="font-bold text-[var(--burgundy)]">+{formatRMDecimal(row.profit)}</div>
+                            <div className="text-[var(--obsidian)]">{formatRMDecimal(row.revenue)} · {row.marginPct.toFixed(1)}%</div>
                           </div>
                         </div>
                       ))}
@@ -1257,18 +1257,18 @@ Could you please confirm your reservation? Thank you! 🙏`;
 
                 {/* Top Sellers by Profit + Day / Week / Month */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-5 space-y-3">
-                    <h4 className="font-cinzel text-sm font-bold text-white">
+                  <div className="bg-[var(--cream)] border border-[var(--line)] p-5 space-y-3">
+                    <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)]">
                       Perfume Profit Ranking (Top Sellers)
                     </h4>
                     {profitMetrics.byPerfume.length === 0 ? (
-                      <div className="p-4 bg-[#140306] rounded-lg border border-[#D4AF37]/20 text-xs text-[#B8A79A]">
+                      <div className="p-4 bg-[var(--white)] border border-[var(--line)] text-xs text-[var(--muted)]">
                         No Paid, Compounded, or Delivered perfume sales yet.
                       </div>
                     ) : (
-                      <div className="overflow-x-auto rounded-lg border border-[#D4AF37]/20">
+                      <div className="overflow-x-auto border border-[var(--line)]">
                         <table className="w-full text-left text-xs lining-nums">
-                          <thead className="bg-[#24070f] text-[#F6E3B4] uppercase text-[10px]">
+                          <thead className="bg-[var(--obsidian)] text-[var(--cream)] uppercase text-[10px]">
                             <tr>
                               <th className="py-2 px-2.5">Perfume</th>
                               <th className="py-2 px-2.5 text-right">Btl</th>
@@ -1278,15 +1278,15 @@ Could you please confirm your reservation? Thank you! 🙏`;
                               <th className="py-2 px-2.5 text-right">Margin</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#D4AF37]/15 bg-[#140306]">
+                          <tbody className="divide-y divide-[var(--line)] bg-[var(--white)]">
                             {profitMetrics.byPerfume.map((row) => (
                               <tr key={row.key}>
-                                <td className="py-2 px-2.5 text-white font-medium">{row.label}</td>
+                                <td className="py-2 px-2.5 text-[var(--obsidian)] font-medium">{row.label}</td>
                                 <td className="py-2 px-2.5 text-right">{row.bottles}</td>
-                                <td className="py-2 px-2.5 text-right text-[#F6E3B4]">{formatRMDecimal(row.revenue)}</td>
-                                <td className="py-2 px-2.5 text-right text-[#B8A79A]">{formatRMDecimal(row.cost)}</td>
-                                <td className="py-2 px-2.5 text-right font-bold text-emerald-400">{formatRMDecimal(row.profit)}</td>
-                                <td className="py-2 px-2.5 text-right text-[#D8C7B8]">{row.marginPct.toFixed(1)}%</td>
+                                <td className="py-2 px-2.5 text-right text-[var(--obsidian)] font-semibold">{formatRMDecimal(row.revenue)}</td>
+                                <td className="py-2 px-2.5 text-right text-[var(--muted)]">{formatRMDecimal(row.cost)}</td>
+                                <td className="py-2 px-2.5 text-right font-bold text-[var(--burgundy)]">{formatRMDecimal(row.profit)}</td>
+                                <td className="py-2 px-2.5 text-right text-[var(--muted)]">{row.marginPct.toFixed(1)}%</td>
                               </tr>
                             ))}
                           </tbody>
@@ -1295,9 +1295,9 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     )}
                   </div>
 
-                  <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-5 space-y-3">
+                  <div className="bg-[var(--cream)] border border-[var(--line)] p-5 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <h4 className="font-cinzel text-sm font-bold text-white">
+                      <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)]">
                         Revenue, Cost &amp; Profit by Period
                       </h4>
                       <div className="flex items-center gap-1">
@@ -1306,10 +1306,10 @@ Could you please confirm your reservation? Thank you! 🙏`;
                             key={mode}
                             type="button"
                             onClick={() => setPeriodTab(mode)}
-                            className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold uppercase cursor-pointer ${
+                            className={`min-h-[36px] px-2.5 py-1 border text-xs font-bold uppercase cursor-pointer transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                               periodTab === mode
-                                ? 'bg-[#D4AF37] text-[#140306]'
-                                : 'bg-[#140306] text-[#B8A79A] border border-[#D4AF37]/25 hover:text-white'
+                                ? 'bg-[var(--obsidian)] text-[var(--white)] border-[var(--obsidian)]'
+                                : 'bg-[var(--white)] text-[var(--muted)] border-[var(--line)] hover:text-[var(--obsidian)]'
                             }`}
                           >
                             {mode}
@@ -1326,13 +1326,13 @@ Could you please confirm your reservation? Thank you! 🙏`;
                             ? profitMetrics.byWeek
                             : profitMetrics.byMonth;
                       return periodRows.length === 0 ? (
-                        <div className="p-4 bg-[#140306] rounded-lg border border-[#D4AF37]/20 text-xs text-[#B8A79A]">
+                        <div className="p-4 bg-[var(--white)] border border-[var(--line)] text-xs text-[var(--muted)]">
                           No Paid, Compounded, or Delivered orders in this period view yet.
                         </div>
                       ) : (
-                        <div className="overflow-x-auto rounded-lg border border-[#D4AF37]/20">
+                        <div className="overflow-x-auto border border-[var(--line)]">
                           <table className="w-full text-left text-xs lining-nums">
-                            <thead className="bg-[#24070f] text-[#F6E3B4] uppercase text-[10px]">
+                            <thead className="bg-[var(--obsidian)] text-[var(--cream)] uppercase text-[10px]">
                               <tr>
                                 <th className="py-2 px-2.5">Period</th>
                                 <th className="py-2 px-2.5 text-right">Ord</th>
@@ -1342,15 +1342,15 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                 <th className="py-2 px-2.5 text-right">Margin</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#D4AF37]/15 bg-[#140306]">
+                            <tbody className="divide-y divide-[var(--line)] bg-[var(--white)]">
                               {periodRows.map((row) => (
                                 <tr key={row.key}>
-                                  <td className="py-2 px-2.5 text-white font-medium">{row.label}</td>
+                                  <td className="py-2 px-2.5 text-[var(--obsidian)] font-medium">{row.label}</td>
                                   <td className="py-2 px-2.5 text-right">{row.orders}</td>
-                                  <td className="py-2 px-2.5 text-right text-[#F6E3B4]">{formatRMDecimal(row.revenue)}</td>
-                                  <td className="py-2 px-2.5 text-right text-[#B8A79A]">{formatRMDecimal(row.cost)}</td>
-                                  <td className="py-2 px-2.5 text-right font-bold text-emerald-400">{formatRMDecimal(row.profit)}</td>
-                                  <td className="py-2 px-2.5 text-right text-[#D8C7B8]">{row.marginPct.toFixed(1)}%</td>
+                                  <td className="py-2 px-2.5 text-right text-[var(--obsidian)] font-semibold">{formatRMDecimal(row.revenue)}</td>
+                                  <td className="py-2 px-2.5 text-right text-[var(--muted)]">{formatRMDecimal(row.cost)}</td>
+                                  <td className="py-2 px-2.5 text-right font-bold text-[var(--burgundy)]">{formatRMDecimal(row.profit)}</td>
+                                  <td className="py-2 px-2.5 text-right text-[var(--muted)]">{row.marginPct.toFixed(1)}%</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -1362,25 +1362,25 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
 
                 {/* Specific Fragrance Oil Consumption Breakdown */}
-                <div className="bg-[#1b050b] border border-[#D4AF37]/30 rounded-[10px] p-6">
-                  <h4 className="font-cinzel text-sm font-bold text-white mb-2 flex items-center gap-2">
-                    <Drop className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                <div className="bg-[var(--cream)] border border-[var(--line)] p-6">
+                  <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)] mb-2 flex items-center gap-2">
+                    <Drop className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                     <span>Oil Consumption Breakdown by Fragrance</span>
                   </h4>
-                  <p className="text-xs text-[#B8A79A] mb-4">
+                  <p className="text-xs text-[var(--muted)] mb-4">
                     Shows exact milliliters of European fine oil pipetted into bottles per perfume formulation.
                   </p>
 
                   {Object.keys(summary.oilBreakdown).length === 0 ? (
-                    <div className="p-6 bg-[#140306] rounded-[10px] border border-[#D4AF37]/20 text-center text-xs text-[#B8A79A]">
+                    <div className="p-6 bg-[var(--white)] border border-[var(--line)] text-center text-xs text-[var(--muted)]">
                       No perfume orders recorded yet. As orders are submitted, each scent's oil consumption will be tracked here.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {Object.entries(summary.oilBreakdown).map(([name, ml]) => (
-                        <div key={name} className="p-3 bg-[#140306] rounded-lg border border-[#D4AF37]/20 flex items-center justify-between">
-                          <span className="text-xs text-white font-medium truncate max-w-[170px]">{name}</span>
-                          <span className="font-cinzel font-bold text-sm text-[#F6E3B4]">{ml} ml</span>
+                        <div key={name} className="p-3 bg-[var(--white)] border border-[var(--line)] flex items-center justify-between">
+                          <span className="text-xs text-[var(--obsidian)] font-medium truncate max-w-[170px]">{name}</span>
+                          <span className="editorial-heading font-bold text-sm text-[var(--burgundy)]">{ml} ml</span>
                         </div>
                       ))}
                     </div>
@@ -1388,27 +1388,27 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
 
                 {/* Equity & Profit Distribution Breakdown */}
-                <div className="bg-[#1c060d] border border-[#D4AF37]/30 rounded-[10px] p-5">
-                  <h4 className="font-cinzel text-sm font-bold text-white mb-3 flex items-center gap-2">
-                    <CurrencyCircleDollar className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                <div className="bg-[var(--cream)] border border-[var(--line)] p-5">
+                  <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)] mb-3 flex items-center gap-2">
+                    <CurrencyCircleDollar className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                     <span>Projected Milestone Profit Distribution (Playbook Model)</span>
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="p-3 bg-[#130306] rounded-[10px] border border-[#D4AF37]/20">
-                      <span className="text-[#B8A79A] block">Seed Partner (Dad · 50%)</span>
-                      <span className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums">
+                    <div className="p-3 bg-[var(--white)] border border-[var(--line)]">
+                      <span className="text-[var(--muted)] block">Seed Partner (Dad · 50%)</span>
+                      <span className="editorial-heading text-base font-bold text-[var(--obsidian)] lining-nums">
                         {formatRMDecimal(profitMetrics.realizedProfit * 0.5)}
                       </span>
                     </div>
-                    <div className="p-3 bg-[#130306] rounded-[10px] border border-[#D4AF37]/20">
-                      <span className="text-[#B8A79A] block">Operations &amp; Tech (You · 27%)</span>
-                      <span className="font-cinzel text-base font-bold text-emerald-400 lining-nums">
+                    <div className="p-3 bg-[var(--white)] border border-[var(--line)]">
+                      <span className="text-[var(--muted)] block">Operations &amp; Tech (You · 27%)</span>
+                      <span className="editorial-heading text-base font-bold text-[var(--burgundy)] lining-nums">
                         {formatRMDecimal(profitMetrics.realizedProfit * 0.27)}
                       </span>
                     </div>
-                    <div className="p-3 bg-[#130306] rounded-[10px] border border-[#D4AF37]/20">
-                      <span className="text-[#B8A79A] block">Marketing &amp; Outreach (23%)</span>
-                      <span className="font-cinzel text-base font-bold text-[#F6E3B4] lining-nums">
+                    <div className="p-3 bg-[var(--white)] border border-[var(--line)]">
+                      <span className="text-[var(--muted)] block">Marketing &amp; Outreach (23%)</span>
+                      <span className="editorial-heading text-base font-bold text-[var(--obsidian)] lining-nums">
                         {formatRMDecimal(profitMetrics.realizedProfit * 0.23)}
                       </span>
                     </div>
@@ -1422,8 +1422,8 @@ Could you please confirm your reservation? Thank you! 🙏`;
             {activeTab === 'orders' && (
               <div>
                 <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                  <h4 className="font-cinzel text-sm font-bold text-white flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                  <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)] flex items-center gap-2">
+                    <Package className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                     <span>Recorded Customer Orders ({orders.length})</span>
                   </h4>
 
@@ -1431,7 +1431,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                     <button
                       type="button"
                       onClick={handleExportCSV}
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] text-xs font-semibold hover:bg-[#D4AF37] hover:text-[#140306] tactile-press flex items-center gap-1.5 cursor-pointer"
+                      className="editorial-btn editorial-btn-secondary !min-h-[44px] !px-3.5"
                     >
                       <DownloadSimple className="w-4 h-4" aria-hidden="true" />
                       <span>Export Orders to Excel/CSV</span>
@@ -1441,7 +1441,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                       <button
                         type="button"
                         onClick={() => setConfirmClearOrders(true)}
-                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-xs text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-950/30 cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-xs text-[var(--burgundy)] border border-[var(--line)] hover:border-[var(--obsidian)] cursor-pointer"
                         aria-label="Reset test orders"
                         title="Reset test orders"
                       >
@@ -1452,20 +1452,20 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
 
                 {confirmClearOrders && (
-                  <div className="mb-3 p-3 rounded-[10px] bg-rose-950/50 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-200">
+                  <div className="mb-3 p-3 bg-[var(--cream)] border border-[var(--burgundy)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--obsidian)]">
                     <span>Clear all locally recorded test orders? This cannot be undone.</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setConfirmClearOrders(false)}
-                        className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                        className="editorial-btn editorial-btn-secondary !min-h-[40px] !px-3.5 !py-1.5"
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={handleConfirmClearOrders}
-                        className="min-h-[44px] px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold cursor-pointer"
+                        className="editorial-btn editorial-btn-primary !min-h-[40px] !px-3.5 !py-1.5"
                       >
                         Confirm Clear
                       </button>
@@ -1474,12 +1474,12 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 )}
 
                 {dashboardNotice && (
-                  <div className="mb-3 p-3 rounded-[10px] bg-[#24070f] border border-[#D4AF37]/40 text-xs text-[#F6E3B4] flex items-center justify-between gap-2">
+                  <div className="mb-3 p-3 bg-[var(--cream)] border border-[var(--obsidian)] text-xs text-[var(--obsidian)] flex items-center justify-between gap-2">
                     <span>{dashboardNotice}</span>
                     <button
                       type="button"
                       onClick={() => setDashboardNotice('')}
-                      className="min-h-[44px] px-3 text-[#B8A79A] hover:text-white cursor-pointer inline-flex items-center"
+                      className="min-h-[44px] px-3 text-[var(--burgundy)] hover:text-[var(--obsidian)] cursor-pointer inline-flex items-center font-semibold"
                     >
                       Dismiss
                     </button>
@@ -1487,13 +1487,13 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 )}
 
                 {orders.length === 0 ? (
-                  <div className="bg-[#1b050b] border border-[#D4AF37]/20 rounded-[10px] p-8 text-center text-xs text-[#B8A79A]">
+                  <div className="bg-[var(--cream)] border border-[var(--line)] p-8 text-center text-xs text-[var(--muted)]">
                     No orders recorded yet. When customers submit through the website, their full contact details and order lines will be recorded here immediately.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-[10px] border border-[#D4AF37]/30">
-                    <table className="w-full text-left text-xs text-[#D8C7B8]">
-                      <thead className="bg-[#24070f] text-[#F6E3B4] uppercase text-[10px] tracking-wider border-b border-[#D4AF37]/30">
+                  <div className="overflow-x-auto border border-[var(--line)]">
+                    <table className="w-full text-left text-xs text-[var(--obsidian)]">
+                      <thead className="bg-[var(--obsidian)] text-[var(--cream)] uppercase text-[10px] tracking-wider border-b border-[var(--line)]">
                         <tr>
                           <th className="py-2.5 px-3">Order ID</th>
                           <th className="py-2.5 px-3">Customer Contact</th>
@@ -1504,7 +1504,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                           <th className="py-2.5 px-3 text-center">1-Click Follow-Up</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D4AF37]/15 bg-[#140306]">
+                      <tbody className="divide-y divide-[var(--line)] bg-[var(--white)]">
                         {orders.map(order => {
                           const analyzed = profitMetrics.analyzedByOrderId[order.id];
                           const normStatus = analyzed ? analyzed.status : normalizeOrderStatus(order.status);
@@ -1512,22 +1512,22 @@ Could you please confirm your reservation? Thank you! 🙏`;
                           return (
                           <tr
                             key={order.id}
-                            className={`hover:bg-white/[0.02] align-top tactile-press ${
+                            className={`hover:bg-[var(--cream)]/50 align-top transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
                               normStatus === 'Ghosted'
                                 ? 'opacity-40'
                                 : isOverdue
-                                  ? 'bg-amber-950/20'
+                                  ? 'bg-[var(--cream)]'
                                   : ''
                             }`}
                           >
                             {/* Order ID */}
-                            <td className="py-3 px-3 font-mono text-[#D4AF37] whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono text-[var(--burgundy)] font-semibold whitespace-nowrap">
                               {order.id}
-                              <div className="text-[10px] text-[#B8A79A]">
+                              <div className="text-[10px] text-[var(--muted)] font-normal">
                                 {new Date(order.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </div>
                               {isOverdue && (
-                                <div className="mt-1 inline-block px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40 text-[10px] font-sans font-bold">
+                                <div className="mt-1 inline-block px-1.5 py-0.5 bg-[var(--cream)] text-[var(--burgundy)] border border-[var(--burgundy)] text-[10px] font-sans font-bold">
                                   &gt;24h Awaiting
                                 </div>
                               )}
@@ -1535,37 +1535,37 @@ Could you please confirm your reservation? Thank you! 🙏`;
 
                             {/* Customer & Phone */}
                             <td className="py-3 px-3 whitespace-nowrap">
-                              <div className="text-white font-medium">{order.studentName}</div>
+                              <div className="text-[var(--obsidian)] font-medium">{order.studentName}</div>
                               {order.studentPhone ? (
                                 <a
                                   href={`tel:${order.studentPhone}`}
-                                  className="min-h-[44px] text-[11px] text-emerald-400 hover:underline inline-flex items-center gap-1"
+                                  className="min-h-[44px] text-[11px] text-[var(--burgundy)] hover:underline inline-flex items-center gap-1"
                                 >
                                   <Phone className="w-3 h-3" aria-hidden="true" />
                                   <span>{order.studentPhone}</span>
                                 </a>
                               ) : (
-                                <span className="text-[10px] text-[#B8A79A]">No phone recorded</span>
+                                <span className="text-[10px] text-[var(--muted)]">No phone recorded</span>
                               )}
                             </td>
 
                             {/* Campus Location & Delivery Area */}
                             <td className="py-3 px-3 text-xs">
-                              <div className="flex items-center gap-1 text-[#D8C7B8]">
-                                <Buildings className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                              <div className="flex items-center gap-1 text-[var(--obsidian)]">
+                                <Buildings className="w-3.5 h-3.5 text-[var(--burgundy)] shrink-0" aria-hidden="true" />
                                 <span>{order.deliveryArea || order.collegeHostel || 'Campus Hub'}</span>
                               </div>
                               {isFreeDeliveryArea(order.deliveryArea) ? (
-                                <div className="text-xs text-emerald-300 font-semibold mt-0.5">
+                                <div className="text-xs text-[var(--burgundy)] font-semibold mt-0.5">
                                   {FREE_DELIVERY_BADGE_TEXT}
                                 </div>
                               ) : isUtmHostelDeliveryArea(order.deliveryArea) ? (
-                                <div className="text-xs text-[#F6E3B4] font-semibold mt-0.5">
+                                <div className="text-xs text-[var(--burgundy)] font-semibold mt-0.5">
                                   {getDeliveryStatusLabel(order.deliveryArea)}
                                   {order.collegeHostel && order.collegeHostel !== 'Campus Hub' ? ` · ${order.collegeHostel}` : ''}
                                 </div>
                               ) : (
-                                <div className="text-xs text-[#B8A79A] mt-0.5">{order.pickupStation.replace(' Hub', '')}</div>
+                                <div className="text-xs text-[var(--muted)] mt-0.5">{order.pickupStation.replace(' Hub', '')}</div>
                               )}
                             </td>
 
@@ -1585,20 +1585,20 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                           ? String(item.actualOilPercent)
                                           : '');
                                       return (
-                                        <li key={i} className="text-[11px] text-[#C5B3A3] lining-nums space-y-1.5">
+                                        <li key={i} className="text-[11px] text-[var(--muted)] lining-nums space-y-1.5">
                                           <div>
-                                            <span className="text-white font-semibold">{item.fullName}</span>
-                                            {' '}<span className="text-[#D4AF37]">Custom</span>
+                                            <span className="text-[var(--obsidian)] font-semibold">{item.fullName}</span>
+                                            {' '}<span className="text-[var(--burgundy)] font-semibold">Custom</span>
                                             {' '}×{item.quantity}
                                             {' '}
                                             {analyzedLine?.costPending ? (
-                                              <span className="inline-block px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-500/40 text-amber-300 font-semibold text-[10px]">
+                                              <span className="inline-block px-1.5 py-0.5 bg-[var(--cream)] border border-[var(--burgundy)] text-[var(--burgundy)] font-semibold text-[10px]">
                                                 Cost pending
                                               </span>
                                             ) : (
-                                              <span className="text-[#B8A79A]">
+                                              <span className="text-[var(--muted)]">
                                                 ({formatRMDecimal(analyzedLine?.netRevenue ?? item.price * item.quantity)} · Cost {formatRMDecimal(analyzedLine?.lineCost ?? 0)} ·{' '}
-                                                <strong className="text-emerald-400">
+                                                <strong className="text-[var(--burgundy)]">
                                                   +{formatRMDecimal(analyzedLine?.lineProfit ?? 0)}
                                                 </strong>
                                                 )
@@ -1621,7 +1621,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                                   [draftKey]: { ...prev[draftKey], ml: e.target.value, oil: oilVal },
                                                 }))
                                               }
-                                              className="w-16 min-h-[36px] bg-[#1b050b] border border-[#D4AF37]/30 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                                              className="w-16 min-h-[36px] bg-[var(--white)] border border-[var(--line)] px-2 py-1 text-xs text-[var(--obsidian)] focus:outline-none focus:border-[var(--obsidian)]"
                                             />
                                             <input
                                               type="number"
@@ -1637,7 +1637,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                                   [draftKey]: { ...prev[draftKey], ml: mlVal, oil: e.target.value },
                                                 }))
                                               }
-                                              className="w-16 min-h-[36px] bg-[#1b050b] border border-[#D4AF37]/30 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                                              className="w-16 min-h-[36px] bg-[var(--white)] border border-[var(--line)] px-2 py-1 text-xs text-[var(--obsidian)] focus:outline-none focus:border-[var(--obsidian)]"
                                             />
                                             <button
                                               type="button"
@@ -1652,7 +1652,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                                 )
                                               }
                                               data-testid={`custom-cost-save-${order.id}-${i}`}
-                                              className="min-h-[36px] px-2.5 py-1 rounded bg-[#240710] border border-[#D4AF37]/40 text-[#F6E3B4] hover:bg-[#D4AF37] hover:text-[#140306] text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                                              className="editorial-btn editorial-btn-secondary !min-h-[36px] !px-2.5 !py-1 !text-[11px]"
                                             >
                                               {draft?.saving ? 'Saving...' : 'Save Cost'}
                                             </button>
@@ -1661,7 +1661,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                           {draft?.warning && (
                                             <div
                                               role="alert"
-                                              className="p-2 rounded bg-rose-950/75 border border-rose-500/45 text-rose-200 text-[11px] flex flex-wrap items-center justify-between gap-2"
+                                              className="p-2 bg-[var(--cream)] border border-[var(--burgundy)] text-[var(--burgundy)] text-[11px] flex flex-wrap items-center justify-between gap-2"
                                             >
                                               <span>{draft.warning}</span>
                                               {draft.shortfall50ml && (
@@ -1676,7 +1676,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                                       true
                                                     )
                                                   }
-                                                  className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
+                                                  className="px-2 py-1 bg-[var(--obsidian)] hover:bg-[var(--burgundy)] text-[var(--white)] text-[10px] font-bold cursor-pointer"
                                                 >
                                                   Save Anyway (Shortfall)
                                                 </button>
@@ -1694,15 +1694,15 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                       calculateUnitCostRM(parseInt(item.size, 10), conc, costSettings) * item.quantity;
                                     const lineProfit = analyzedLine?.lineProfit ?? (lineRev - lineCost);
                                     return (
-                                      <li key={i} className="text-[11px] text-[#C5B3A3] lining-nums">
-                                        <span className="text-white font-semibold">{item.fullName || item.fragranceName}</span>
-                                        {' '}<span className="text-[#D4AF37] font-semibold">{tierName}</span>
-                                        {' '}<span className="text-[#B8A79A]">({item.size} · {conc}% oil)</span>
+                                      <li key={i} className="text-[11px] text-[var(--muted)] lining-nums">
+                                        <span className="text-[var(--obsidian)] font-semibold">{item.fullName || item.fragranceName}</span>
+                                        {' '}<span className="text-[var(--burgundy)] font-semibold">{tierName}</span>
+                                        {' '}<span className="text-[var(--muted)]">({item.size} · {conc}% oil)</span>
                                         {' '}×{item.quantity}
                                         {' '}
-                                        <span className="text-[#B8A79A]">
+                                        <span className="text-[var(--muted)]">
                                           ({formatRMDecimal(lineRev)} · Cost {formatRMDecimal(lineCost)} ·{' '}
-                                          <strong className={lineProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                                          <strong className="text-[var(--burgundy)]">
                                             {lineProfit >= 0 ? '+' : ''}
                                             {formatRMDecimal(lineProfit)}
                                           </strong>
@@ -1714,34 +1714,34 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                 </ul>
                               )}
                               {order.sampleSet?.enabled && order.sampleSet.perfumes.length > 0 && (
-                                <div className="mt-1.5 text-[11px] text-[#F6E3B4] bg-[#240810] border border-[#D4AF37]/25 rounded-lg px-2 py-1 lining-nums">
+                                <div className="mt-1.5 text-[11px] text-[var(--obsidian)] bg-[var(--cream)] border border-[var(--line)] px-2 py-1 lining-nums">
                                   Sample set: {order.sampleSet.perfumes.map(p => p.name).join(', ')} ({order.sampleSet.perfumes.length} x {order.sampleSet.vialSizeMl} ml · {formatRM(order.sampleSet.price)})
                                 </div>
                               )}
                               {(!order.items || order.items.length === 0) && !order.sampleSet?.enabled && (
-                                <span className="text-[#B8A79A] text-xs">Standard order</span>
+                                <span className="text-[var(--muted)] text-xs">Standard order</span>
                               )}
                             </td>
 
                             {/* Total Price, Cost & Profit per Order */}
                             <td className="py-3 px-3 whitespace-nowrap lining-nums">
-                              <div className="font-semibold text-white">{formatRMDecimal(order.totalPrice)}</div>
+                              <div className="font-semibold text-[var(--obsidian)]">{formatRMDecimal(order.totalPrice)}</div>
                               {analyzed?.costPending ? (
-                                <div className="text-[10px] text-amber-300 font-semibold mt-0.5">
+                                <div className="text-[10px] text-[var(--burgundy)] font-semibold mt-0.5">
                                   Cost pending
                                 </div>
                               ) : (
                                 <>
-                                  <div className="text-[10px] text-[#B8A79A]">
+                                  <div className="text-[10px] text-[var(--muted)]">
                                     Cost {formatRMDecimal(analyzed?.cost ?? 0)}
                                   </div>
-                                  <div className={`text-[11px] font-bold ${(analyzed?.profit ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                  <div className="text-[11px] font-bold text-[var(--burgundy)]">
                                     Profit {formatRMDecimal(analyzed?.profit ?? 0)} ({(analyzed?.marginPct ?? 0).toFixed(1)}%)
                                   </div>
                                 </>
                               )}
                               {order.discountCode && (
-                                <div className="text-[10px] text-emerald-400">
+                                <div className="text-[10px] text-[var(--burgundy)]">
                                   -{formatRM(order.discountAmount || 0)} ({order.discountCode})
                                 </div>
                               )}
@@ -1754,19 +1754,10 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                 value={normStatus}
                                 disabled={isUpdatingOrderId === order.id}
                                 onChange={e => void handleStatusChange(order.id, e.target.value as OrderStatus)}
-                                className={`min-h-[44px] w-full text-[10px] font-bold uppercase rounded-lg px-2.5 py-2 border cursor-pointer focus:outline-none focus:border-[#D4AF37] ${normStatus === 'Delivered'
-                                  ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
-                                  : normStatus === 'Compounded'
-                                    ? 'bg-cyan-950/80 text-cyan-300 border-cyan-500/40'
-                                    : normStatus === 'Paid'
-                                      ? 'bg-emerald-950/60 text-emerald-200 border-emerald-400/35'
-                                      : normStatus === 'Ghosted'
-                                        ? 'bg-rose-950/80 text-rose-300 border-rose-500/40'
-                                        : 'bg-amber-950/80 text-amber-300 border-amber-500/40'
-                                  }`}
+                                className="min-h-[44px] w-full text-[10px] font-bold uppercase px-2.5 py-2 border border-[var(--line)] bg-[var(--white)] text-[var(--obsidian)] cursor-pointer focus:outline-none focus:border-[var(--obsidian)]"
                               >
                                 {availableStatuses.map((st) => (
-                                  <option key={st} value={st} className="bg-[#140306] text-white">
+                                  <option key={st} value={st}>
                                     {st}
                                   </option>
                                 ))}
@@ -1778,7 +1769,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                   disabled={isUpdatingOrderId === order.id || normStatus === 'Paid'}
                                   onClick={() => void handleStatusChange(order.id, 'Paid')}
                                   data-testid={`mark-paid-${order.id}`}
-                                  className="min-h-[36px] px-2 py-1 rounded bg-[#240710] border border-[#D4AF37]/30 text-[10px] font-semibold text-[#F6E3B4] hover:bg-[#D4AF37] hover:text-[#140306] cursor-pointer disabled:opacity-40"
+                                  className="min-h-[36px] px-2 py-1 bg-[var(--cream)] border border-[var(--line)] text-[10px] font-semibold text-[var(--obsidian)] hover:border-[var(--obsidian)] cursor-pointer disabled:opacity-40"
                                 >
                                   Mark paid
                                 </button>
@@ -1787,7 +1778,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                   disabled={isUpdatingOrderId === order.id || normStatus === 'Compounded'}
                                   onClick={() => void handleStatusChange(order.id, 'Compounded')}
                                   data-testid={`mark-compounded-${order.id}`}
-                                  className="min-h-[36px] px-2 py-1 rounded bg-[#240710] border border-[#D4AF37]/30 text-[10px] font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-[#140306] cursor-pointer disabled:opacity-40"
+                                  className="min-h-[36px] px-2 py-1 bg-[var(--cream)] border border-[var(--line)] text-[10px] font-semibold text-[var(--obsidian)] hover:border-[var(--obsidian)] cursor-pointer disabled:opacity-40"
                                 >
                                   Mark compounded
                                 </button>
@@ -1796,7 +1787,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                   disabled={isUpdatingOrderId === order.id || normStatus === 'Delivered'}
                                   onClick={() => void handleStatusChange(order.id, 'Delivered')}
                                   data-testid={`mark-delivered-${order.id}`}
-                                  className="min-h-[36px] px-2 py-1 rounded bg-[#240710] border border-[#D4AF37]/30 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-[#140306] cursor-pointer disabled:opacity-40"
+                                  className="min-h-[36px] px-2 py-1 bg-[var(--cream)] border border-[var(--line)] text-[10px] font-semibold text-[var(--burgundy)] hover:border-[var(--obsidian)] cursor-pointer disabled:opacity-40"
                                 >
                                   Mark delivered
                                 </button>
@@ -1809,14 +1800,14 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                 <button
                                   type="button"
                                   onClick={() => handleFollowUpCustomer(order)}
-                                  className="min-h-[44px] px-3 py-2 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-[#140306] text-xs font-semibold tactile-press inline-flex items-center gap-1.5 cursor-pointer"
+                                  className="editorial-btn editorial-btn-secondary !min-h-[40px] !px-3 !py-1.5"
                                   title="Send follow-up WhatsApp to confirm their order"
                                 >
                                   <WhatsAppIcon className="w-4 h-4" />
                                   <span>Ping on WhatsApp</span>
                                 </button>
                               ) : (
-                                <span className="text-xs text-[#B8A79A]">—</span>
+                                <span className="text-xs text-[var(--muted)]">—</span>
                               )}
                             </td>
                           </tr>
@@ -1834,11 +1825,11 @@ Could you please confirm your reservation? Thank you! 🙏`;
               <div className="space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <h4 className="font-cinzel text-sm font-bold text-white flex items-center gap-2">
-                      <Tag className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+                    <h4 className="editorial-heading text-sm font-bold text-[var(--obsidian)] flex items-center gap-2">
+                      <Tag className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
                       <span>Survey VIP {SURVEY_DISCOUNT_PERCENT}% Voucher Registry ({allVouchers.length} Total)</span>
                     </h4>
-                    <p className="text-xs text-[#B8A79A] mt-0.5">
+                    <p className="text-xs text-[var(--muted)] mt-0.5">
                       Live single source of truth from the Google Sheet Vouchers tab. Each code is one-time use only.
                     </p>
                   </div>
@@ -1846,7 +1837,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                   <button
                     type="button"
                     onClick={handleExportVouchersCSV}
-                    className="btn-gold-primary min-h-[44px] px-4 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="editorial-btn editorial-btn-primary !min-h-[44px] !px-4"
                   >
                     <DownloadSimple className="w-4 h-4" aria-hidden="true" />
                     <span>Download Vouchers CSV (For Mail Merge)</span>
@@ -1854,40 +1845,40 @@ Could you please confirm your reservation? Thank you! 🙏`;
                 </div>
 
                 {/* Search Bar & Summary Stats */}
-                <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-[#19040b] p-3 rounded-[10px] border border-[#D4AF37]/25">
+                <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-[var(--cream)] p-3 border border-[var(--line)]">
                   <div className="relative w-full sm:w-80">
                     <label htmlFor="voucher-search-input" className="sr-only">
                       Search vouchers by student email or voucher code
                     </label>
-                    <MagnifyingGlass className="w-4 h-4 text-[#D4AF37] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <MagnifyingGlass className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                     <input
                       id="voucher-search-input"
                       type="text"
                       value={voucherSearch}
                       onChange={e => setVoucherSearch(e.target.value)}
                       placeholder="Search by student email or voucher code..."
-                      className="w-full min-h-[44px] bg-[#120306] border border-[#D4AF37]/30 rounded-lg pl-10 pr-3 py-2 text-xs text-white placeholder-[#B8A79A]/80 placeholder:opacity-100 focus:outline-none focus:border-[#D4AF37]"
+                      className="editorial-input !min-h-[44px] !pl-10 !pr-3 !py-2 text-xs"
                     />
                   </div>
 
                   <div className="flex items-center gap-4 text-xs">
                     <div className="flex items-center gap-1.5">
-                      <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                      <span className="text-[#B8A79A]">Redeemed:</span>
-                      <strong className="text-emerald-400 font-bold">{redeemedVouchersCount}</strong>
+                      <CheckCircle className="w-4 h-4 text-[var(--burgundy)]" aria-hidden="true" />
+                      <span className="text-[var(--muted)]">Redeemed:</span>
+                      <strong className="text-[var(--obsidian)] font-bold">{redeemedVouchersCount}</strong>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-amber-400" aria-hidden="true" />
-                      <span className="text-[#B8A79A]">Unused:</span>
-                      <strong className="text-white font-bold">{allVouchers.length - redeemedVouchersCount}</strong>
+                      <Clock className="w-4 h-4 text-[var(--muted)]" aria-hidden="true" />
+                      <span className="text-[var(--muted)]">Unused:</span>
+                      <strong className="text-[var(--obsidian)] font-bold">{allVouchers.length - redeemedVouchersCount}</strong>
                     </div>
                   </div>
                 </div>
 
                 {/* Vouchers Table */}
-                <div className="overflow-x-auto rounded-[10px] border border-[#D4AF37]/30 max-h-[460px] overflow-y-auto">
-                  <table className="w-full text-left text-xs text-[#D8C7B8]">
-                    <thead className="bg-[#24070f] text-[#F6E3B4] uppercase text-[10px] tracking-wider border-b border-[#D4AF37]/30 sticky top-0 z-10">
+                <div className="overflow-x-auto border border-[var(--line)] max-h-[460px] overflow-y-auto">
+                  <table className="w-full text-left text-xs text-[var(--obsidian)]">
+                    <thead className="bg-[var(--obsidian)] text-[var(--cream)] uppercase text-[10px] tracking-wider border-b border-[var(--line)] sticky top-0 z-10">
                       <tr>
                         <th className="py-2.5 px-3">Voucher Code</th>
                         <th className="py-2.5 px-3">Student Email</th>
@@ -1897,10 +1888,10 @@ Could you please confirm your reservation? Thank you! 🙏`;
                         <th className="py-2.5 px-3">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#D4AF37]/15 bg-[#140306]">
+                    <tbody className="divide-y divide-[var(--line)] bg-[var(--white)]">
                       {filteredVouchers.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="py-6 px-3 text-center text-[#B8A79A]">
+                          <td colSpan={6} className="py-6 px-3 text-center text-[var(--muted)]">
                             {sheetsConfigured
                               ? 'No vouchers found in the Vouchers tab yet.'
                               : 'Connect Google Sheets Web App URL to load live vouchers.'}
@@ -1911,26 +1902,26 @@ Could you please confirm your reservation? Thank you! 🙏`;
                           const isRedeemed = v.status === 'Used';
                           const isReissuing = reissuingCode === v.code;
                           return (
-                            <tr key={v.code} className="hover:bg-white/[0.02]">
-                              <td className="py-2.5 px-3 font-mono text-[#D4AF37] font-semibold">
+                            <tr key={v.code} className="hover:bg-[var(--cream)]/50">
+                              <td className="py-2.5 px-3 font-mono text-[var(--burgundy)] font-semibold">
                                 {v.code}
                               </td>
-                              <td className="py-2.5 px-3 text-white">
+                              <td className="py-2.5 px-3 text-[var(--obsidian)]">
                                 {v.email}
                               </td>
-                              <td className="py-2.5 px-3 text-[#B8A79A]">
+                              <td className="py-2.5 px-3 text-[var(--muted)]">
                                 {v.surveyLanguage}
                               </td>
-                              <td className="py-2.5 px-3 font-semibold text-emerald-400 lining-nums">
+                              <td className="py-2.5 px-3 font-semibold text-[var(--burgundy)] lining-nums">
                                 {v.discountPercent}% OFF
                               </td>
                               <td className="py-2.5 px-3">
                                 {isRedeemed ? (
-                                  <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-950/80 text-amber-300 border border-amber-500/30">
+                                  <span className="px-2 py-0.5 text-xs font-bold bg-[var(--cream)] text-[var(--muted)] border border-[var(--line)]">
                                     Used{v.orderId ? ` · ${v.orderId}` : v.usedAt ? ` · ${String(v.usedAt).slice(0, 10)}` : ''}
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
+                                  <span className="px-2 py-0.5 text-xs font-bold bg-[var(--obsidian)] text-[var(--white)] border border-[var(--obsidian)]">
                                     Unused
                                   </span>
                                 )}
@@ -1940,7 +1931,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
                                   type="button"
                                   disabled={Boolean(reissuingCode)}
                                   onClick={() => void handleReissueVoucher(v.code)}
-                                  className="btn-gold-outline min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                                  className="editorial-btn editorial-btn-secondary !min-h-[34px] !px-2.5 !py-1 !text-[11px] whitespace-nowrap"
                                 >
                                   {isReissuing ? 'Reissuing...' : 'Reissue code'}
                                 </button>
@@ -1955,7 +1946,7 @@ Could you please confirm your reservation? Thank you! 🙏`;
               </div>
             )}
 
-            <p className="pt-3 border-t border-[#D4AF37]/20 text-xs text-[#B8A79A]">
+            <p className="pt-3 border-t border-[var(--line)] text-xs text-[var(--muted)]">
               {activeTab === 'inventory'
                 ? 'Raw materials update automatically as orders are placed. Use "Edit Initial Stock" to adjust starting inventory.'
                 : activeTab === 'orders'

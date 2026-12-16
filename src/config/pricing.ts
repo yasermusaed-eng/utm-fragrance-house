@@ -103,6 +103,7 @@ export const MAX_INTENSE_50_PRICE = Math.max(...ALL_ENTRIES.map((e) => e.intense
 
 export const ACCEPTED_PAYMENT_METHODS = ['DuitNow QR'] as const;
 export const PAYMENT_METHOD_LABEL = ACCEPTED_PAYMENT_METHODS[0];
+export const VOUCHER_CODE_PLACEHOLDER = 'e.g. VIP20-XXXX';
 export const SPRAYS_PER_SIZE: Record<BottleSize, number> = {
   '30ml': 230,
   '50ml': 380,
@@ -305,6 +306,14 @@ export const UTM_HOSTEL_COLLEGES = [
 
 export const FREE_DELIVERY_BADGE_TEXT = 'Delivery: Free' as const;
 export const HOSTEL_DELIVERY_BADGE_TEXT = `UTM Hostels Delivery (RM ${UTM_HOSTELS_DELIVERY_FEE})` as const;
+export const FULFILLMENT_USP_PRIMARY =
+  `RM 0 Campus Pickup · Free Delivery (Melawis & Desa Skudai) · RM ${UTM_HOSTELS_DELIVERY_FEE} UTM Hostels`;
+export const FULFILLMENT_USP_SECONDARY =
+  `${SIGNATURE_OIL_PERCENT}% Signature & ${INTENSE_OIL_PERCENT}% Intense Oils · ${PAYMENT_METHOD_LABEL} Cashless`;
+export const FULFILLMENT_SUMMARY_SHORT =
+  `RM 0 campus pickup · Free delivery (Melawis & Desa Skudai) · RM ${UTM_HOSTELS_DELIVERY_FEE} UTM Hostels`;
+export const FULFILLMENT_CHECKOUT_HINT =
+  `RM 0 campus pickup, free delivery to Melawis Apartments & Desa Skudai, or RM ${UTM_HOSTELS_DELIVERY_FEE} flat-rate delivery to all UTM Hostels.`;
 
 export function isFreeDeliveryArea(area?: string | null): area is FreeDeliveryArea {
   return Boolean(

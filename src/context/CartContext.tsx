@@ -46,6 +46,7 @@ interface CartContextValue {
   openCheckout: () => void;
   openCheckoutAt: (step: CheckoutStep, preferredSize?: BottleSize) => void;
   setCheckoutStep: (step: CheckoutStep) => void;
+  setCheckoutPreferredSize: (preferredSize: BottleSize) => void;
   closeCheckout: () => void;
   setCheckoutOpen: (open: boolean) => void;
   addStandardItem: (product: Product, size: BottleSize, quantity?: number, oilPercent?: number) => void;
@@ -75,6 +76,7 @@ export interface CartActionsValue {
   openCheckout: () => void;
   openCheckoutAt: (step: CheckoutStep, preferredSize?: BottleSize) => void;
   setCheckoutStep: (step: CheckoutStep) => void;
+  setCheckoutPreferredSize: (preferredSize: BottleSize) => void;
   closeCheckout: () => void;
   setCheckoutOpen: (open: boolean) => void;
   addStandardItem: (product: Product, size: BottleSize, quantity?: number, oilPercent?: number) => void;
@@ -466,6 +468,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       openCheckout,
       openCheckoutAt,
       setCheckoutStep,
+      setCheckoutPreferredSize,
       closeCheckout,
       setCheckoutOpen: handleSetCheckoutOpen,
       addStandardItem,

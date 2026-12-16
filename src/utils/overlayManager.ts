@@ -1,7 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 const activeLocks = new Set<string>();
 let savedOverflow: string | null = null;
+const listeners = new Set<() => void>();
+
+function emitChange(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
 
 export function acquireOverlayLock(id: string): void {
   if (typeof document === 'undefined') return;
@@ -11,6 +18,7 @@ export function acquireOverlayLock(id: string): void {
     document.body.style.overflow = 'hidden';
   }
   activeLocks.add(id);
+  emitChange();
 }
 
 export function releaseOverlayLock(id: string): void {
@@ -21,10 +29,28 @@ export function releaseOverlayLock(id: string): void {
     document.body.style.overflow = savedOverflow ?? '';
     savedOverflow = null;
   }
+  emitChange();
 }
 
 export function getActiveOverlayLockCount(): number {
   return activeLocks.size;
+}
+
+function subscribeOverlayLocks(callback: () => void): () => void {
+  listeners.add(callback);
+  return () => {
+    listeners.delete(callback);
+  };
+}
+
+function getSnapshot(): number {
+  return activeLocks.size;
+}
+
+/** Reactive hook returning true whenever any drawer, quick view, or modal holds a lock. */
+export function useHasActiveOverlay(): boolean {
+  const count = useSyncExternalStore(subscribeOverlayLocks, getSnapshot, () => 0);
+  return count > 0;
 }
 
 /**

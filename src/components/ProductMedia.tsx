@@ -4,6 +4,7 @@ import { PerfumeBottleFallback } from './PerfumeBottleFallback';
 
 interface ProductMediaProps {
   src?: string;
+  hoverSrc?: string;
   alt: string;
   name: string;
   family: string;
@@ -12,6 +13,7 @@ interface ProductMediaProps {
   sizes?: string;
   className?: string;
   compact?: boolean;
+  fit?: 'cover' | 'contain';
 }
 
 const FULL_1200_SLUGS = new Set([
@@ -36,6 +38,7 @@ function getPerfumeResponsiveMeta(src: string): { base: string; fullWidth: numbe
 
 const ProductMediaInner: React.FC<ProductMediaProps> = ({
   src,
+  hoverSrc,
   alt,
   name,
   family,
@@ -44,33 +47,36 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
   sizes,
   className = '',
   compact = false,
+  fit = 'cover',
 }) => {
+  const cleanSrc = src?.trim() || undefined;
+  const cleanHoverSrc = hoverSrc?.trim() || undefined;
   const imgRef = useRef<HTMLImageElement>(null);
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(src ? 'loading' : 'error');
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(cleanSrc ? 'loading' : 'error');
 
   useLayoutEffect(() => {
     const imgEl = imgRef.current;
     if (imgEl && imgEl.complete) {
       setStatus(imgEl.naturalWidth > 0 ? 'loaded' : 'error');
     }
-  }, [src]);
+  }, [cleanSrc]);
 
-  if (!src || status === 'error') {
+  if (!cleanSrc || status === 'error') {
     return <PerfumeBottleFallback name={name} family={family} compact={compact} />;
   }
 
-  const responsive = getPerfumeResponsiveMeta(src);
+  const responsive = getPerfumeResponsiveMeta(cleanSrc);
   const resolvedSizes =
     sizes ||
     (compact
-      ? '64px'
-      : '(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 46vw, 382px');
-  const intrinsicSize = compact ? 64 : responsive?.fullWidth ?? 1024;
+      ? '96px'
+      : '(max-width: 767px) 46vw, (max-width: 1023px) 32vw, 445px');
+  const intrinsicSize = responsive?.fullWidth ?? 1024;
 
   const imgElement = (
     <img
       ref={imgRef}
-      src={src}
+      src={cleanSrc}
       alt={alt || `${name} — ${getTierName(oilPercent === 50 ? 50 : 30)} (${oilPercent}% oil) bottle`}
       loading={loading}
       decoding={loading === 'eager' ? 'sync' : 'async'}
@@ -84,14 +90,16 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         }
       }}
       onError={() => setStatus('error')}
-      className={`w-full h-full ${compact ? 'object-cover' : 'object-contain'} object-center card-media-img ${
+      className={`w-full h-full ${
+        compact || fit === 'cover' ? 'object-cover' : 'object-contain'
+      } object-center editorial-gallery-media editorial-img-fade ${
         status === 'loaded' ? 'opacity-100' : 'opacity-0'
       }`}
     />
   );
 
   return (
-    <div className={`relative w-full h-full bg-[#100205] overflow-hidden ${className}`}>
+    <div className={`relative w-full h-full bg-[var(--tile)] editorial-photo-harmonize overflow-hidden ${className}`}>
       {status === 'loading' && (
         <div
           aria-hidden="true"
@@ -114,6 +122,20 @@ const ProductMediaInner: React.FC<ProductMediaProps> = ({
         </picture>
       ) : (
         imgElement
+      )}
+      {cleanHoverSrc && status === 'loaded' && (
+        <img
+          src={cleanHoverSrc}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          width={intrinsicSize}
+          height={intrinsicSize}
+          className={`absolute inset-0 w-full h-full ${
+            compact || fit === 'cover' ? 'object-cover' : 'object-contain'
+          } object-center editorial-gallery-media-hover pointer-events-none`}
+        />
       )}
     </div>
   );

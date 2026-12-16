@@ -28,9 +28,11 @@ export interface ProductMetadata {
   house: string;
   family: FragranceFamily;
   image: string;
+  images?: string[];
   shortDescription: string;
   subtitle: string;
   badge?: string;
+  featured?: boolean;
   notes: ScentNotes;
   projection: string;
   longevity: string;
@@ -50,6 +52,7 @@ export type Fragrance = Product;
 
 export const PRODUCTS: Product[] = (productsData as ProductMetadata[]).map((item) => ({
   ...item,
+  featured: Boolean(item.featured),
   oilPercent: SIGNATURE_OIL_PERCENT,
   price30: getCatalogPrice(item.id, '30ml', SIGNATURE_OIL_PERCENT),
   price50: getCatalogPrice(item.id, '50ml', SIGNATURE_OIL_PERCENT),
@@ -72,15 +75,15 @@ export const SIZE_OPTIONS: SizeOption[] = [
     size: '30ml',
     ml: 30,
     label: 'Pocket Edition',
-    description: 'Compact 30ml bottle built for backpacks, gym bags, and daily carry.',
+    description: 'Compact 30ml bottle built for pockets and daily carry.',
     sprayEstimate: `${SPRAYS_PER_SIZE['30ml']} sprays`
   },
   {
     size: '50ml',
     ml: 50,
     label: 'Popular Bottle',
-    badge: 'Most Popular',
-    description: 'Full 50ml bottle lasting 3–4 months of daily campus wear.',
+    badge: 'Best Pick',
+    description: 'Full 50ml bottle for regular daily wear.',
     sprayEstimate: `${SPRAYS_PER_SIZE['50ml']} sprays`
   }
 ];
@@ -180,10 +183,10 @@ export const PICKUP_STATIONS: PickupStation[] = [
   },
   {
     id: 'melawis',
-    name: 'Melawis Apartment, Taman U',
-    location: 'Melawis Apartment, Taman Universiti, Skudai',
+    name: 'Melawis, Desa Skudai & Melana Apartments',
+    location: 'Melawis Apartments, Desa Skudai & Melana Apartments, Taman Universiti',
     hours: "Aligned with you via WhatsApp",
-    detail: 'Melawis Apartment, Taman U · Date & time aligned via WhatsApp',
-    desc: 'Taman Universiti collection hub near UTM campus.'
+    detail: 'Melawis, Desa Skudai & Melana Apartments · Date & time aligned via WhatsApp',
+    desc: 'Taman Universiti pickup & doorstep collection hub near UTM campus.'
   }
 ];

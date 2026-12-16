@@ -1,29 +1,38 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconContext } from '@phosphor-icons/react';
+import { Compass } from '@phosphor-icons/react';
 import { CartProvider, useCartActions, useCartHosts } from './context/CartContext';
 import { StockProvider } from './context/StockContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { OptionsSection } from './components/OptionsSection';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import { TrustStripSection } from './components/TrustStripSection';
+import { GesturesCarouselSection } from './components/GesturesCarouselSection';
+import { ServiceGridSection } from './components/ServiceGridSection';
+import { EditorialBreakBand } from './components/editorial/EditorialBreakBand';
 import { Footer } from './components/Footer';
+import { FloatingWidgets } from './components/FloatingWidgets';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { CartToast } from './components/CartToast';
 import { SubpageShell } from './components/SubpageShell';
+import { PageHeader } from './components/editorial/PageHeader';
+import { EmptyState } from './components/editorial/EmptyState';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { getHashForPage, parsePageFromHash, type PageId } from './config/navigation';
-import type { BottleSize } from './data/fragrances';
-import { lazyWithRetry, scheduleOverlayPreload } from './utils/lazyWithRetry';
 import {
-  type DashboardSheetsPayload,
-  getFounderSessionToken,
-  isSheetsConfigured,
-} from './utils/sheetsApi';
+  getHashForPage,
+  parsePageFromLocation,
+  parseProductSlugFromHash,
+  type PageId,
+} from './config/navigation';
+import type { BottleSize, Product } from './data/fragrances';
+import { lazyWithRetry, scheduleOverlayPreload } from './utils/lazyWithRetry';
+import { isSheetsConfigured } from './utils/sheetsApi';
 
 const FragranceList = lazyWithRetry(
   () => import('./components/FragranceList').then((m) => ({ default: m.FragranceList })),
   'FragranceList'
+);
+const ProductDetailPage = lazyWithRetry(
+  () => import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })),
+  'ProductDetailPage'
 );
 const PricingSection = lazyWithRetry(
   () => import('./components/PricingSection').then((m) => ({ default: m.PricingSection })),
@@ -33,25 +42,25 @@ const CustomBlendSection = lazyWithRetry(
   () => import('./components/CustomBlendSection').then((m) => ({ default: m.CustomBlendSection })),
   'CustomBlendSection'
 );
-const ValueCards = lazyWithRetry(
-  () => import('./components/ValueCards').then((m) => ({ default: m.ValueCards })),
-  'ValueCards'
+const AboutPageSection = lazyWithRetry(
+  () => import('./components/InfoPickupPage').then((m) => ({ default: m.AboutPageSection })),
+  'AboutPageSection'
 );
-const CompoundingCraft = lazyWithRetry(
-  () => import('./components/CompoundingCraft').then((m) => ({ default: m.CompoundingCraft })),
-  'CompoundingCraft'
+const DeliveryPageSection = lazyWithRetry(
+  () => import('./components/InfoPickupPage').then((m) => ({ default: m.DeliveryPageSection })),
+  'DeliveryPageSection'
 );
-const PickupStations = lazyWithRetry(
-  () => import('./components/PickupStations').then((m) => ({ default: m.PickupStations })),
-  'PickupStations'
+const ContactPageSection = lazyWithRetry(
+  () => import('./components/InfoPickupPage').then((m) => ({ default: m.ContactPageSection })),
+  'ContactPageSection'
 );
-const FAQ = lazyWithRetry(
-  () => import('./components/FAQ').then((m) => ({ default: m.FAQ })),
-  'FAQ'
+const BasketCheckoutPage = lazyWithRetry(
+  () => import('./components/BasketCheckoutPage').then((m) => ({ default: m.BasketCheckoutPage })),
+  'BasketCheckoutPage'
 );
-const ContactPage = lazyWithRetry(
-  () => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })),
-  'ContactPage'
+const StyleguidePage = lazyWithRetry(
+  () => import('./components/StyleguidePage').then((m) => ({ default: m.StyleguidePage })),
+  'StyleguidePage'
 );
 
 const CartDrawer = lazyWithRetry(
@@ -62,29 +71,27 @@ const CheckoutModal = lazyWithRetry(
   () => import('./components/CheckoutModal').then((m) => ({ default: m.CheckoutModal })),
   'CheckoutModal'
 );
-const FounderPinModal = lazyWithRetry(
-  () => import('./components/FounderPinModal').then((m) => ({ default: m.FounderPinModal })),
-  'FounderPinModal'
-);
-const FounderDashboardModal = lazyWithRetry(
-  () => import('./components/FounderDashboardModal').then((m) => ({ default: m.FounderDashboardModal })),
-  'FounderDashboardModal'
-);
 
-const LazyCartDrawerHost: React.FC<{ onBrowseCollection: () => void }> = ({ onBrowseCollection }) => {
+const LazyCartDrawerHost: React.FC<{
+  onBrowseCollection: () => void;
+  onProceedToCheckout: () => void;
+}> = ({ onBrowseCollection, onProceedToCheckout }) => {
   const { hasOpenedDrawer } = useCartHosts();
   const { setDrawerOpen } = useCartActions();
   if (!hasOpenedDrawer) return null;
   return (
     <ErrorBoundary variant="overlay" title="Scent Bag" onReset={() => setDrawerOpen(false)}>
       <Suspense fallback={null}>
-        <CartDrawer onBrowseCollection={onBrowseCollection} />
+        <CartDrawer
+          onBrowseCollection={onBrowseCollection}
+          onCheckout={onProceedToCheckout}
+        />
       </Suspense>
     </ErrorBoundary>
   );
 };
 
-const LazyCheckoutHost: React.FC<{ onNavigatePage: (page: PageId) => void }> = ({
+const LazyCheckoutHost: React.FC<{ onNavigatePage: (page: PageId, param?: string) => void }> = ({
   onNavigatePage,
 }) => {
   const { hasOpenedCheckout } = useCartHosts();
@@ -100,23 +107,28 @@ const LazyCheckoutHost: React.FC<{ onNavigatePage: (page: PageId) => void }> = (
 };
 
 const StorefrontShell: React.FC = () => {
-  const { openCheckoutAt } = useCartActions();
+  const { setCheckoutPreferredSize, closeDrawer, closeCheckout } = useCartActions();
   const { isDrawerOpen, isCheckoutOpen } = useCartHosts();
 
   const [activePage, setActivePage] = useState<PageId>(() =>
-    typeof window !== 'undefined' ? parsePageFromHash(window.location.hash) : 'home'
+    typeof window !== 'undefined'
+      ? parsePageFromLocation(window.location.pathname, window.location.hash)
+      : 'home'
   );
-  const [isNavScrolled, setIsNavScrolled] = useState(false);
+  const [activeProductSlug, setActiveProductSlug] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? parseProductSlugFromHash(window.location.hash) : null
+  );
+  const [navTick, setNavTick] = useState(0);
   const [hasPassedFirstScreen, setHasPassedFirstScreen] = useState(false);
 
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const navSentinelRef = useRef<HTMLDivElement>(null);
   const firstScreenSentinelRef = useRef<HTMLDivElement>(null);
+  const pendingScrollRef = useRef<{ mode: 'none' | 'top' | 'restore'; y: number }>({
+    mode: 'none',
+    y: 0,
+  });
 
-  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
-  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
-  const [initialDashboardData, setInitialDashboardData] =
-    useState<DashboardSheetsPayload | null>(null);
+  const [collectionSearch, setCollectionSearch] = useState('');
+  const [cookieDialogOpen, setCookieDialogOpen] = useState(false);
 
   useEffect(() => {
     const attemptPendingRetry = async () => {
@@ -139,76 +151,132 @@ const StorefrontShell: React.FC = () => {
     return () => window.removeEventListener('online', handleOnline);
   }, []);
 
-  // Easter egg 5-click tracker on NUZA Logo Crest
-  const crestClickCountRef = useRef(0);
-  const crestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useEffect(() => {
     const cancelPreload = scheduleOverlayPreload();
     return () => {
       cancelPreload();
-      if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
     };
   }, []);
 
-  const handleCrestClick = useCallback(() => {
-    crestClickCountRef.current += 1;
-
-    if (crestClickCountRef.current >= 5) {
-      crestClickCountRef.current = 0;
-      if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
-      if (isSheetsConfigured() && getFounderSessionToken()) {
-        setInitialDashboardData(null);
-        setIsDashboardOpen(true);
-      } else {
-        setIsPinModalOpen(true);
+  const commitNavigation = useCallback(
+    (
+      nextPage: PageId,
+      nextUrl: string,
+      productSlug: string | null
+    ) => {
+      closeDrawer();
+      closeCheckout();
+      if (typeof window !== 'undefined') {
+        const currentState =
+          window.history.state && typeof window.history.state === 'object'
+            ? (window.history.state as Record<string, unknown>)
+            : {};
+        try {
+          window.history.replaceState({ ...currentState, scrollY: window.scrollY }, '');
+        } catch {
+          // ignore history restrictions
+        }
+        if (window.location.pathname + window.location.hash !== nextUrl) {
+          window.history.pushState({ scrollY: 0, page: nextPage, slug: productSlug }, '', nextUrl);
+        }
       }
-      return;
-    }
+      pendingScrollRef.current = { mode: 'top', y: 0 };
+      setActiveProductSlug(productSlug);
+      setActivePage(nextPage);
+      setNavTick((t) => t + 1);
+    },
+    [closeDrawer, closeCheckout]
+  );
 
-    if (crestTimerRef.current) clearTimeout(crestTimerRef.current);
-    crestTimerRef.current = setTimeout(() => {
-      crestClickCountRef.current = 0;
-    }, 2500);
-  }, []);
-
-  const handleNavigatePage = useCallback((page: PageId) => {
-    setActivePage(page);
-    if (typeof window !== 'undefined') {
+  const handleNavigatePage = useCallback(
+    (page: PageId, param?: string) => {
+      if (page === 'collection') {
+        setCollectionSearch(param ?? '');
+      } else if (typeof param === 'string') {
+        setCollectionSearch(param);
+      }
       const nextHash = getHashForPage(page);
-      if (window.location.hash !== nextHash) {
-        window.history.pushState(null, '', page === 'home' ? '#home' : nextHash);
-      }
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      const nextUrl = page === 'styleguide' ? '/styleguide' : `/${page === 'home' ? '#home' : nextHash}`;
+      commitNavigation(page, nextUrl, null);
+    },
+    [commitNavigation]
+  );
+
+  const handleViewProduct = useCallback(
+    (product: Product) => {
+      const nextUrl = `/#product/${product.slug}`;
+      commitNavigation('product', nextUrl, product.slug);
+    },
+    [commitNavigation]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
     }
-  }, []);
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setActivePage(parsePageFromHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'auto' });
+    const syncFromHistory = (event: Event) => {
+      const rawState =
+        event instanceof PopStateEvent && event.state && typeof event.state === 'object'
+          ? event.state
+          : window.history.state;
+      const histState =
+        rawState && typeof rawState === 'object'
+          ? (rawState as { scrollY?: unknown })
+          : null;
+      const savedY = typeof histState?.scrollY === 'number' ? histState.scrollY : null;
+      pendingScrollRef.current =
+        savedY !== null ? { mode: 'restore', y: savedY } : { mode: 'top', y: 0 };
+      closeDrawer();
+      closeCheckout();
+      setActivePage(parsePageFromLocation(window.location.pathname, window.location.hash));
+      setActiveProductSlug(parseProductSlugFromHash(window.location.hash));
+      setNavTick((t) => t + 1);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+
+    window.addEventListener('hashchange', syncFromHistory);
+    window.addEventListener('popstate', syncFromHistory);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHistory);
+      window.removeEventListener('popstate', syncFromHistory);
+    };
+  }, [closeDrawer, closeCheckout]);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+    const pending = pendingScrollRef.current;
+    if (pending.mode === 'none') return;
+    pendingScrollRef.current = { mode: 'none', y: 0 };
+
+    const applyScroll = () => {
+      window.scrollTo({ top: pending.y, left: 0, behavior: 'instant' });
+    };
+
+    applyScroll();
+    const rafId = window.requestAnimationFrame(applyScroll);
+    const timerId =
+      pending.mode === 'restore' && pending.y > 0 ? window.setTimeout(applyScroll, 120) : null;
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [activePage, activeProductSlug, navTick]);
 
   useEffect(() => {
-    const navEl = navSentinelRef.current;
     const screenEl = firstScreenSentinelRef.current;
-    if (typeof IntersectionObserver !== 'undefined' && navEl && screenEl) {
+    if (typeof IntersectionObserver !== 'undefined' && screenEl) {
       const io = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.target === navEl) {
-              setIsNavScrolled(!entry.isIntersecting);
-            } else if (entry.target === screenEl) {
+            if (entry.target === screenEl) {
               setHasPassedFirstScreen(!entry.isIntersecting);
             }
           }
         },
         { threshold: 0 }
       );
-      io.observe(navEl);
       io.observe(screenEl);
       return () => io.disconnect();
     }
@@ -217,26 +285,23 @@ const StorefrontShell: React.FC = () => {
 
   const handleOpenOrder = useCallback(
     (size?: BottleSize) => {
-      openCheckoutAt(1, size);
+      if (size) {
+        setCheckoutPreferredSize(size);
+      }
+      handleNavigatePage('checkout');
     },
-    [openCheckoutAt]
+    [handleNavigatePage, setCheckoutPreferredSize]
   );
 
   const showMobileStickyOrder =
+    activePage !== 'checkout' &&
     (hasPassedFirstScreen || activePage !== 'home') &&
     !isCheckoutOpen &&
-    !isDrawerOpen &&
-    !isPinModalOpen &&
-    !isDashboardOpen;
+    !isDrawerOpen;
 
   return (
-    <div className="min-h-screen bg-[#0e0205] text-[#f5ede4] font-sans relative selection:bg-[#d4af37]/30 selection:text-[#f6e3b4]">
-      {/* IntersectionObserver sentinels for header border & post-first-screen Order CTA */}
-      <div
-        ref={navSentinelRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 w-px h-[20px]"
-      />
+    <div className="min-h-screen bg-[var(--white)] text-[var(--obsidian)] font-sans relative selection:bg-[var(--gold)]/30 selection:text-[var(--obsidian)]">
+      {/* IntersectionObserver sentinel for post-first-screen Order CTA */}
       <div
         ref={firstScreenSentinelRef}
         aria-hidden="true"
@@ -247,134 +312,154 @@ const StorefrontShell: React.FC = () => {
         activePage={activePage}
         onNavigatePage={handleNavigatePage}
         onOpenOrder={() => handleOpenOrder()}
-        onCrestClick={handleCrestClick}
-        isNavScrolled={isNavScrolled}
-        progressBarRef={progressBarRef}
       />
 
       <main className="relative z-10">
-        {activePage === 'home' ? (
-          <>
-            <Hero onOpenOrder={() => handleOpenOrder()} />
-            <OptionsSection
-              onOpenOrder={handleOpenOrder}
-              onOpenCustomBlend={() => handleNavigatePage('custom-blend')}
-              onOpenCollection={() => handleNavigatePage('collection')}
-            />
-            <HowItWorksSection />
-            <TrustStripSection onOpenDelivery={() => handleNavigatePage('delivery')} />
-          </>
-        ) : (
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
-            {activePage === 'collection' && (
-              <SubpageShell
-                title="Collection"
-                eyebrow="Scents & Bottle Pricing"
-                onBack={() => handleNavigatePage('home')}
-              >
-                <FragranceList />
-                <PricingSection onOpenOrder={handleOpenOrder} />
-              </SubpageShell>
+        <div
+          key={activePage === 'product' ? `product:${activeProductSlug ?? 'none'}` : activePage}
+          className="editorial-page-enter"
+        >
+          {activePage === 'home' ? (
+            <>
+              <Hero
+                onOpenOrder={() => handleOpenOrder()}
+                onOpenCollection={() => handleNavigatePage('collection')}
+              />
+              <GesturesCarouselSection
+                onViewProduct={handleViewProduct}
+                onOpenCollection={() => handleNavigatePage('collection')}
+              />
+              <ServiceGridSection />
+              <EditorialBreakBand
+                onOpenCustomBlend={() => handleNavigatePage('custom-blend')}
+                background="cream"
+                testId="home-custom-blend-band"
+              />
+            </>
+          ) : (
+              <Suspense fallback={<div className="min-h-[100vh] bg-[var(--white)]" />}>
+                {activePage === 'collection' && (
+                  <div className="editorial-scope bg-[var(--white)] text-[var(--obsidian)] min-h-[70vh]">
+                    <FragranceList
+                      initialSearchQuery={collectionSearch}
+                      onBack={() => handleNavigatePage('home')}
+                      onOpenCustomBlend={() => handleNavigatePage('custom-blend')}
+                      onViewProduct={handleViewProduct}
+                    />
+                    <PricingSection onOpenOrder={handleOpenOrder} />
+                  </div>
+                )}
+                {activePage === 'product' && (
+                  <ProductDetailPage
+                    key={activeProductSlug ?? 'missing'}
+                    productSlug={activeProductSlug}
+                    onBackToCollection={() => handleNavigatePage('collection')}
+                    onSelectProduct={handleViewProduct}
+                  />
+                )}
+                {activePage === 'custom-blend' && (
+                  <SubpageShell
+                    title="Custom Blend"
+                    eyebrow="Tailored RM Budget"
+                    intro="Name your budget from RM 10 and pick any Drop 01 scent."
+                    onBack={() => handleNavigatePage('home')}
+                  >
+                    <CustomBlendSection onCheckout={() => handleNavigatePage('checkout')} />
+                  </SubpageShell>
+                )}
+                {activePage === 'about' && (
+                  <SubpageShell
+                    title="About"
+                    eyebrow="NUZA Craft"
+                    intro="Small-batch European & Arabian oils compounded at UTM in 30% Signature and 50% Intense tiers."
+                    onBack={() => handleNavigatePage('home')}
+                  >
+                    <AboutPageSection />
+                  </SubpageShell>
+                )}
+                {activePage === 'delivery' && (
+                  <SubpageShell
+                    title="Delivery"
+                    eyebrow="Campus & Local Fulfillment"
+                    intro="RM 0 pickup hubs, free Melawis & Desa Skudai delivery, RM 3 UTM Hostels delivery, and DuitNow QR."
+                    onBack={() => handleNavigatePage('home')}
+                  >
+                    <DeliveryPageSection />
+                  </SubpageShell>
+                )}
+                {activePage === 'contact' && (
+                  <SubpageShell
+                    title="Contact"
+                    eyebrow="Direct Channels"
+                    intro="Message our UTM compounding team on WhatsApp or share your feedback."
+                    onBack={() => handleNavigatePage('home')}
+                  >
+                    <ContactPageSection />
+                  </SubpageShell>
+                )}
+                {activePage === 'checkout' && (
+                  <BasketCheckoutPage onNavigatePage={handleNavigatePage} />
+                )}
+                {activePage === 'styleguide' && (
+                  <StyleguidePage onBackToStore={() => handleNavigatePage('home')} />
+                )}
+                {activePage === 'not-found' && (
+                  <div className="editorial-scope bg-[var(--white)] text-[var(--obsidian)] min-h-[70vh]">
+                    <PageHeader
+                      eyebrow="404 · Page Not Found"
+                      title="Page Not Found"
+                      intro="The page or fragrance route you requested is no longer active or may have moved."
+                      onBack={() => handleNavigatePage('home')}
+                    />
+                    <section className="editorial-section bg-[var(--white)]">
+                      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7">
+                        <EmptyState
+                          testId="not-found-empty-state"
+                          icon={<Compass className="w-6 h-6" aria-hidden="true" />}
+                          eyebrow="NUZA Archive"
+                          title="Return to the active collection"
+                          description="Browse our 11 Drop 01 scents or create a custom RM-budget order."
+                          primaryAction={{
+                            label: 'Explore Collection',
+                            onClick: () => handleNavigatePage('collection'),
+                          }}
+                          secondaryAction={{
+                            label: 'Return Home',
+                            onClick: () => handleNavigatePage('home'),
+                          }}
+                        />
+                      </div>
+                    </section>
+                  </div>
+                )}
+              </Suspense>
             )}
-            {activePage === 'custom-blend' && (
-              <SubpageShell
-                title="Custom Blend"
-                eyebrow="Tailored RM Budget"
-                onBack={() => handleNavigatePage('home')}
-              >
-                <CustomBlendSection />
-              </SubpageShell>
-            )}
-            {activePage === 'about' && (
-              <SubpageShell
-                title="About"
-                eyebrow="NUZA Craft & Specs"
-                onBack={() => handleNavigatePage('home')}
-              >
-                <ValueCards />
-                <CompoundingCraft />
-              </SubpageShell>
-            )}
-            {activePage === 'delivery' && (
-              <SubpageShell
-                title="Delivery & Policies"
-                eyebrow="Campus Pickup & Allocation"
-                onBack={() => handleNavigatePage('home')}
-              >
-                <PickupStations />
-              </SubpageShell>
-            )}
-            {activePage === 'faq' && (
-              <SubpageShell
-                title="FAQ"
-                eyebrow="Questions & Answers"
-                onBack={() => handleNavigatePage('home')}
-              >
-                <FAQ />
-              </SubpageShell>
-            )}
-            {activePage === 'contact' && (
-              <SubpageShell
-                title="Contact on WhatsApp"
-                eyebrow="Direct Founder Channels"
-                onBack={() => handleNavigatePage('home')}
-              >
-                <ContactPage onOpenOrder={() => handleOpenOrder()} />
-              </SubpageShell>
-            )}
-          </Suspense>
-        )}
+        </div>
       </main>
 
-      <Footer onNavigatePage={handleNavigatePage} />
+      <Footer
+        onOpenCookiePreferences={() => setCookieDialogOpen(true)}
+      />
 
-      <MobileBottomBar visible={showMobileStickyOrder} onOpenOrder={() => handleOpenOrder()} />
+      <FloatingWidgets
+        cookieDialogOpen={cookieDialogOpen}
+        onCookieDialogOpenChange={setCookieDialogOpen}
+      />
 
-      <LazyCartDrawerHost onBrowseCollection={() => handleNavigatePage('collection')} />
+      {activePage !== 'checkout' && (
+        <MobileBottomBar
+          visible={showMobileStickyOrder}
+          suppress={isCheckoutOpen || isDrawerOpen}
+          onOpenOrder={() => handleOpenOrder()}
+        />
+      )}
+
+      <LazyCartDrawerHost
+        onBrowseCollection={() => handleNavigatePage('collection')}
+        onProceedToCheckout={() => handleNavigatePage('checkout')}
+      />
       <CartToast />
       <LazyCheckoutHost onNavigatePage={handleNavigatePage} />
-
-      {isPinModalOpen && (
-        <ErrorBoundary variant="overlay" title="Founder Vault" onReset={() => setIsPinModalOpen(false)}>
-          <Suspense fallback={null}>
-            <FounderPinModal
-              isOpen={isPinModalOpen}
-              onClose={() => setIsPinModalOpen(false)}
-              onSuccess={(sheetPayload) => {
-                setInitialDashboardData(sheetPayload);
-                setIsDashboardOpen(true);
-              }}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      )}
-
-      {isDashboardOpen && (
-        <ErrorBoundary
-          variant="overlay"
-          title="Founder Dashboard"
-          onReset={() => {
-            setIsDashboardOpen(false);
-            setInitialDashboardData(null);
-          }}
-        >
-          <Suspense fallback={null}>
-            <FounderDashboardModal
-              isOpen={isDashboardOpen}
-              initialSheetData={initialDashboardData}
-              onRequireAuth={() => {
-                setIsDashboardOpen(false);
-                setInitialDashboardData(null);
-                setIsPinModalOpen(true);
-              }}
-              onClose={() => {
-                setIsDashboardOpen(false);
-                setInitialDashboardData(null);
-              }}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      )}
     </div>
   );
 };

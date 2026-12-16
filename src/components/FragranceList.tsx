@@ -1,19 +1,19 @@
 import React, { Suspense, useCallback, useMemo, useState } from 'react';
-import { ArrowsDownUp, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowsDownUp, MagnifyingGlass } from '@phosphor-icons/react';
 import {
   PRODUCTS,
   type BottleSize,
+  type FragranceFamily,
   type Product,
 } from '../data/fragrances';
-import {
-  INTENSE_OIL_PERCENT,
-  LINEUP_TIERS_LABEL,
-  SIGNATURE_OIL_PERCENT,
-} from '../config/fragranceConfig';
 import { lazyWithRetry, preloadCriticalOverlays } from '../utils/lazyWithRetry';
 import { ErrorBoundary } from './ErrorBoundary';
 import { FragranceCard } from './FragranceCard';
 import { FragranceCardSkeleton } from './FragranceCardSkeleton';
+import { PageHeader, StickyToolbar } from './editorial/PageHeader';
+import { EmptyState } from './editorial/EmptyState';
+import { EDITORIAL_CARD_TRANSITION, EDITORIAL_CARD_VARIANTS } from './editorial/motion';
 
 const ProductQuickViewModal = lazyWithRetry(
   () => import('./ProductQuickViewModal').then((m) => ({ default: m.ProductQuickViewModal })),
@@ -21,22 +21,60 @@ const ProductQuickViewModal = lazyWithRetry(
 );
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
-type FilterGroup = 'all' | 'fresh-woody' | 'warm-oud';
+type FamilyGroupId = 'all' | 'fresh-woody' | 'sweet-oud';
 
-const FILTER_TABS: Array<{ id: FilterGroup; label: string; recommended?: boolean }> = [
-  { id: 'all', label: 'All Scents', recommended: true },
-  { id: 'fresh-woody', label: 'Fresh & Woody' },
-  { id: 'warm-oud', label: 'Sweet, Oriental & Oud' },
-];
+const FAMILY_GROUPS: ReadonlyArray<{
+  id: FamilyGroupId;
+  label: string;
+  families?: readonly FragranceFamily[];
+}> = [
+  { id: 'all', label: 'All Scents' },
+  { id: 'fresh-woody', label: 'Fresh & Woody', families: ['Fresh', 'Woody'] },
+  { id: 'sweet-oud', label: 'Sweet, Oriental & Oud', families: ['Sweet', 'Oriental', 'Oud'] },
+] as const;
 
 interface FragranceListProps {
   isLoading?: boolean;
+  initialSearchQuery?: string;
+  onBack?: () => void;
+  onOpenCustomBlend?: () => void;
+  onViewProduct?: (product: Product) => void;
 }
 
-export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoading = false }) => {
-  const [activeFilter, setActiveFilter] = useState<FilterGroup>('all');
+export const FragranceList: React.FC<FragranceListProps> = React.memo(({
+  isLoading = false,
+  initialSearchQuery = '',
+  onBack,
+  onOpenCustomBlend: _onOpenCustomBlend,
+  onViewProduct,
+}) => {
+  const [activeGroup, setActiveGroup] = useState<FamilyGroupId>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery);
+
+  React.useEffect(() => {
+    const trimmed = initialSearchQuery.trim();
+    if (!trimmed) {
+      setSearchQuery('');
+      return;
+    }
+
+    const lower = trimmed.toLowerCase();
+    if (lower === 'fresh,woody' || lower === 'fresh & woody') {
+      setActiveGroup('fresh-woody');
+      setSearchQuery('');
+      return;
+    }
+    if (lower === 'sweet,oriental,oud' || lower === 'sweet, oriental & oud') {
+      setActiveGroup('sweet-oud');
+      setSearchQuery('');
+      return;
+    }
+
+    setSearchQuery(trimmed);
+    setActiveGroup('all');
+  }, [initialSearchQuery]);
+
   const [hasLoadedQuickView, setHasLoadedQuickView] = useState<boolean>(false);
   const [quickViewState, setQuickViewState] = useState<{
     product: Product;
@@ -52,22 +90,31 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredProducts = useMemo(() => {
+    const activeGroupDef = FAMILY_GROUPS.find((g) => g.id === activeGroup);
+    const queryTokens = normalizedQuery
+      .split(',')
+      .map((token) => token.trim())
+      .filter(Boolean);
+    const knownFamilies = new Set(PRODUCTS.map((p) => p.family.toLowerCase()));
+    const isMultiFamilyQuery =
+      queryTokens.length > 0 && queryTokens.every((token) => knownFamilies.has(token));
+
     const matches = PRODUCTS.filter((item: Product) => {
-      const matchesFamily =
-        activeFilter === 'all' ||
-        (activeFilter === 'fresh-woody' &&
-          (item.family === 'Fresh' || item.family === 'Woody')) ||
-        (activeFilter === 'warm-oud' &&
-          (item.family === 'Sweet' || item.family === 'Oriental' || item.family === 'Oud'));
-
+      const matchesGroup =
+        !activeGroupDef?.families || activeGroupDef.families.includes(item.family);
       const matchesSearch =
-        !normalizedQuery ||
-        item.name.toLowerCase().includes(normalizedQuery) ||
-        item.house.toLowerCase().includes(normalizedQuery) ||
-        item.family.toLowerCase().includes(normalizedQuery) ||
-        item.shortDescription.toLowerCase().includes(normalizedQuery);
+        queryTokens.length === 0 ||
+        (isMultiFamilyQuery
+          ? queryTokens.includes(item.family.toLowerCase())
+          : queryTokens.some(
+              (token) =>
+                item.family.toLowerCase() === token ||
+                item.name.toLowerCase().includes(token) ||
+                item.house.toLowerCase().includes(token) ||
+                item.shortDescription.toLowerCase().includes(token)
+            ));
 
-      return matchesFamily && matchesSearch;
+      return matchesGroup && matchesSearch;
     });
 
     if (sortBy === 'price-asc') {
@@ -77,215 +124,183 @@ export const FragranceList: React.FC<FragranceListProps> = React.memo(({ isLoadi
       return [...matches].sort((a, b) => b.price30 - a.price30 || b.price50 - a.price50);
     }
     return matches;
-  }, [activeFilter, normalizedQuery, sortBy]);
-
-  const hasActiveFilterOrSearch = activeFilter !== 'all' || Boolean(normalizedQuery);
-  const hasAnyModification = hasActiveFilterOrSearch || sortBy !== 'featured';
+  }, [activeGroup, normalizedQuery, sortBy]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setActiveFilter('all');
+    setActiveGroup('all');
     setSortBy('featured');
   };
 
-  return (
-    <section id="scents" className="surface-section py-10 sm:py-14">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
-        <span className="text-xs font-bold tracking-[0.2em] text-[#D4AF37] uppercase block mb-2">
-          Catalog
-        </span>
-        <h2 className="font-cinzel text-fluid-h2 font-bold text-white mb-2.5 sm:mb-3">
-          {PRODUCTS.length} Debut Scents
-        </h2>
-        <p className="text-sm sm:text-base text-[#D4C4B4] leading-relaxed">
-          Available in <strong className="text-[#F6E3B4]">{LINEUP_TIERS_LABEL}</strong>{' '}
-          <span className="text-xs sm:text-sm text-[#B8A79A]">
-            ({SIGNATURE_OIL_PERCENT}% &amp; {INTENSE_OIL_PERCENT}% oil)
-          </span>
-          . Tap any card to customize or inspect scent notes.
-        </p>
-      </div>
+  const handleSelectFamilyGroup = (groupId: FamilyGroupId) => {
+    setActiveGroup(groupId);
+    if (searchQuery) {
+      setSearchQuery('');
+    }
+  };
 
-      {/* Filter (Max 3 tabs, horizontal rail on mobile), Search & Sort Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <div
-          className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center justify-start gap-2 pb-1 -mx-1 px-1"
-          role="group"
-          aria-label="Filter scents by family"
-        >
-          {FILTER_TABS.map((tab) => {
-            const isActive = activeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setActiveFilter(tab.id);
-                }}
-                aria-pressed={isActive}
-                className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold tracking-wide cursor-pointer tactile-press shrink-0 whitespace-nowrap ${
-                  isActive
-                    ? 'btn-gold-active'
-                    : 'btn-gold-option hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+  const renderCard = (product: Product, index: number) => (
+    <motion.div
+      key={product.id}
+      layout
+      variants={EDITORIAL_CARD_VARIANTS}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      transition={EDITORIAL_CARD_TRANSITION}
+      className="h-full"
+    >
+      <FragranceCard
+        fragrance={product}
+        index={index}
+        isRecommended={Boolean(product.featured)}
+        onQuickView={handleOpenQuickView}
+        onViewProduct={onViewProduct}
+      />
+    </motion.div>
+  );
 
-        <div className="grid grid-cols-[1fr_auto] sm:flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
-          <div className="relative flex-1 sm:w-64 sm:order-2">
-            <label htmlFor="scent-search" className="sr-only">
-              Search scent or family
-            </label>
-            <MagnifyingGlass
-              className="w-4 h-4 text-[#D4AF37] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              id="scent-search"
-              type="text"
-              placeholder="Search fragrance..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-              }}
-              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-9 pr-10 py-2 text-base sm:text-xs text-white placeholder-[#B8A79A] placeholder:opacity-100 focus:border-[#F6E3B4]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                }}
-                aria-label="Clear search query"
-                className="w-11 h-11 absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#B8A79A] hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-
-          <div className="relative sm:w-48 sm:order-1">
-            <label htmlFor="scent-sort" className="sr-only">
-              Sort scents by price
-            </label>
-            <ArrowsDownUp
-              className="w-4 h-4 text-[#D4AF37] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <select
-              id="scent-sort"
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value as SortOption);
-              }}
-              className="w-full min-h-[44px] bg-[#160408] border border-[#D4AF37]/35 rounded-lg pl-9 pr-3 py-2 text-xs text-white focus:border-[#F6E3B4] cursor-pointer"
+  const stickyFilterToolbar = (
+    <div className="py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* Scent Family Chips */}
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Filter collection by scent family"
+      >
+        {FAMILY_GROUPS.map((group) => {
+          const isActive = activeGroup === group.id && !normalizedQuery;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => handleSelectFamilyGroup(group.id)}
+              aria-pressed={isActive}
+              data-testid={`collection-chip-${group.id}`}
+              className="editorial-chip"
             >
-              <option value="featured" className="bg-[#140306] text-white">
-                Featured
-              </option>
-              <option value="price-asc" className="bg-[#140306] text-white">
-                Price: Low
-              </option>
-              <option value="price-desc" className="bg-[#140306] text-white">
-                Price: High
-              </option>
-            </select>
-          </div>
-        </div>
+              {group.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Product Grid */}
-      {isLoading ? (
-        <div
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch"
-          aria-busy="true"
-          aria-label="Loading fragrance collection"
+      {/* Right: Count + Sort Dropdown */}
+      <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
+        <span
+          data-testid="collection-count"
+          className="text-sm font-normal text-[var(--muted)] lining-nums whitespace-nowrap"
         >
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <FragranceCardSkeleton key={idx} />
-          ))}
-        </div>
-      ) : filteredProducts.length > 0 ? (
-        <div className="space-y-4 sm:space-y-6">
-          <div className="flex items-center justify-between text-xs px-1 text-[#C5B3A3] flex-wrap gap-2">
-            <span data-testid="collection-count" className="lining-nums">
-              {hasActiveFilterOrSearch ? (
-                <>
-                  Showing <strong className="text-[#F6E3B4]">{filteredProducts.length}</strong> of {PRODUCTS.length} fragrances
-                </>
-              ) : (
-                <>
-                  <strong className="text-[#F6E3B4]">{PRODUCTS.length}</strong> fragrances
-                </>
-              )}
-            </span>
-            {hasAnyModification && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="text-[#D4AF37] hover:text-[#F6E3B4] underline cursor-pointer min-h-[44px] px-2"
-              >
-                Show all {PRODUCTS.length}
-              </button>
-            )}
-          </div>
+          {filteredProducts.length}{' '}
+          {filteredProducts.length === 1 ? 'fragrance' : 'fragrances'}
+        </span>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch">
-            {filteredProducts.map((product, index) => (
-              <FragranceCard
-                key={product.id}
-                fragrance={product}
-                index={index}
-                isRecommended={product.id === PRODUCTS[0].id}
-                onQuickView={handleOpenQuickView}
-              />
+        <div className="relative w-full sm:w-44">
+          <label htmlFor="scent-sort" className="sr-only">
+            Sort fragrances
+          </label>
+          <ArrowsDownUp
+            className="w-3.5 h-3.5 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <select
+            id="scent-sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            className="w-full min-h-[44px] bg-[var(--white)] border border-[var(--line)] pl-8 pr-3 py-2 text-base md:text-sm font-normal text-[var(--obsidian)] focus:border-[var(--obsidian)] cursor-pointer"
+          >
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div id="scents" className="editorial-scope bg-[var(--white)] text-[var(--obsidian)]">
+      {/* Shared Sitewide PageHeader + Sticky Filter Bar */}
+      <PageHeader
+        eyebrow="Drop 01 · 11 Scents"
+        title="The Collection"
+        intro="Small-batch European and Arabian extraits compounded for Malaysian wear."
+        onBack={onBack}
+      />
+
+      <StickyToolbar>{stickyFilterToolbar}</StickyToolbar>
+
+      {/* Calm Gallery Body */}
+      <section aria-label="Fragrance gallery" className="editorial-section bg-[var(--white)]">
+        <h2 className="sr-only">Drop 01 Fragrance Lineup</h2>
+        {isLoading ? (
+          <div
+            className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-x-8 md:gap-y-12 lg:gap-x-[40px] lg:gap-y-[64px]"
+            aria-busy="true"
+            aria-label="Loading fragrance collection"
+          >
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <FragranceCardSkeleton key={idx} />
             ))}
           </div>
-        </div>
-      ) : (
-        <div className="surface-panel text-center py-12 px-6 rounded-[10px]">
-          <p className="text-sm text-[#E0D0C2]">
-            No fragrances found matching &ldquo;{searchQuery}&rdquo;.
-          </p>
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="mt-4 min-h-[44px] px-5 py-2.5 rounded-lg btn-gold-outline text-xs cursor-pointer"
-          >
-            Show all {PRODUCTS.length}
-          </button>
-        </div>
-      )}
-
-      {hasLoadedQuickView && (
-        <ErrorBoundary
-          variant="overlay"
-          title="Quick View"
-          onReset={() => setQuickViewState(null)}
-        >
-          <Suspense fallback={null}>
-            <ProductQuickViewModal
-              product={quickViewState?.product ?? null}
-              products={filteredProducts.length > 0 ? filteredProducts : PRODUCTS}
-              initialSize={quickViewState?.initialSize ?? '50ml'}
-              onSelectProduct={(prod) =>
-                setQuickViewState((prev) => ({
-                  product: prod,
-                  initialSize: prev?.initialSize ?? '50ml',
-                }))
+        ) : filteredProducts.length > 0 ? (
+          <>
+            {/* Continuous Responsive Gallery Grid */}
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7">
+              <motion.div
+                layout
+                data-testid="collection-grid"
+                className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-x-8 md:gap-y-12 lg:gap-x-[40px] lg:gap-y-[64px] items-stretch"
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {filteredProducts.map((product, index) => renderCard(product, index))}
+                </AnimatePresence>
+              </motion.div>
+            </div>
+          </>
+        ) : (
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
+            <EmptyState
+              testId="collection-empty-state"
+              icon={<MagnifyingGlass className="w-5 h-5" />}
+              title="No Matching Fragrances"
+              description={
+                searchQuery
+                  ? `No scents matched "${searchQuery.replace(/,/g, ', ')}". Reset filters or explore the full ${PRODUCTS.length}-scent archive.`
+                  : `No fragrances matched the selected family filter.`
               }
-              onClose={() => setQuickViewState(null)}
+              primaryAction={{
+                label: `Show All ${PRODUCTS.length} Scents`,
+                onClick: handleResetFilters,
+              }}
             />
-          </Suspense>
-        </ErrorBoundary>
-      )}
-      </div>
-    </section>
+          </div>
+        )}
+
+        {hasLoadedQuickView && (
+          <ErrorBoundary
+            variant="overlay"
+            title="Quick View"
+            onReset={() => setQuickViewState(null)}
+          >
+            <Suspense fallback={null}>
+              <ProductQuickViewModal
+                product={quickViewState?.product ?? null}
+                products={filteredProducts.length > 0 ? filteredProducts : PRODUCTS}
+                initialSize={quickViewState?.initialSize ?? '50ml'}
+                onSelectProduct={(prod) =>
+                  setQuickViewState((prev) => ({
+                    product: prod,
+                    initialSize: prev?.initialSize ?? '50ml',
+                  }))
+                }
+                onViewFullDetails={onViewProduct}
+                onClose={() => setQuickViewState(null)}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+      </section>
+    </div>
   );
 });
