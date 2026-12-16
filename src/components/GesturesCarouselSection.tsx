@@ -135,7 +135,7 @@ export const GesturesCarouselSection: React.FC<GesturesCarouselSectionProps> = R
         onKeyDown={handleKeyDown}
         className="editorial-scope editorial-section bg-[var(--white)] text-[var(--obsidian)] border-b border-[var(--line)]"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-20 xl:px-28">
           <RevealBlock as="header" className="text-center max-w-2xl mx-auto mb-12">
             <h2
               id="gestures-heading"
