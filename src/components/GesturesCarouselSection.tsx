@@ -135,8 +135,8 @@ export const GesturesCarouselSection: React.FC<GesturesCarouselSectionProps> = R
         onKeyDown={handleKeyDown}
         className="editorial-scope editorial-section bg-[var(--white)] text-[var(--obsidian)] border-b border-[var(--line)]"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-20 xl:px-28">
-          <RevealBlock as="header" className="text-center max-w-2xl mx-auto mb-12">
+        <div className="max-w-[1060px] mx-auto px-4 sm:px-6 lg:px-8">
+          <RevealBlock as="header" className="text-center max-w-2xl mx-auto mb-8 lg:mb-10">
             <h2
               id="gestures-heading"
               data-testid="gestures-heading"
@@ -151,100 +151,196 @@ export const GesturesCarouselSection: React.FC<GesturesCarouselSectionProps> = R
             />
           </RevealBlock>
 
-          {/* Responsive Track + Controls Wrapper: controls sit ABOVE cards on mobile (clear of bottom Order bar), BELOW cards on desktop */}
-          <div className="flex flex-col-reverse md:flex-col">
-            <div
-              ref={trackRef}
-              tabIndex={0}
-              role="region"
-              aria-label="Featured fragrance carousel. Use left and right arrow keys or swipe to browse."
-              onScroll={handleTrackScroll}
-              data-testid="gestures-carousel-track"
-              className="flex items-stretch gap-6 lg:gap-8 overflow-x-auto snap-x snap-mandatory no-scrollbar"
-            >
-              {items.map((product, idx) => (
-                <div
-                  key={product.id}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el;
-                  }}
-                  aria-roledescription="slide"
-                  aria-label={`${idx + 1} of ${items.length}: ${product.name}`}
-                  className="gestures-card snap-start shrink-0"
-                >
-                  <FragranceCard
-                    fragrance={product}
-                    index={idx}
-                    isRecommended={Boolean(product.featured)}
-                    loading="lazy"
-                    sizes="(max-width: 639px) 78vw, (max-width: 1023px) 68vw, 445px"
-                    onQuickView={handleOpenQuickView}
-                    onViewProduct={onViewProduct}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Carousel Controls: Dots Left + Square 44x44 < > Arrows Right */}
-            <div
-              data-testid="carousel-controls-bar"
-              className="mb-5 md:mb-0 md:mt-10 flex items-center justify-between gap-2"
-            >
-              <div
-                role="tablist"
-                aria-label="Carousel pages"
-                data-testid="carousel-dots"
-                className="flex flex-wrap items-center gap-0.5 min-w-0"
-              >
-                {Array.from({ length: pageCount }).map((_, idx) => {
-                  const isActive = clampedActivePage === idx;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Go to slide group ${idx + 1} of ${pageCount}`}
-                      data-testid={`carousel-dot-${idx}`}
-                      data-active={isActive ? 'true' : 'false'}
-                      onClick={() => scrollToPage(idx)}
-                      className="w-5 min-w-[20px] min-h-[44px] p-0 inline-flex items-center justify-center cursor-pointer bg-transparent border-0"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`block w-2.5 h-2.5 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
-                          isActive ? 'bg-[var(--gold)]' : 'bg-[var(--line)]'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
+          {isDesktop ? (
+            /* Desktop: Left/Right < > Arrows Flanking Cards So Full Bottle Images & Arrows Fit Together */
+            <div>
+              <div className="flex items-center gap-4 lg:gap-6">
                 <button
                   type="button"
                   onClick={() => scrollToPage(clampedActivePage - 1)}
                   disabled={clampedActivePage <= 0}
                   aria-label="Previous products"
                   data-testid="carousel-prev"
-                  className="w-[44px] h-[44px] inline-flex items-center justify-center border border-[var(--obsidian)] bg-transparent text-[var(--obsidian)] hover:bg-[var(--obsidian)] hover:text-[var(--white)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  className="w-[44px] h-[44px] shrink-0 inline-flex items-center justify-center border border-[var(--obsidian)] bg-transparent text-[var(--obsidian)] hover:bg-[var(--obsidian)] hover:text-[var(--white)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   <CaretLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
+
+                <div
+                  ref={trackRef}
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Featured fragrance carousel. Use left and right arrow keys or swipe to browse."
+                  onScroll={handleTrackScroll}
+                  data-testid="gestures-carousel-track"
+                  className="flex-1 min-w-0 flex items-stretch gap-6 lg:gap-8 overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                >
+                  {items.map((product, idx) => (
+                    <div
+                      key={product.id}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
+                      aria-roledescription="slide"
+                      aria-label={`${idx + 1} of ${items.length}: ${product.name}`}
+                      className="gestures-card snap-start shrink-0"
+                    >
+                      <FragranceCard
+                        fragrance={product}
+                        index={idx}
+                        isRecommended={Boolean(product.featured)}
+                        loading="lazy"
+                        sizes="280px"
+                        onQuickView={handleOpenQuickView}
+                        onViewProduct={onViewProduct}
+                      />
+                    </div>
+                  ))}
+                </div>
+
                 <button
                   type="button"
                   onClick={() => scrollToPage(clampedActivePage + 1)}
                   disabled={clampedActivePage >= pageCount - 1}
                   aria-label="Next products"
                   data-testid="carousel-next"
-                  className="w-[44px] h-[44px] inline-flex items-center justify-center border border-[var(--obsidian)] bg-transparent text-[var(--obsidian)] hover:bg-[var(--obsidian)] hover:text-[var(--white)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  className="w-[44px] h-[44px] shrink-0 inline-flex items-center justify-center border border-[var(--obsidian)] bg-transparent text-[var(--obsidian)] hover:bg-[var(--obsidian)] hover:text-[var(--white)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
                   <CaretRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
+
+              <div
+                data-testid="carousel-controls-bar"
+                className="mt-6 flex items-center justify-center"
+              >
+                <div
+                  role="tablist"
+                  aria-label="Carousel pages"
+                  data-testid="carousel-dots"
+                  className="flex items-center justify-center gap-1"
+                >
+                  {Array.from({ length: pageCount }).map((_, idx) => {
+                    const isActive = clampedActivePage === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Go to slide group ${idx + 1} of ${pageCount}`}
+                        data-testid={`carousel-dot-${idx}`}
+                        data-active={isActive ? 'true' : 'false'}
+                        onClick={() => scrollToPage(idx)}
+                        className="w-7 min-w-[28px] min-h-[44px] p-0 inline-flex items-center justify-center cursor-pointer bg-transparent border-0"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`block w-2.5 h-2.5 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
+                            isActive ? 'bg-[var(--gold)]' : 'bg-[var(--line)]'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
+          ) : (
+            /* Mobile / Tablet: Controls ABOVE Cards So Bottom Order Bar Never Covers Them */
+            <div className="flex flex-col">
+              <div
+                data-testid="carousel-controls-bar"
+                className="mb-5 flex items-center justify-between gap-2"
+              >
+                <div
+                  role="tablist"
+                  aria-label="Carousel pages"
+                  data-testid="carousel-dots"
+                  className="flex flex-wrap items-center gap-0.5 min-w-0"
+                >
+                  {Array.from({ length: pageCount }).map((_, idx) => {
+                    const isActive = clampedActivePage === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Go to slide group ${idx + 1} of ${pageCount}`}
+                        data-testid={`carousel-dot-${idx}`}
+                        data-active={isActive ? 'true' : 'false'}
+                        onClick={() => scrollToPage(idx)}
+                        className="w-5 min-w-[20px] min-h-[44px] p-0 inline-flex items-center justify-center cursor-pointer bg-transparent border-0"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`block w-2.5 h-2.5 transition-colors duration-[var(--duration-micro)] [transition-timing-function:var(--ease)] ${
+                            isActive ? 'bg-[var(--gold)]' : 'bg-[var(--line)]'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => scrollToPage(clampedActivePage - 1)}
+                    disabled={clampedActivePage <= 0}
+                    aria-label="Previous products"
+                    data-testid="carousel-prev"
+                    className="w-[44px] h-[44px] inline-flex items-center justify-center border border-[var(--obsidian)] bg-transparent text-[var(--obsidian)] hover:bg-[var(--obsidian)] hover:text-[var(--white)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    <CaretLeft className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToPage(clampedActivePage + 1)}
+                    disabled={clampedActivePage >= pageCount - 1}
+                    aria-label="Next products"
+                    data-testid="carousel-next"
+                    className="w-[44px] h-[44px] inline-flex items-center justify-center border border-[var(--obsidian)] bg-transparent text-[var(--obsidian)] hover:bg-[var(--obsidian)] hover:text-[var(--white)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    <CaretRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                ref={trackRef}
+                tabIndex={0}
+                role="region"
+                aria-label="Featured fragrance carousel. Use left and right arrow keys or swipe to browse."
+                onScroll={handleTrackScroll}
+                data-testid="gestures-carousel-track"
+                className="flex items-stretch gap-6 lg:gap-8 overflow-x-auto snap-x snap-mandatory no-scrollbar"
+              >
+                {items.map((product, idx) => (
+                  <div
+                    key={product.id}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    aria-roledescription="slide"
+                    aria-label={`${idx + 1} of ${items.length}: ${product.name}`}
+                    className="gestures-card snap-start shrink-0"
+                  >
+                    <FragranceCard
+                      fragrance={product}
+                      index={idx}
+                      isRecommended={Boolean(product.featured)}
+                      loading="lazy"
+                      sizes="(max-width: 639px) 78vw, 68vw"
+                      onQuickView={handleOpenQuickView}
+                      onViewProduct={onViewProduct}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {onOpenCollection && (
             <div className="mt-8 text-center">
